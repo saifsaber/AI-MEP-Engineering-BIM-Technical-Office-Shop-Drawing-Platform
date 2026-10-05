@@ -1,0 +1,20 @@
+{
+  "fixture": "DEMO_NON_REGULATORY",
+  "file": "demo_office_mm.dxf",
+  "drawing_units": "mm",
+  "insunits": 4,
+  "known_extent_mm": [12000, 8000],
+  "known_reference_length_mm": 12000,
+  "expected_entity_counts": {
+    "LWPOLYLINE": 5,
+    "TEXT": 2,
+    "LINE": 1,
+    "CIRCLE": 1
+  },
+  "expected_space_candidates": 5,
+  "expected_closed_space_area_m2": 24.0,
+  "deliberate_ambiguities": [
+    "A5 is an open boundary and must not become a confirmed room",
+    "CIRCLE is unsupported by the narrow preflight parser and must appear in the rejected/loss report"
+  ]
+}
