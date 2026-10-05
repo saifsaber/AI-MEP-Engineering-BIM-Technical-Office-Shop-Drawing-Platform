@@ -20,7 +20,7 @@ material (do the simple base case first, map observations to actions) and copies
 - Thresholds (voltage-drop limits, fault ratings) come only from the pinned, verified project baseline. Without one,
   report `NOT_EVALUATED` / `CODE_VERIFICATION_REQUIRED` and compare numbers only.
 - pandapower/OpenDSS are not installed by default. Installing them or running PowerMCP follows PERMISSIONS
-  (scope of grant G-04); your own vetting never counts as approval. PowerMCP is in
+  (grant G-07: free open-source packages after vetting, pinned and recorded); vetting must meet all G-07 conditions. PowerMCP is in
   `third_party/skills/power-agent__powermcp/` (MIT).
 
 ## Steps (simplest first)

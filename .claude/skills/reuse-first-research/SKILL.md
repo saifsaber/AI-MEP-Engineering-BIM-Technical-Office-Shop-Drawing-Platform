@@ -40,7 +40,7 @@ Applies in this repository and in any project for Saif. Goal: do the job the eas
    URL, commit, licence, vetting notes and what was removed or changed. Vendored code goes to `third_party/` with
    `PROVENANCE.json`. Product dependencies are pinned.
 7. **Respect permissions**: what may be done without asking is defined only in the project's PERMISSIONS file
-   (see the scope of grant G-04 there). Your own vetting never counts as approval. Purchases, paid services,
+   (grants G-04 and G-07: free open-source packages may be installed after licence and security vetting, pinned and recorded). Vetting must meet all G-07 conditions; it never covers paid or proprietary software. Purchases, paid services,
    persistent config, deploys and sending project data to third parties always need explicit approval.
 
 ## Output

@@ -103,17 +103,17 @@
     "G-03",
     "G-04",
     "G-05",
-    "G-06"
+    "G-06",
+    "G-07"
   ],
   "known_issues": [
-    "T-011 security rework applied; re-review pending; S-04 (scope of G-04) awaits Saif",
+    "T-011 security rework applied; re-review pending (S-04 answered by grant G-07)",
     "Owner decisions D-01..D-08 pending; production capabilities stay blocked, synthetic DEMO_NON_REGULATORY work may proceed",
     "No application code exists yet; M1+ capabilities are not implemented"
   ],
   "next_tasks": [
     "Re-review T-011",
-    "Saif: scope of grant G-04 (S-04)",
-    "T-002 shared contracts",
+    "T-002 shared contracts (in progress)",
     "Owner decisions D-01, D-02, D-07"
   ],
   "important_notes": [
