@@ -3,7 +3,7 @@ import {
   AlertTriangle, Boxes, CheckCircle2, CircleDashed, FileUp, Languages, LoaderCircle,
   RefreshCw, ShieldCheck, SquareActivity, XCircle,
 } from 'lucide-react'
-import { api, type ApiError, type BaselineSummary, type Job, type Project, type ReviewItem } from './lib/api'
+import { api, type ApiError, type Artifact, type BaselineSummary, type Job, type Project, type ReviewItem } from './lib/api'
 import { t, type Locale } from './lib/i18n'
 
 type LoadState = 'idle' | 'loading' | 'ready' | 'error'
@@ -16,10 +16,12 @@ export function App() {
   const [baseline, setBaseline] = useState<BaselineSummary | null>(null)
   const [jobs, setJobs] = useState<Job[]>([])
   const [review, setReview] = useState<ReviewItem[]>([])
-  const [capabilityErrors, setCapabilityErrors] = useState<Record<'baseline' | 'jobs' | 'review', ApiError | null>>({
+  const [artifacts, setArtifacts] = useState<Artifact[]>([])
+  const [capabilityErrors, setCapabilityErrors] = useState<Record<'baseline' | 'jobs' | 'review' | 'artifacts', ApiError | null>>({
     baseline: null,
     jobs: null,
     review: null,
+    artifacts: null,
   })
   const [state, setState] = useState<LoadState>('idle')
   const [error, setError] = useState<ApiError | null>(null)
@@ -33,25 +35,28 @@ export function App() {
     setActiveProjectId(projectId)
     setState('loading')
     setError(null)
-    setCapabilityErrors({ baseline: null, jobs: null, review: null })
+    setCapabilityErrors({ baseline: null, jobs: null, review: null, artifacts: null })
 
     try {
       const nextProject = await api.getProject(projectId)
       setProject(nextProject)
 
-      const [baselineResult, jobsResult, reviewResult] = await Promise.allSettled([
+      const [baselineResult, jobsResult, reviewResult, artifactsResult] = await Promise.allSettled([
         api.getBaseline(projectId),
         api.listJobs(projectId),
         api.listReview(projectId),
+        api.listArtifacts(projectId),
       ])
 
       setBaseline(baselineResult.status === 'fulfilled' ? baselineResult.value : null)
       setJobs(jobsResult.status === 'fulfilled' ? jobsResult.value : [])
       setReview(reviewResult.status === 'fulfilled' ? reviewResult.value : [])
+      setArtifacts(artifactsResult.status === 'fulfilled' ? artifactsResult.value : [])
       setCapabilityErrors({
         baseline: baselineResult.status === 'rejected' ? baselineResult.reason as ApiError : null,
         jobs: jobsResult.status === 'rejected' ? jobsResult.reason as ApiError : null,
         review: reviewResult.status === 'rejected' ? reviewResult.reason as ApiError : null,
+        artifacts: artifactsResult.status === 'rejected' ? artifactsResult.reason as ApiError : null,
       })
       setState('ready')
     } catch (e) {
@@ -59,7 +64,8 @@ export function App() {
       setBaseline(null)
       setJobs([])
       setReview([])
-      setCapabilityErrors({ baseline: null, jobs: null, review: null })
+      setArtifacts([])
+      setCapabilityErrors({ baseline: null, jobs: null, review: null, artifacts: null })
       setError(e as ApiError)
       setState('error')
     }
@@ -162,6 +168,11 @@ export function App() {
               <article className="panel upload-panel">
                 <PanelHeader icon={<FileUp />} title={t(locale, 'upload')} />
                 <UploadControl projectId={project.project_id} locale={locale} onQueued={() => loadProject(project.project_id)} />
+              </article>
+
+              <article className="panel upload-panel">
+                <PanelHeader icon={<Boxes />} title={t(locale, 'outputs')} />
+                <ArtifactList artifacts={artifacts} error={capabilityErrors.artifacts} locale={locale} projectId={project.project_id} />
               </article>
             </>
           )}
@@ -319,6 +330,52 @@ function UploadControl({ projectId, locale, onQueued }: { projectId: string; loc
         <span>{busy ? t(locale, 'loading') : t(locale, 'upload')}</span>
         <input type="file" hidden disabled={busy} onChange={(e) => void onChange(e.target.files?.[0])} />
       </label>
+      <div aria-live="polite" className="muted">{message}</div>
+    </div>
+  )
+}
+
+
+function ArtifactList({ artifacts, error, locale, projectId }: { artifacts: Artifact[]; error: ApiError | null; locale: Locale; projectId: string }) {
+  const [message, setMessage] = useState('')
+
+  if (error) return <CapabilityError error={error} />
+  if (!artifacts.length) return <p className="muted">{t(locale, 'noArtifacts')}</p>
+
+  async function download(item: Artifact) {
+    setMessage('')
+    try {
+      const blob = await api.downloadArtifact(projectId, item.artifact_id)
+      const url = URL.createObjectURL(blob)
+      const anchor = document.createElement('a')
+      anchor.href = url
+      anchor.download = item.file_name
+      document.body.appendChild(anchor)
+      anchor.click()
+      anchor.remove()
+      URL.revokeObjectURL(url)
+      setMessage(item.file_name)
+    } catch (e) {
+      const err = e as ApiError
+      setMessage(`${err.code}: ${err.message}`)
+    }
+  }
+
+  return (
+    <div className="stack-list">
+      {artifacts.map((item) => (
+        <div className="list-row" key={item.artifact_id}>
+          <Boxes />
+          <div className="grow">
+            <strong>{item.file_name}</strong>
+            <span>{item.file_format} · {item.size_bytes} bytes · {item.draft ? 'DRAFT' : 'ISSUED'}</span>
+            <span>{item.snapshot_id}</span>
+          </div>
+          <button type="button" className="ghost-button" onClick={() => void download(item)}>
+            {t(locale, 'download')}
+          </button>
+        </div>
+      ))}
       <div aria-live="polite" className="muted">{message}</div>
     </div>
   )
