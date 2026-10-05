@@ -1,0 +1,59 @@
+{
+  "pack_id": "DEMO_NON_REGULATORY",
+  "version": "1",
+  "professional_use_allowed": false,
+  "notice": "Fictional values for software tests only. Not a real code, authority rule or engineering limit.",
+  "rules": [
+    {
+      "rule_id": "DEMO-R1",
+      "field": "demo.target_a",
+      "operator": ">=",
+      "value": 300,
+      "mandatory": true,
+      "source_verified": true,
+      "source_ref": "demo:fixture",
+      "source_kind": "demo"
+    },
+    {
+      "rule_id": "DEMO-R2",
+      "field": "demo.target_b",
+      "operator": "<=",
+      "value": 10,
+      "mandatory": true,
+      "source_verified": true,
+      "source_ref": "demo:fixture",
+      "source_kind": "demo"
+    },
+    {
+      "rule_id": "DEMO-R3",
+      "field": "demo.conflict",
+      "operator": ">=",
+      "value": 1200,
+      "mandatory": true,
+      "source_verified": true,
+      "source_ref": "demo:client",
+      "source_kind": "client"
+    },
+    {
+      "rule_id": "DEMO-R4",
+      "field": "demo.conflict",
+      "operator": "<=",
+      "value": 900,
+      "mandatory": true,
+      "source_verified": true,
+      "source_ref": "demo:authority",
+      "source_kind": "authority"
+    },
+    {
+      "rule_id": "DEMO-FAKE",
+      "field": "demo.fake",
+      "operator": "==",
+      "value": "X",
+      "mandatory": true,
+      "source_verified": false,
+      "source_ref": "demo:unverified-clause",
+      "source_kind": "demo"
+    }
+  ],
+  "status": "APPROVED"
+}
