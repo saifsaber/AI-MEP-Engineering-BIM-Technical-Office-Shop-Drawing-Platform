@@ -44,13 +44,17 @@ Record installed package versions and licences. The generated files are drafts o
 
 ## 4. Browser smoke
 
-The browser test needs the frontend dependencies and Playwright. Start the test-only API and Vite with an explicit API URL:
+The browser test needs the vetted speculative FastAPI + frontend dependencies and Playwright. Start the real T-003 API candidate and Vite with explicit local tenant/API configuration:
 
 ```bash
-python3 tests/e2e/spec_api_server.py --port 8000 --db /tmp/mep-spec-e2e.sqlite
+python3 -m venv .venv-api
+.venv-api/bin/python -m pip install -r services/api/requirements-api.lock
+MEP_API_DB_PATH=/tmp/mep-spec-e2e.sqlite MEP_API_CORS_ORIGINS=http://127.0.0.1:5173 .venv-api/bin/uvicorn services.api.app:app --host 127.0.0.1 --port 8000
+
+# second shell
 cd apps/web
 npm ci
-VITE_API_BASE_URL=http://127.0.0.1:8000 npm run dev
+VITE_API_BASE_URL=http://127.0.0.1:8000 VITE_TENANT_ID=tenant-demo npm run dev
 ```
 
 Then, from the repository root in a browser-test environment:
@@ -62,9 +66,9 @@ python3 tests/e2e/browser_smoke.py
 Or use the repository's `webapp-testing` server helper after first running its `--help`, as required by that skill.
 
 Required browser evidence:
-- project-demo loads from the test API;
-- DEMO_NON_REGULATORY is visibly identified;
-- live job data is displayed;
+- the smoke script creates a durable project through the real speculative FastAPI candidate and the UI loads that same project;
+- missing baseline/review capabilities remain visibly blocked rather than becoming fake PASS;
+- tenant-scoped API calls succeed only with the configured local tenant;
 - direction switches to RTL;
 - screenshot captured;
 - console/network errors reviewed.
