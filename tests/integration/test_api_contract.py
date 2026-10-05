@@ -20,6 +20,7 @@ class ApiContractTests(unittest.TestCase):
         from services.api import dependencies
         dependencies.get_config.cache_clear()
         dependencies.get_store.cache_clear()
+        self.store = dependencies.get_store()
 
         from fastapi.testclient import TestClient
         from services.api.app import create_app
@@ -92,6 +93,28 @@ class ApiContractTests(unittest.TestCase):
             headers=self.headers,
         )
         self.assertEqual(len(jobs.json()), 1)
+
+    def test_failed_job_can_retry_through_api_without_new_identity(self):
+        project = self.client.post(
+            "/projects",
+            headers=self.headers,
+            json={"name": "Retry Office", "stage": "DESIGN"},
+        ).json()
+        created = self.store.enqueue_job("tenant-a", project["project_id"], "input-audit", "retry-0001")
+        from datetime import datetime, timezone
+        claimed = self.store.claim_job(created.job_id, "worker-a", datetime.now(timezone.utc))
+        self.store.fail_job(claimed.job_id, "worker-a", "TRANSIENT_IO")
+
+        response = self.client.post(
+            f"/projects/{project['project_id']}/jobs/{created.job_id}/retry",
+            headers=self.headers,
+        )
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual(payload["job_id"], created.job_id)
+        self.assertEqual(payload["status"], "QUEUED")
+        self.assertEqual(payload["attempt_count"], 1)
+        self.assertEqual(payload["max_attempts"], 3)
 
     def test_upload_limit_is_explicit(self):
         os.environ["MEP_API_MAX_UPLOAD_BYTES"] = "4"
