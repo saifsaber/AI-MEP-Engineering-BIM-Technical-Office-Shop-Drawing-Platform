@@ -102,3 +102,16 @@ def test_result_rules_dry_run_applied_rejected():
                      evidence_refs=["readback:cmd-1"])
     with pytest.raises(ValidationError):
         BimCommandResult(status=CommandStatus.REJECTED, command_id="cmd-1", before_revision="r6")
+
+
+def test_model_context_rejects_malformed_electrical_facts():
+    with pytest.raises(ValidationError):
+        CircuitInfo(circuit_id="bad-v", voltage=Quantity(value=10, unit="kW", basis="connected"), phases=1)
+    with pytest.raises(ValidationError):
+        CircuitInfo(circuit_id="bad-ph", voltage=V230, phases=9)
+    with pytest.raises(ValidationError):
+        FamilyInfo(family_version_id="fam", type_ids=["T"], connector_voltage=Quantity(value=10, unit="kW", basis="rated"),
+                   connector_phases=1, approved=True)
+    with pytest.raises(ValidationError):
+        FamilyInfo(family_version_id="fam", type_ids=["T"], connector_voltage=V230,
+                   connector_phases=0, approved=True)
