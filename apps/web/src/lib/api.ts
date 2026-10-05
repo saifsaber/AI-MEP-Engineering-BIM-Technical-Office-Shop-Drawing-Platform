@@ -22,6 +22,9 @@ export type Job = {
   kind: string
   status: 'QUEUED' | 'RUNNING' | 'SUCCEEDED' | 'FAILED' | 'CANCELLED' | 'BLOCKED'
   progress_percent?: number | null
+  attempt_count?: number
+  max_attempts?: number
+  last_error?: string | null
   message?: string | null
 }
 
@@ -116,6 +119,9 @@ export const api = {
       throw { status: response.status, code, message } satisfies ApiError
     }
     return response.json() as Promise<Job>
+  },
+  retryJob(projectId: string, jobId: string) {
+    return request<Job>(`/projects/${encodeURIComponent(projectId)}/jobs/${encodeURIComponent(jobId)}/retry`, { method: 'POST' })
   },
   cancelJob(projectId: string, jobId: string) {
     return request<Job>(`/projects/${encodeURIComponent(projectId)}/jobs/${encodeURIComponent(jobId)}/cancel`, { method: 'POST' })
