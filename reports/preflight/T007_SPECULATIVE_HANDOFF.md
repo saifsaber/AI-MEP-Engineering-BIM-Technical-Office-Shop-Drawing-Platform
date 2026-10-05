@@ -6,6 +6,8 @@ Status: **speculative implementation only**. T-007 remains `planned` until T-002
 - `domain/content/manifest.py`: family/content manifest model with content identity, GUID, version, approval state, supported host matrix, types, parameter bindings, connector data and content hash.
 - `engines/bim/content_validator.py`: deterministic preflight for content version, approval, Revit host version, type membership, parameter binding and circuit compatibility.
 - `adapters/revit/capability.py`: explicit native-host capability gate.
+- `adapters/revit/host_interface.py`: native-host protocol plus SIMULATION_ONLY in-memory adapter for dry-run/apply/readback/rollback orchestration tests.
+- `reports/preflight/T007_REUSE_FIRST.md`: GitHub skill research and the explicit decision that Speckle/Direct Shape coordination cannot count as native Revit authoring evidence.
 - `schemas/families/FamilyContentManifest.schema.json`: strict manifest schema.
 - `tests/revit/test_t007_spec.py`: six dependency-free regression tests.
 
@@ -16,6 +18,9 @@ Status: **speculative implementation only**. T-007 remains `planned` until T-002
 4. Voltage basis/phase mismatch is rejected.
 5. Unapproved content and unsupported Revit host versions are rejected.
 6. Missing/unlicensed Revit host reports BLOCKED and is never treated as native PASS.
+7. Fake dry-run preserves model hash/revision.
+8. Fake apply/readback/rollback proves orchestration semantics while carrying `SIMULATION_ONLY` evidence.
+9. Even an adapter that reports host availability cannot satisfy acceptance unless its evidence class is `NATIVE_REVIT`.
 
 ## Test evidence
 Local scratch run:
@@ -28,6 +33,7 @@ Result: **6 tests passed**.
 
 ## Deliberate limitations
 - No Revit SDK/API call was made.
+- Speckle was reviewed as an MIT interoperability reference but deliberately not adopted as native-authoring evidence because its Revit receive path creates Direct Shapes rather than reconstructing native editable elements.
 - No licensed host evidence exists.
 - This layer currently mirrors only the content-specific validation around the canonical BimCommand; after T-002 verification it must integrate with the verified command/check contracts rather than fork them.
 - The schema is a speculative domain schema, not yet a published canonical contract version.
