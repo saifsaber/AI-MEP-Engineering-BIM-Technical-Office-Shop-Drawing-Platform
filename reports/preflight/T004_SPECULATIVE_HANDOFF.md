@@ -14,6 +14,8 @@ verified until T-003 is verified.
 - Job list with progress and cancel calls.
 - Source-file upload bound to the import endpoint.
 - Review findings bound to the review endpoint.
+- Draft output list/download bound to the tenant-scoped artifact endpoints; downloads use authenticated fetch rather than unauthenticated direct links.
+- Failed jobs expose durable attempt/error evidence and a Retry action using the same job identity.
 - Arabic/English direction switching with document-level RTL/LTR.
 - Responsive desktop/mobile layout and reduced-motion CSS.
 - Draft Playwright tests for empty shell, RTL direction and API-failure honesty.
