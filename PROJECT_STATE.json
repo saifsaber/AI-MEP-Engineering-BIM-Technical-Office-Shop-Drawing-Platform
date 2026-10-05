@@ -1,8 +1,8 @@
 {
   "schema_version": "2.0",
   "plan_version": "2.0",
-  "state_version": 8,
-  "current_phase": "M0: T-002 shared contracts in review; T-011 in re-review",
+  "state_version": 9,
+  "current_phase": "M0: T-002 shared contracts in review; T-011 S-09 fix awaiting reviewer confirmation",
   "current_milestone": "M0",
   "integration_commit": null,
   "completed_tasks": [
@@ -109,14 +109,14 @@
     "G-07"
   ],
   "known_issues": [
-    "T-011 re-review: S-09 (base-commit check on shallow CI clones) being fixed; S-10..S-13 low",
+    "T-011: S-09 fixed (awaiting reviewer confirmation); S-10 SECURELOAD restore untested without an AutoCAD host",
     "Owner decisions D-01..D-08 pending; production capabilities stay blocked, synthetic DEMO_NON_REGULATORY work may proceed",
     "Contracts exist (T-002, in review); no services, UI or engines yet"
   ],
   "next_tasks": [
-    "Review T-002 contracts",
-    "Re-review T-011",
-    "Then T-003, T-005, T-006, T-007 (after T-002 verified)",
+    "Independent review of T-002",
+    "Reviewer confirms T-011 S-09 fix, then T-011 verified",
+    "Then T-003, T-005, T-006, T-007 and E-002 (after T-002 verified)",
     "Owner decisions D-01, D-02, D-07"
   ],
   "important_notes": [
@@ -132,7 +132,8 @@
     "delta-T-001-03",
     "delta-E-001-02",
     "delta-T-011-02",
-    "delta-T-002-01"
+    "delta-T-002-01",
+    "delta-T-011-03"
   ],
-  "updated_at": "2026-10-05T16:15:19Z"
+  "updated_at": "2026-10-05T16:22:37Z"
 }

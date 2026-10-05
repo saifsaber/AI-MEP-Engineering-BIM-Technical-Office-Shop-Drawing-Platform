@@ -1,14 +1,17 @@
 {
   "task_id": "T-011",
-  "updated_at": "2026-10-05T15:55:17Z",
+  "updated_at": "2026-10-05T16:22:37Z",
   "changed_files": [
     "third_party/skills/",
     ".claude/skills/",
     "docs/skills/",
     "docs/integrations/",
     "docs/adr/ADR-0006-third-party-skills-and-reuse-first.md",
-    "scripts/repo_check.py"
+    "scripts/repo_check.py",
+    ".github/workflows/repo-check.yml",
+    "scripts/repo_check_probes.py",
+    ".gitignore"
   ],
   "running_operations": [],
-  "safe_reentry_point": "Security rework committed; next: re-review; S-04 needs Saif"
+  "safe_reentry_point": "Re-review fixes (S-09..S-12) and probe tool committed; next: reviewer confirms S-09"
 }

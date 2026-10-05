@@ -2,6 +2,15 @@
 
 All notable changes to this repository. Behaviour changes link their requirement IDs.
 
+## 2026-10-05 — T-011 re-review fixes (S-09..S-12)
+
+- `repo_check.py` no longer fails in CI's shallow clone: base commits are checked only with full history (warning
+  otherwise), and the repo-check workflow fetches full history. Secret and link scans read the files git would commit.
+- Hardening: vendored symlinks, binaries found by magic bytes, instruction files in any case, risky frontmatter
+  (`*`, hooks, permissionMode), project hooks/allow rules/MCP enablement/root `.mcp.json`, agents and commands.
+- `scripts/repo_check_probes.py` (run in CI): 30 policy violations seeded one at a time, all caught; 2 controls pass.
+- `cad-edit`: SECURELOAD restored with the same command, plus a marker and warnings (untested on a host).
+
 ## 2026-10-05 — T-002 shared contracts (in review)
 
 - `packages/contracts` (`mep-contracts` 0.1.0): Pydantic v2 models for the engineering object and its facets, stage

@@ -16,5 +16,7 @@ Read this before any task. Load the detailed security docs only if your task cro
    a persistent shell listener.
 6. **Human permissions are part of the handoff.** No dependency installs, persistent configuration changes, deploys,
    merges, purchases or customer-file issue without explicit authorisation ([PERMISSIONS.md](../PERMISSIONS.md)).
+   Standing grant G-07: free, open-source packages may be installed after licence and security vetting, pinned and
+   recorded; paid or proprietary software, deploys and sending project data to third parties still need approval.
 7. Before production: threat model, security review, dependency and secret scans, SBOM, signed or hashed images,
    tests for IDOR, cross-tenant cache leaks, signed-URL expiry and webhook replay, and a real licence review.

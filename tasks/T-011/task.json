@@ -13,6 +13,7 @@
     "docs/integrations/",
     "docs/adr/ADR-0006-third-party-skills-and-reuse-first.md",
     "scripts/repo_check.py",
+    "scripts/repo_check_probes.py",
     ".gitignore",
     ".github/workflows/repo-check.yml"
   ],
