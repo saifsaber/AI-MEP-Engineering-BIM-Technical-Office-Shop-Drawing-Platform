@@ -13,7 +13,8 @@ Status: **speculative implementation only**. T-008 remains `planned` because T-0
 - `engines/design/distribution/assignment.py`: idempotent load assignment and duplicate cross-circuit blocking.
 - `specs/calculations/CALC-DEMO-001.md`: formula, bases, fixture values and honesty boundary.
 - `tests/calculations/test_calc_demo_001.py`: seven tests including an independently written algebraic oracle.
-- reuse-first assessment of pandapower/OpenDSSDirect.py.
+- reuse-first assessment of pandapower/OpenDSSDirect.py;
+- pinned pandapower 3.5.5 independent AC load-flow witness test, isolated from production calculation code.
 
 ## Golden values
 The fixture reproduces T-008 acceptance:
@@ -25,7 +26,7 @@ No voltage-drop compliance limit is evaluated; the fixture has no verified juris
 ## Deliberate limitations
 - CALC-DEMO-001 is software evidence only.
 - No conductor sizing, ampacity, protection, fault or selectivity result is produced.
-- No external solver package has been installed or run yet.
+- The authoring branch does not make pandapower a production dependency; it is installed only in a dedicated witness CI job.
 - Final Check/EngineResult serialization waits for T-002 verification and the real T-008 lease.
 - T-005 geometry is inherited only as speculative dependency work, not verified evidence.
 
@@ -33,5 +34,5 @@ No voltage-drop compliance limit is evaluated; the fixture has no verified juris
 1. create the real T-008 lease/state transition;
 2. reconcile result types with final T-002 Check/EngineResult contracts;
 3. feed verified T-005 route length rather than a direct fixture number;
-4. run pinned pandapower as an independent cross-tool witness;
+4. retain pinned pandapower as an independent cross-tool witness and archive its exact version/settings with evidence;
 5. add boundary/negative/golden cases and independent engineering review before verification.
