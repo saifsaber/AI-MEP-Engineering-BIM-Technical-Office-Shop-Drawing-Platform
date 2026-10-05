@@ -24,6 +24,15 @@ class ProjectRow:
 
 
 @dataclass(frozen=True)
+class RevisionRow:
+    revision_id: str
+    tenant_id: str
+    project_id: str
+    number: int
+    parent_revision_id: str | None
+
+
+@dataclass(frozen=True)
 class JobRow:
     job_id: str
     tenant_id: str
@@ -115,11 +124,58 @@ class Store:
                        json.dumps({"project_id": project_id, "stage": stage}, sort_keys=True)))
         return ProjectRow(project_id, tenant_id, name, stage)
 
+    def create_project_with_revision(
+        self,
+        tenant_id: str,
+        project_id: str,
+        name: str,
+        stage: str,
+        revision_id: str,
+    ) -> tuple[ProjectRow, RevisionRow]:
+        if not tenant_id or not project_id or not name or not stage or not revision_id:
+            raise ValueError("tenant/project/name/stage/revision are required")
+        event_id = f"evt_{uuid4().hex}"
+        with self.transaction() as c:
+            c.execute(
+                "INSERT INTO projects(project_id, tenant_id, name, stage) VALUES (?, ?, ?, ?)",
+                (project_id, tenant_id, name, stage),
+            )
+            c.execute(
+                "INSERT INTO revisions(revision_id, tenant_id, project_id, number, parent_revision_id) VALUES (?, ?, ?, 1, NULL)",
+                (revision_id, tenant_id, project_id),
+            )
+            c.execute(
+                "INSERT INTO outbox(event_id, tenant_id, project_id, event_type, payload_json) VALUES (?, ?, ?, ?, ?)",
+                (
+                    event_id,
+                    tenant_id,
+                    project_id,
+                    "ProjectCreated.v1",
+                    json.dumps(
+                        {"project_id": project_id, "revision_id": revision_id, "stage": stage},
+                        sort_keys=True,
+                    ),
+                ),
+            )
+        return (
+            ProjectRow(project_id, tenant_id, name, stage),
+            RevisionRow(revision_id, tenant_id, project_id, 1, None),
+        )
+
     def get_project(self, tenant_id: str, project_id: str) -> ProjectRow | None:
         with self._connect() as c:
             row = c.execute("SELECT project_id, tenant_id, name, stage FROM projects WHERE tenant_id=? AND project_id=?",
                             (tenant_id, project_id)).fetchone()
         return ProjectRow(**dict(row)) if row else None
+
+    def latest_revision(self, tenant_id: str, project_id: str) -> RevisionRow | None:
+        with self._connect() as c:
+            row = c.execute(
+                "SELECT revision_id, tenant_id, project_id, number, parent_revision_id "
+                "FROM revisions WHERE tenant_id=? AND project_id=? ORDER BY number DESC LIMIT 1",
+                (tenant_id, project_id),
+            ).fetchone()
+        return RevisionRow(**dict(row)) if row else None
 
     def create_revision(self, tenant_id: str, project_id: str, revision_id: str, number: int,
                         parent_revision_id: str | None = None) -> None:
@@ -155,6 +211,20 @@ class Store:
             row = c.execute("SELECT * FROM jobs WHERE tenant_id=? AND project_id=? AND job_id=?",
                             (tenant_id, project_id, job_id)).fetchone()
         return _job(row) if row else None
+
+    def list_jobs(self, tenant_id: str, project_id: str) -> list[JobRow]:
+        with self._connect() as c:
+            exists = c.execute(
+                "SELECT 1 FROM projects WHERE tenant_id=? AND project_id=?",
+                (tenant_id, project_id),
+            ).fetchone()
+            if not exists:
+                raise LookupError("project not visible in tenant scope")
+            rows = c.execute(
+                "SELECT * FROM jobs WHERE tenant_id=? AND project_id=? ORDER BY job_id",
+                (tenant_id, project_id),
+            ).fetchall()
+        return [_job(row) for row in rows]
 
     def claim_job(self, job_id: str, owner: str, now: datetime, lease_seconds: int = 60) -> JobRow:
         if now.tzinfo is None:
