@@ -39,10 +39,11 @@ Record every grant with its scope. Never store secret values here.
 | 2026-10-05 | Saif (chat) | Keep all useful skills found on GitHub in the repository, prioritised, removing only truly dangerous parts; adapt unusable ones into our own versions. **Executed** (third_party/skills, .claude/skills, ADR-0006) | Session messages about keeping all skills and treating them as if he downloaded them himself |
 | 2026-10-05 | Saif (chat) | Standing method for this and every project: search GitHub for existing solutions first (especially when blocked); vetted open-source tools and skills may be brought in | Session messages on reuse-first; recorded in AGENTS.md and ADR-0006 |
 | 2026-10-05 | Saif (chat) | Look for skills/plugins that could help the project (suggestions only; installation is Saif's action) | Session request "use any skill on GitHub could help you with this project" |
+| 2026-10-05 | Saif (chat + prompt approval) | Restore the audited `dynblock.dll` and add the DDC book in EN/AR/ES/FR/PT/DE; session switched to "Accept edits" so each command was approved at the prompt | Session messages about changing the policy and adding the files |
 
 ## Pending approvals
 
-- **Three patches to vendored skills** (see `.claude/skills/README.md`): the session's automatic permission check
-  blocked reading those vendored files for editing. They wait for a session that allows it.
+- **Two patches to vendored skills** (see `.claude/skills/README.md`): `code-review-guide` frontmatter name and a
+  pinned LibreDWG install hint in `dwg-views`.
 
 See [docs/decisions/OWNER_DECISIONS.md](docs/decisions/OWNER_DECISIONS.md) (D-01..D-08). None has been granted yet.

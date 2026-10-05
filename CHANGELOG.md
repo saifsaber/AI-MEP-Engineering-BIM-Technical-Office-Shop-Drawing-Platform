@@ -12,9 +12,15 @@ All notable changes to this repository. Behaviour changes link their requirement
   review) plus our own `reuse-first-research` and `power-calc-crosscheck`.
 - AGENTS.md "Reuse-first working method"; ADR-0006; `repo_check.py` vendored-content policy checks.
 
+### Added later the same day
+- `dynblock.dll` audited with dnfile (only AutoCAD APIs; methods match source) and restored with a hash check
+  (`docs/skills/audits/dynblock-dll.md`). `repo_check.py` accepts a vendored binary only if its SHA-256 matches an
+  `audited_binaries` entry; reference PDFs may be up to 25 MB.
+- DDC book *Data-Driven Construction* in English, Arabic, Spanish, French, Portuguese and German (internal reference;
+  free for educational/professional use, author keeps copyright). CWICR database flagged CC BY-NC 4.0 (non-commercial).
+
 ### Pending
-- Three small patches to vendored skills (blocked by the session permission check).
-- `dynblock.dll` audited (low risk, see `docs/skills/audits/dynblock-dll.md`); restoring it was blocked by the session permission check.
+- Two small patches to vendored skills: `code-review-guide` frontmatter name; pinned LibreDWG install hint in `dwg-views`.
 
 ## 2026-10-05 — Skills catalog and DWG paths
 

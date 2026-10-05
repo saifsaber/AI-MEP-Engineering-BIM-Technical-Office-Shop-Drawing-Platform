@@ -20,10 +20,10 @@
 inside AutoCAD. It targets AutoCAD 2027; other releases need a rebuild from `Dyn.cs`/`Tbl.cs` anyway.
 
 ## Status
-Restoring the binary into the repository was blocked by the session's automatic permission check. To restore:
-download it from the upstream path above, check that its SHA-256 equals the value above, and add it to
-`third_party/skills/xy425yi__claude-cad-skill/skills/cad-edit/dotnet/dynblock/bin/` and
-`.claude/skills/cad-edit/dotnet/dynblock/bin/`. Our policy already allows it: `PROVENANCE.json` lists the path and hash under
-`audited_binaries`, and `scripts/repo_check.py` accepts a vendored binary only if its SHA-256 matches an audited entry.
-A second restore attempt, made with Saif's explicit approval, was also blocked by the session's permission check. For full assurance, decompile with ILSpy (MIT) and diff against the source, or
-build from source for the target AutoCAD release.
+**Restored on 2026-10-05** with Saif's approval (session switched to "Accept edits"; the copy was approved at the
+prompt). Both copies have SHA-256 `9521bc8e…de52`, matching this audit:
+`third_party/skills/xy425yi__claude-cad-skill/skills/cad-edit/dotnet/dynblock/bin/dynblock.dll` and
+`.claude/skills/cad-edit/dotnet/dynblock/bin/dynblock.dll`. `PROVENANCE.json` lists it under `audited_binaries`;
+`scripts/repo_check.py` accepts a vendored binary only if its SHA-256 matches an audited entry, so any change to the
+file fails the check. For full assurance, decompile with ILSpy (MIT) and diff against the source, or build from source
+for the target AutoCAD release.
