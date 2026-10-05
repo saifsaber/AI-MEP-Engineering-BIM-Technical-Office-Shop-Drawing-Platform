@@ -22,7 +22,7 @@ integration branch that assembles their source without merging to `main`.
 Two levels of evidence are kept separate:
 1. **dependency-free vertical integration test**: project persistence → DXF audit/scale → synthetic rules → BIM/content preflight →
    deterministic calculation/recalc → draft manifest;
-2. **browser test**: React UI → test-only HTTP adapter backed by the durable Store. This remains NOT RUN until the pinned browser/frontend
+2. **browser test**: React UI → the speculative T-003 FastAPI boundary → durable Store. This remains NOT RUN until the pinned API/browser/frontend
    dependencies are installed in the real integration lease.
 
-No test-only server is a production API. No browser success can close native Revit, real-code, real-DWG or engineering-signoff gates.
+The browser path uses the real local API candidate, not a fake bridge. Even a browser success cannot close native Revit, real-code, real-DWG or engineering-signoff gates.
