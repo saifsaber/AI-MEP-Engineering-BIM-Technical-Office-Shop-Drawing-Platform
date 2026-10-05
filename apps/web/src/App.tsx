@@ -25,6 +25,7 @@ export function App() {
   }, [locale])
 
   async function loadProject(projectId: string) {
+    setActiveProjectId(projectId)
     setState('loading')
     setError(null)
     try {
@@ -38,7 +39,6 @@ export function App() {
       setBaseline(nextBaseline)
       setJobs(nextJobs)
       setReview(nextReview)
-      setActiveProjectId(projectId)
       setState('ready')
     } catch (e) {
       setProject(null)
