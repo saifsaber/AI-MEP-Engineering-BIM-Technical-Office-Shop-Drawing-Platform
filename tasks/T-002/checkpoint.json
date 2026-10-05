@@ -1,14 +1,16 @@
 {
   "task_id": "T-002",
-  "updated_at": "2026-10-05T16:15:19Z",
+  "updated_at": "2026-10-05T16:42:41Z",
   "changed_files": [
     "packages/contracts/",
     "schemas/contracts/",
     "docs/adr/ADR-0007-contracts-and-units.md",
     "docs/architecture/OVERVIEW.md",
     ".github/workflows/contracts.yml",
-    "AGENTS.md"
+    "AGENTS.md",
+    "reports/reviews/T-002.md",
+    "handoffs/T-002.md"
   ],
   "running_operations": [],
-  "safe_reentry_point": "Contracts, 20 schemas, 70 tests, mutation check, ADR-0007, CI and handoff committed; next: independent review"
+  "safe_reentry_point": "Independent review found T2-R01..R04; rework is committed and contracts CI is green. Next: non-author independent re-review; do not self-verify."
 }
