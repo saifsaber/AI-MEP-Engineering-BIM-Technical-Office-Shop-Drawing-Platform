@@ -1,0 +1,46 @@
+name: speculative-slice
+
+on:
+  push:
+    branches:
+      - chatgpt/spec-t010-integration
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-free:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run dependency-free platform and vertical slice
+        run: |
+          PYTHONPATH=. python3 -m unittest             tests.integration.test_platform_core             tests.cad.test_t005_spec             tests.rules.test_demo_rules             tests.revit.test_t007_spec             tests.calculations.test_calc_demo_001             tests.sheets.test_draft_manifest             tests.e2e.test_speculative_vertical_slice -v
+
+  api-contract:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pinned local API dependencies
+        run: python -m pip install -r services/api/requirements-api.lock
+      - name: Run FastAPI boundary contract tests
+        run: PYTHONPATH=. python3 -m unittest tests.integration.test_api_contract -v
+
+  draft-writers:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pinned draft writer dependencies
+        run: python -m pip install -r services/publishing/requirements-draft.lock
+      - name: Generate and reopen draft DXF PDF XLSX
+        run: PYTHONPATH=. python3 -m unittest tests.sheets.test_draft_writers_optional -v
