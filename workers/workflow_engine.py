@@ -115,3 +115,36 @@ class WorkflowRegistry:
             return self._versions[(workflow_id, version)]
         except KeyError as exc:
             raise WorkflowError("WORKFLOW_VERSION_NOT_FOUND") from exc
+
+
+@dataclass(frozen=True)
+class StepExecution:
+    step_id: str
+    execution_class: ExecutionClass
+    tool: str
+    ai_invoked: bool
+    result: dict[str, object]
+
+
+def execute_step(
+    step: WorkflowStep,
+    tools: dict[str, ToolSpec],
+    payload: dict[str, object],
+    *,
+    human_approved: bool = False,
+) -> StepExecution:
+    if step.tool not in tools:
+        raise WorkflowError(f"MISSING_TOOL:{step.tool}")
+    tool = tools[step.tool]
+    if step.execution_class is ExecutionClass.A and tool.uses_ai:
+        raise WorkflowError(f"CLASS_A_AI_FORBIDDEN:{step.step_id}")
+    if step.execution_class is ExecutionClass.D and not human_approved:
+        raise WorkflowError(f"HUMAN_APPROVAL_REQUIRED:{step.step_id}")
+    result = tool.handler(dict(payload))
+    return StepExecution(
+        step_id=step.step_id,
+        execution_class=step.execution_class,
+        tool=tool.name,
+        ai_invoked=tool.uses_ai,
+        result=result,
+    )
