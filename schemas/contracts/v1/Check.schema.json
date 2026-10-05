@@ -1,0 +1,128 @@
+{
+  "$defs": {
+    "Conflict": {
+      "enum": [
+        "NONE",
+        "RESOLVED",
+        "UNRESOLVED"
+      ],
+      "title": "Conflict",
+      "type": "string"
+    },
+    "Freshness": {
+      "enum": [
+        "CURRENT",
+        "STALE"
+      ],
+      "title": "Freshness",
+      "type": "string"
+    },
+    "Outcome": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "NOT_EVALUATED",
+        "BLOCKED",
+        "NOT_APPLICABLE"
+      ],
+      "title": "Outcome",
+      "type": "string"
+    },
+    "Verification": {
+      "enum": [
+        "VERIFIED",
+        "UNVERIFIED",
+        "REQUIRES_REVIEW"
+      ],
+      "title": "Verification",
+      "type": "string"
+    }
+  },
+  "$id": "schemas/contracts/v1/Check.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "baseline_set_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Baseline Set Id"
+    },
+    "check_id": {
+      "minLength": 1,
+      "title": "Check Id",
+      "type": "string"
+    },
+    "conflict": {
+      "$ref": "#/$defs/Conflict",
+      "default": "NONE"
+    },
+    "evidence_refs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Evidence Refs",
+      "type": "array"
+    },
+    "freshness": {
+      "$ref": "#/$defs/Freshness",
+      "default": "CURRENT"
+    },
+    "input_revision": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Input Revision"
+    },
+    "object_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Object Ids",
+      "type": "array"
+    },
+    "outcome": {
+      "$ref": "#/$defs/Outcome"
+    },
+    "reason_code": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Reason Code"
+    },
+    "required_for_issue": {
+      "title": "Required For Issue",
+      "type": "boolean"
+    },
+    "verification": {
+      "$ref": "#/$defs/Verification"
+    }
+  },
+  "required": [
+    "check_id",
+    "object_ids",
+    "outcome",
+    "verification",
+    "required_for_issue"
+  ],
+  "title": "Check",
+  "type": "object"
+}

@@ -2,13 +2,24 @@
 
 All notable changes to this repository. Behaviour changes link their requirement IDs.
 
+## 2026-10-05 — T-002 shared contracts (in review)
+
+- `packages/contracts` (`mep-contracts` 0.1.0): Pydantic v2 models for the engineering object and its facets, stage
+  vs file format, `Quantity(value, unit, basis)`, connectors, baseline set, BIM command/result, change set and events,
+  engine request/result, Check envelope and issue gate, trace record, and the first platform entities
+  (REQ-C01, C02, C03, C04, C05, C08, C09, C22, C28).
+- `schemas/contracts/v1`: 20 published JSON Schemas; CI fails on drift or breaking changes (ADR-0007).
+- 70 tests and a mutation check (8/8 seeded rule breaks caught); no engineering limits invented (exact nominal
+  voltage match, no assumed power factor).
+- Free, open-source dependencies pinned under grant G-07 (`requirements-dev.lock`, licences in ADR-0007).
+
 ## 2026-10-05 — T-011 security rework (S-01..S-08)
 
 - Active skills hardened: `code-review-guide` no longer pre-approves Bash/WebFetch; `cad-edit` restores SECURELOAD and
   forbids unapproved installs; `dwg-views` description patched; stray `.pyc` removed; `.gitignore` added.
 - Upstream `CLAUDE.md`/`AGENTS.md` renamed `*.upstream.md`; plugin settings/hooks kept as `*.example`; archive audited.
 - `repo_check.py` hardened (vendored risks, evidence files, real commits, role owners, lease overlap, delta sequencing).
-- Open: scope of grant G-04 (S-04) for installing open-source packages.
+- S-04 (scope of G-04 for installing packages) answered by the owner: grant G-07.
 
 ## 2026-10-05 — T-001/E-001 verified
 

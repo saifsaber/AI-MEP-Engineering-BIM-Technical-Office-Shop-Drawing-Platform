@@ -1,0 +1,103 @@
+{
+  "$defs": {
+    "RunMode": {
+      "enum": [
+        "draft",
+        "professional"
+      ],
+      "title": "RunMode",
+      "type": "string"
+    },
+    "VersionRef": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "version": {
+          "minLength": 1,
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "version"
+      ],
+      "title": "VersionRef",
+      "type": "object"
+    }
+  },
+  "$id": "schemas/contracts/v1/EngineRequest.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "baseline_set_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Baseline Set Id"
+    },
+    "engine": {
+      "$ref": "#/$defs/VersionRef"
+    },
+    "entities": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Entities",
+      "type": "array"
+    },
+    "input_snapshot_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Input Snapshot Hash",
+      "type": "string"
+    },
+    "mode": {
+      "$ref": "#/$defs/RunMode",
+      "default": "draft"
+    },
+    "options": {
+      "additionalProperties": true,
+      "title": "Options",
+      "type": "object"
+    },
+    "project_id": {
+      "minLength": 1,
+      "title": "Project Id",
+      "type": "string"
+    },
+    "revision_id": {
+      "minLength": 1,
+      "title": "Revision Id",
+      "type": "string"
+    },
+    "rule_pack": {
+      "$ref": "#/$defs/VersionRef"
+    },
+    "schema_version": {
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "project_id",
+    "revision_id",
+    "input_snapshot_hash",
+    "engine",
+    "rule_pack",
+    "entities"
+  ],
+  "title": "EngineRequest",
+  "type": "object"
+}

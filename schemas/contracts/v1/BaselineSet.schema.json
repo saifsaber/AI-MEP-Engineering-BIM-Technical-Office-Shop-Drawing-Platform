@@ -1,0 +1,112 @@
+{
+  "$defs": {
+    "BaselineStatus": {
+      "enum": [
+        "DRAFT",
+        "APPROVED",
+        "SUPERSEDED"
+      ],
+      "title": "BaselineStatus",
+      "type": "string"
+    }
+  },
+  "$id": "schemas/contracts/v1/BaselineSet.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "approved_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Approved At"
+    },
+    "approved_by": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Approved By"
+    },
+    "authority_profile_id": {
+      "title": "Authority Profile Id",
+      "type": "string"
+    },
+    "baseline_set_id": {
+      "minLength": 1,
+      "title": "Baseline Set Id",
+      "type": "string"
+    },
+    "bim_standard_id": {
+      "title": "Bim Standard Id",
+      "type": "string"
+    },
+    "code_snapshot_id": {
+      "title": "Code Snapshot Id",
+      "type": "string"
+    },
+    "hashes": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Hashes",
+      "type": "object"
+    },
+    "non_regulatory_demo": {
+      "default": false,
+      "title": "Non Regulatory Demo",
+      "type": "boolean"
+    },
+    "project_id": {
+      "minLength": 1,
+      "title": "Project Id",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/BaselineStatus",
+      "default": "DRAFT"
+    },
+    "supersedes": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Supersedes"
+    },
+    "template_set_id": {
+      "title": "Template Set Id",
+      "type": "string"
+    },
+    "workflow_version": {
+      "title": "Workflow Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "baseline_set_id",
+    "project_id",
+    "code_snapshot_id",
+    "authority_profile_id",
+    "template_set_id",
+    "bim_standard_id",
+    "workflow_version"
+  ],
+  "title": "BaselineSet",
+  "type": "object"
+}

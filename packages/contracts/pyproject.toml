@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mep-contracts"
+version = "0.1.0"
+description = "Shared versioned contracts (canonical object, quantities, checks, commands) for the AI MEP platform"
+requires-python = ">=3.11"
+license = "LicenseRef-Proprietary"
+dependencies = ["pydantic==2.13.5"]
+
+[project.optional-dependencies]
+dev = ["pytest==9.1.1"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-p no:cacheprovider"

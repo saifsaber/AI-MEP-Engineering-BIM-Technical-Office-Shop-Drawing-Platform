@@ -14,25 +14,34 @@
   ],
   "owner": "SOFTWARE ARCHITECT AGENT + INDEPENDENT REVIEW AGENT",
   "owned_paths": [
-    "schemas/core/",
-    "schemas/building/",
-    "schemas/electrical/",
     "packages/contracts/",
-    "docs/architecture/"
+    "schemas/contracts/",
+    "docs/adr/ADR-0007-contracts-and-units.md",
+    "docs/architecture/OVERVIEW.md",
+    ".github/workflows/contracts.yml",
+    "AGENTS.md"
   ],
-  "base_commit": null,
+  "base_commit": "aa5e9c9",
   "dependencies": [
     "T-001"
   ],
-  "status": "ready",
+  "status": "in_review",
   "acceptance_tests": [
     "JSON Schema + compatibility tests",
     "objectId round-trip test",
     "Quantity(value,unit,basis) unit tests",
     "Check envelope serialization/aggregation tests"
   ],
-  "evidence": [],
+  "evidence": [
+    "handoffs/T-002.md",
+    "packages/contracts/tests/test_checks.py",
+    "packages/contracts/tests/test_commands.py",
+    "packages/contracts/tests/test_objects.py",
+    "packages/contracts/tests/test_quantities.py",
+    "packages/contracts/tests/test_export_compat.py",
+    "packages/contracts/tools/mutation_check.py"
+  ],
   "risk": "medium",
   "lease_expires_at": null,
-  "next_action": "Start after the T-011 rework: contracts in Pydantic v2 → JSON Schema; dependency install scope needs Saif's answer (S-04)"
+  "next_action": "Independent review of the contracts (reports/reviews/T-002.md); then T-003/T-005/T-006/T-007 and E-002 can start"
 }

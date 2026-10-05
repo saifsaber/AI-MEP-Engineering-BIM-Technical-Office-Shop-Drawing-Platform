@@ -2,6 +2,11 @@
 
 Status: **proposed** baseline for M0. Contracts become binding through T-002 and the ADRs in [docs/adr](../adr/README.md).
 
+**Typed contracts (T-002):** the Pydantic models in `packages/contracts/src/mep_contracts/` are the authoring source;
+the published, versioned contract is [schemas/contracts/v1](../../schemas/contracts/v1/Check.schema.json) (20 JSON
+Schemas, checked for drift and breaking changes in CI). Decisions and the unit policy:
+[ADR-0007](../adr/ADR-0007-contracts-and-units.md).
+
 ## Layers
 
 ```

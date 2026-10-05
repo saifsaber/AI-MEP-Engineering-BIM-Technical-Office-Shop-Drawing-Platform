@@ -1,0 +1,159 @@
+{
+  "$defs": {
+    "CircuitInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "circuit_id": {
+          "title": "Circuit Id",
+          "type": "string"
+        },
+        "phases": {
+          "title": "Phases",
+          "type": "integer"
+        },
+        "voltage": {
+          "$ref": "#/$defs/Quantity"
+        }
+      },
+      "required": [
+        "circuit_id",
+        "voltage",
+        "phases"
+      ],
+      "title": "CircuitInfo",
+      "type": "object"
+    },
+    "FamilyInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "approved": {
+          "default": false,
+          "title": "Approved",
+          "type": "boolean"
+        },
+        "connector_phases": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Connector Phases"
+        },
+        "connector_voltage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Quantity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "family_version_id": {
+          "title": "Family Version Id",
+          "type": "string"
+        },
+        "type_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Type Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "family_version_id",
+        "type_ids"
+      ],
+      "title": "FamilyInfo",
+      "type": "object"
+    },
+    "Quantity": {
+      "additionalProperties": false,
+      "description": "`Quantity(value, unit, basis)`. Immutable; compare and convert only within one dimension and basis.",
+      "properties": {
+        "basis": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Basis"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ],
+      "title": "Quantity",
+      "type": "object"
+    }
+  },
+  "$id": "schemas/contracts/v1/ModelContext.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "What the validator knows about the target model at `model_revision` (read from the host or a snapshot).",
+  "properties": {
+    "circuits": {
+      "additionalProperties": {
+        "$ref": "#/$defs/CircuitInfo"
+      },
+      "title": "Circuits",
+      "type": "object"
+    },
+    "families": {
+      "additionalProperties": {
+        "$ref": "#/$defs/FamilyInfo"
+      },
+      "title": "Families",
+      "type": "object"
+    },
+    "host_object_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Host Object Ids",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "level_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Level Ids",
+      "type": "array",
+      "uniqueItems": true
+    },
+    "model_id": {
+      "title": "Model Id",
+      "type": "string"
+    },
+    "model_revision": {
+      "title": "Model Revision",
+      "type": "string"
+    }
+  },
+  "required": [
+    "model_id",
+    "model_revision"
+  ],
+  "title": "ModelContext",
+  "type": "object"
+}

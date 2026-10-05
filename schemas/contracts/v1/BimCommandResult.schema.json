@@ -1,0 +1,259 @@
+{
+  "$defs": {
+    "Check": {
+      "additionalProperties": false,
+      "properties": {
+        "baseline_set_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Baseline Set Id"
+        },
+        "check_id": {
+          "minLength": 1,
+          "title": "Check Id",
+          "type": "string"
+        },
+        "conflict": {
+          "$ref": "#/$defs/Conflict",
+          "default": "NONE"
+        },
+        "evidence_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "freshness": {
+          "$ref": "#/$defs/Freshness",
+          "default": "CURRENT"
+        },
+        "input_revision": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Input Revision"
+        },
+        "object_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Object Ids",
+          "type": "array"
+        },
+        "outcome": {
+          "$ref": "#/$defs/Outcome"
+        },
+        "reason_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason Code"
+        },
+        "required_for_issue": {
+          "title": "Required For Issue",
+          "type": "boolean"
+        },
+        "verification": {
+          "$ref": "#/$defs/Verification"
+        }
+      },
+      "required": [
+        "check_id",
+        "object_ids",
+        "outcome",
+        "verification",
+        "required_for_issue"
+      ],
+      "title": "Check",
+      "type": "object"
+    },
+    "CommandStatus": {
+      "enum": [
+        "DRY_RUN_OK",
+        "APPLIED",
+        "REJECTED",
+        "ROLLED_BACK",
+        "OUTCOME_UNKNOWN"
+      ],
+      "title": "CommandStatus",
+      "type": "string"
+    },
+    "Conflict": {
+      "enum": [
+        "NONE",
+        "RESOLVED",
+        "UNRESOLVED"
+      ],
+      "title": "Conflict",
+      "type": "string"
+    },
+    "Freshness": {
+      "enum": [
+        "CURRENT",
+        "STALE"
+      ],
+      "title": "Freshness",
+      "type": "string"
+    },
+    "NativeBinding": {
+      "additionalProperties": false,
+      "properties": {
+        "host": {
+          "$ref": "#/$defs/NativeHost"
+        },
+        "model_revision": {
+          "title": "Model Revision",
+          "type": "string"
+        },
+        "native_document_id": {
+          "title": "Native Document Id",
+          "type": "string"
+        },
+        "native_element_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Native Element Id"
+        },
+        "native_unique_id": {
+          "title": "Native Unique Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "host",
+        "native_document_id",
+        "native_unique_id",
+        "model_revision"
+      ],
+      "title": "NativeBinding",
+      "type": "object"
+    },
+    "NativeHost": {
+      "enum": [
+        "REVIT",
+        "AUTOCAD",
+        "IFC",
+        "NAVISWORKS"
+      ],
+      "title": "NativeHost",
+      "type": "string"
+    },
+    "Outcome": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "NOT_EVALUATED",
+        "BLOCKED",
+        "NOT_APPLICABLE"
+      ],
+      "title": "Outcome",
+      "type": "string"
+    },
+    "Verification": {
+      "enum": [
+        "VERIFIED",
+        "UNVERIFIED",
+        "REQUIRES_REVIEW"
+      ],
+      "title": "Verification",
+      "type": "string"
+    }
+  },
+  "$id": "schemas/contracts/v1/BimCommandResult.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "after_revision": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "After Revision"
+    },
+    "before_revision": {
+      "title": "Before Revision",
+      "type": "string"
+    },
+    "changed_object_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Changed Object Ids",
+      "type": "array"
+    },
+    "command_id": {
+      "title": "Command Id",
+      "type": "string"
+    },
+    "evidence_refs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Evidence Refs",
+      "type": "array"
+    },
+    "native_bindings": {
+      "items": {
+        "$ref": "#/$defs/NativeBinding"
+      },
+      "title": "Native Bindings",
+      "type": "array"
+    },
+    "status": {
+      "$ref": "#/$defs/CommandStatus"
+    },
+    "validation_findings": {
+      "items": {
+        "$ref": "#/$defs/Check"
+      },
+      "title": "Validation Findings",
+      "type": "array"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "status",
+    "command_id",
+    "before_revision"
+  ],
+  "title": "BimCommandResult",
+  "type": "object"
+}

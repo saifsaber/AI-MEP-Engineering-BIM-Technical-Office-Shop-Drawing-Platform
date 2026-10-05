@@ -1,0 +1,189 @@
+{
+  "$defs": {
+    "ProjectStage": {
+      "enum": [
+        "CONCEPT",
+        "SCHEMATIC_DESIGN",
+        "DETAILED_DESIGN",
+        "TENDER",
+        "IFC_DESIGN",
+        "TECHNICAL_OFFICE",
+        "SHOP_DRAWING",
+        "CONSTRUCTION",
+        "AS_BUILT"
+      ],
+      "title": "ProjectStage",
+      "type": "string"
+    },
+    "Quantity": {
+      "additionalProperties": false,
+      "description": "`Quantity(value, unit, basis)`. Immutable; compare and convert only within one dimension and basis.",
+      "properties": {
+        "basis": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Basis"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ],
+      "title": "Quantity",
+      "type": "object"
+    }
+  },
+  "$id": "schemas/contracts/v1/DomainEvent.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "actor_id": {
+      "title": "Actor Id",
+      "type": "string"
+    },
+    "artifact_ref": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Artifact Ref"
+    },
+    "base_revision": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Base Revision"
+    },
+    "baseline_set_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Baseline Set Id"
+    },
+    "caused_by": {
+      "title": "Caused By",
+      "type": "string"
+    },
+    "correlation_id": {
+      "title": "Correlation Id",
+      "type": "string"
+    },
+    "event_id": {
+      "minLength": 1,
+      "title": "Event Id",
+      "type": "string"
+    },
+    "event_type": {
+      "pattern": "^[A-Z][A-Za-z]+\\.v[0-9]+$",
+      "title": "Event Type",
+      "type": "string"
+    },
+    "measures": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Quantity"
+      },
+      "title": "Measures",
+      "type": "object"
+    },
+    "new_revision": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "New Revision"
+    },
+    "object_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Object Id"
+    },
+    "occurred_at": {
+      "format": "date-time",
+      "title": "Occurred At",
+      "type": "string"
+    },
+    "project_id": {
+      "minLength": 1,
+      "title": "Project Id",
+      "type": "string"
+    },
+    "stage": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ProjectStage"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "workflow_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Workflow Version"
+    }
+  },
+  "required": [
+    "event_type",
+    "event_id",
+    "project_id",
+    "caused_by",
+    "actor_id",
+    "correlation_id",
+    "occurred_at"
+  ],
+  "title": "DomainEvent",
+  "type": "object"
+}

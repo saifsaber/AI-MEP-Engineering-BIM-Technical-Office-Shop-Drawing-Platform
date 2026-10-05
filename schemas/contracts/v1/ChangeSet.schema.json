@@ -1,0 +1,115 @@
+{
+  "$id": "schemas/contracts/v1/ChangeSet.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "added": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Added",
+      "type": "array"
+    },
+    "affected_schedule_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Affected Schedule Ids",
+      "type": "array"
+    },
+    "affected_sheet_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Affected Sheet Ids",
+      "type": "array"
+    },
+    "approval_refs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Approval Refs",
+      "type": "array"
+    },
+    "change_id": {
+      "minLength": 1,
+      "title": "Change Id",
+      "type": "string"
+    },
+    "comparison_failed": {
+      "default": false,
+      "title": "Comparison Failed",
+      "type": "boolean"
+    },
+    "coordination_issue_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Coordination Issue Ids",
+      "type": "array"
+    },
+    "from_baseline": {
+      "title": "From Baseline",
+      "type": "string"
+    },
+    "impacted_object_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Impacted Object Ids",
+      "type": "array"
+    },
+    "invalidated_calculation_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Invalidated Calculation Ids",
+      "type": "array"
+    },
+    "modified": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Modified",
+      "type": "array"
+    },
+    "project_id": {
+      "minLength": 1,
+      "title": "Project Id",
+      "type": "string"
+    },
+    "proposed_command_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Proposed Command Ids",
+      "type": "array"
+    },
+    "removed": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Removed",
+      "type": "array"
+    },
+    "to_baseline": {
+      "title": "To Baseline",
+      "type": "string"
+    },
+    "unresolved_matches": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Unresolved Matches",
+      "type": "array"
+    }
+  },
+  "required": [
+    "change_id",
+    "project_id",
+    "from_baseline",
+    "to_baseline"
+  ],
+  "title": "ChangeSet",
+  "type": "object"
+}

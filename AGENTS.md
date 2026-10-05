@@ -91,4 +91,15 @@ python3 scripts/repo_check.py            # governance, schemas, links, source ha
 python3 scripts/repo_check.py --render   # after editing requirements/requirements.json
 ```
 
-Application-level test commands will be added here as code lands (T-002 onwards).
+Shared contracts (`packages/contracts`, T-002; pinned dependencies, licences in ADR-0007):
+
+```bash
+python3 -m venv .venv && .venv/bin/python -m pip install -r packages/contracts/requirements-dev.lock
+.venv/bin/python -B -m pytest packages/contracts -q                                    # contract tests
+PYTHONPATH=packages/contracts/src .venv/bin/python -B -m mep_contracts.export --check  # schemas in sync, non-breaking
+.venv/bin/python -B packages/contracts/tools/mutation_check.py                         # tests catch seeded rule breaks
+```
+
+After an intended, non-breaking contract change, regenerate the schemas with
+`PYTHONPATH=packages/contracts/src .venv/bin/python -B -m mep_contracts.export` and commit them with the change.
+A breaking change needs a new version folder and an ADR (ADR-0007).

@@ -1,0 +1,647 @@
+{
+  "$defs": {
+    "AsBuiltFacet": {
+      "additionalProperties": false,
+      "properties": {
+        "accepted_by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Accepted By"
+        },
+        "deviation_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Deviation Ids",
+          "type": "array"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "verified_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verified At"
+        }
+      },
+      "title": "AsBuiltFacet",
+      "type": "object"
+    },
+    "BimFacet": {
+      "additionalProperties": false,
+      "properties": {
+        "circuit_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Circuit Id"
+        },
+        "connector_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Connector Ids",
+          "type": "array"
+        },
+        "control_group_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Control Group Id"
+        },
+        "emergency": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Emergency"
+        },
+        "family_version_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family Version Id"
+        },
+        "host_object_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Host Object Id"
+        },
+        "type_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Type Id"
+        }
+      },
+      "title": "BimFacet",
+      "type": "object"
+    },
+    "DesignFacet": {
+      "additionalProperties": false,
+      "properties": {
+        "color_temperature": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Quantity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "load": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Quantity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "requirement_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Requirement Refs",
+          "type": "array"
+        },
+        "type_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Type Code"
+        }
+      },
+      "title": "DesignFacet",
+      "type": "object"
+    },
+    "LifecycleState": {
+      "enum": [
+        "planned",
+        "released",
+        "installed_pending_verification",
+        "verified_as_built"
+      ],
+      "title": "LifecycleState",
+      "type": "string"
+    },
+    "Lineage": {
+      "additionalProperties": false,
+      "properties": {
+        "derived_from": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Derived From",
+          "type": "array"
+        },
+        "kind": {
+          "$ref": "#/$defs/LineageKind"
+        }
+      },
+      "required": [
+        "kind",
+        "derived_from"
+      ],
+      "title": "Lineage",
+      "type": "object"
+    },
+    "LineageKind": {
+      "enum": [
+        "SPLIT",
+        "MERGE",
+        "REALIZATION",
+        "REPLACEMENT"
+      ],
+      "title": "LineageKind",
+      "type": "string"
+    },
+    "NativeBinding": {
+      "additionalProperties": false,
+      "properties": {
+        "host": {
+          "$ref": "#/$defs/NativeHost"
+        },
+        "model_revision": {
+          "title": "Model Revision",
+          "type": "string"
+        },
+        "native_document_id": {
+          "title": "Native Document Id",
+          "type": "string"
+        },
+        "native_element_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Native Element Id"
+        },
+        "native_unique_id": {
+          "title": "Native Unique Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "host",
+        "native_document_id",
+        "native_unique_id",
+        "model_revision"
+      ],
+      "title": "NativeBinding",
+      "type": "object"
+    },
+    "NativeHost": {
+      "enum": [
+        "REVIT",
+        "AUTOCAD",
+        "IFC",
+        "NAVISWORKS"
+      ],
+      "title": "NativeHost",
+      "type": "string"
+    },
+    "Point3": {
+      "additionalProperties": false,
+      "properties": {
+        "coordinate_system_id": {
+          "title": "Coordinate System Id",
+          "type": "string"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "x": {
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "title": "Y",
+          "type": "number"
+        },
+        "z": {
+          "title": "Z",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "z",
+        "unit",
+        "coordinate_system_id"
+      ],
+      "title": "Point3",
+      "type": "object"
+    },
+    "ProjectStage": {
+      "enum": [
+        "CONCEPT",
+        "SCHEMATIC_DESIGN",
+        "DETAILED_DESIGN",
+        "TENDER",
+        "IFC_DESIGN",
+        "TECHNICAL_OFFICE",
+        "SHOP_DRAWING",
+        "CONSTRUCTION",
+        "AS_BUILT"
+      ],
+      "title": "ProjectStage",
+      "type": "string"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "created_by": {
+          "title": "Created By",
+          "type": "string"
+        },
+        "source_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "created_by",
+        "created_at"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "Quantity": {
+      "additionalProperties": false,
+      "description": "`Quantity(value, unit, basis)`. Immutable; compare and convert only within one dimension and basis.",
+      "properties": {
+        "basis": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Basis"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ],
+      "title": "Quantity",
+      "type": "object"
+    },
+    "Relation": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "minLength": 1,
+          "title": "Kind",
+          "type": "string"
+        },
+        "target_id": {
+          "minLength": 1,
+          "title": "Target Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "target_id"
+      ],
+      "title": "Relation",
+      "type": "object"
+    },
+    "ShopFacet": {
+      "additionalProperties": false,
+      "properties": {
+        "dimension_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Dimension Refs",
+          "type": "array"
+        },
+        "elevation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Quantity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "installation_data": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Installation Data",
+          "type": "object"
+        },
+        "position": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Point3"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "route_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Route Ids",
+          "type": "array"
+        },
+        "tag_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tag Ref"
+        }
+      },
+      "title": "ShopFacet",
+      "type": "object"
+    },
+    "Tombstone": {
+      "additionalProperties": false,
+      "properties": {
+        "actor_id": {
+          "title": "Actor Id",
+          "type": "string"
+        },
+        "at": {
+          "format": "date-time",
+          "title": "At",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason",
+        "at",
+        "actor_id"
+      ],
+      "title": "Tombstone",
+      "type": "object"
+    }
+  },
+  "$id": "schemas/contracts/v1/EngineeringObject.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "approval_refs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Approval Refs",
+      "type": "array"
+    },
+    "as_built": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AsBuiltFacet"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "bim": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BimFacet"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "category": {
+      "minLength": 1,
+      "title": "Category",
+      "type": "string"
+    },
+    "design": {
+      "$ref": "#/$defs/DesignFacet"
+    },
+    "lifecycle_state": {
+      "$ref": "#/$defs/LifecycleState",
+      "default": "planned"
+    },
+    "lineage": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Lineage"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "native_bindings": {
+      "items": {
+        "$ref": "#/$defs/NativeBinding"
+      },
+      "title": "Native Bindings",
+      "type": "array"
+    },
+    "object_id": {
+      "pattern": "^obj_[0-9a-f]{32}$",
+      "title": "Object Id",
+      "type": "string"
+    },
+    "project_id": {
+      "minLength": 1,
+      "title": "Project Id",
+      "type": "string"
+    },
+    "provenance": {
+      "$ref": "#/$defs/Provenance"
+    },
+    "relations": {
+      "items": {
+        "$ref": "#/$defs/Relation"
+      },
+      "title": "Relations",
+      "type": "array"
+    },
+    "revision": {
+      "minimum": 1,
+      "title": "Revision",
+      "type": "integer"
+    },
+    "rule_baseline_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Rule Baseline Id"
+    },
+    "shop": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ShopFacet"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "stage": {
+      "$ref": "#/$defs/ProjectStage"
+    },
+    "supersedes_revision": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Supersedes Revision"
+    },
+    "tombstone": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Tombstone"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "valid_from": {
+      "format": "date-time",
+      "title": "Valid From",
+      "type": "string"
+    }
+  },
+  "required": [
+    "object_id",
+    "project_id",
+    "revision",
+    "category",
+    "stage",
+    "provenance",
+    "valid_from"
+  ],
+  "title": "EngineeringObject",
+  "type": "object"
+}

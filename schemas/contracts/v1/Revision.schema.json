@@ -1,0 +1,76 @@
+{
+  "$defs": {
+    "RevisionStatus": {
+      "enum": [
+        "DRAFT",
+        "APPROVED",
+        "ISSUED",
+        "SUPERSEDED"
+      ],
+      "title": "RevisionStatus",
+      "type": "string"
+    }
+  },
+  "$id": "schemas/contracts/v1/Revision.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "number": {
+      "minimum": 1,
+      "title": "Number",
+      "type": "integer"
+    },
+    "parent_revision_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Parent Revision Id"
+    },
+    "project_id": {
+      "minLength": 1,
+      "title": "Project Id",
+      "type": "string"
+    },
+    "revision_id": {
+      "minLength": 1,
+      "title": "Revision Id",
+      "type": "string"
+    },
+    "snapshot_hash": {
+      "anyOf": [
+        {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Snapshot Hash"
+    },
+    "status": {
+      "$ref": "#/$defs/RevisionStatus",
+      "default": "DRAFT"
+    }
+  },
+  "required": [
+    "revision_id",
+    "project_id",
+    "number",
+    "created_at"
+  ],
+  "title": "Revision",
+  "type": "object"
+}

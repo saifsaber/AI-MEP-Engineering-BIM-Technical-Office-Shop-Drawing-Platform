@@ -1,0 +1,14 @@
+{
+  "task_id": "T-002",
+  "updated_at": "2026-10-05T16:15:19Z",
+  "changed_files": [
+    "packages/contracts/",
+    "schemas/contracts/",
+    "docs/adr/ADR-0007-contracts-and-units.md",
+    "docs/architecture/OVERVIEW.md",
+    ".github/workflows/contracts.yml",
+    "AGENTS.md"
+  ],
+  "running_operations": [],
+  "safe_reentry_point": "Contracts, 20 schemas, 70 tests, mutation check, ADR-0007, CI and handoff committed; next: independent review"
+}

@@ -1,0 +1,137 @@
+{
+  "$defs": {
+    "ConnectorDomain": {
+      "enum": [
+        "ELECTRICAL",
+        "DATA",
+        "FIRE_ALARM",
+        "HVAC",
+        "PIPING"
+      ],
+      "title": "ConnectorDomain",
+      "type": "string"
+    },
+    "FlowDirection": {
+      "enum": [
+        "IN",
+        "OUT",
+        "BIDIRECTIONAL"
+      ],
+      "title": "FlowDirection",
+      "type": "string"
+    },
+    "Quantity": {
+      "additionalProperties": false,
+      "description": "`Quantity(value, unit, basis)`. Immutable; compare and convert only within one dimension and basis.",
+      "properties": {
+        "basis": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Basis"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ],
+      "title": "Quantity",
+      "type": "object"
+    }
+  },
+  "$id": "schemas/contracts/v1/Connector.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "connected_to": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Connected To"
+    },
+    "connector_id": {
+      "minLength": 1,
+      "title": "Connector Id",
+      "type": "string"
+    },
+    "direction": {
+      "$ref": "#/$defs/FlowDirection"
+    },
+    "domain": {
+      "$ref": "#/$defs/ConnectorDomain"
+    },
+    "load": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Quantity"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "object_id": {
+      "minLength": 1,
+      "title": "Object Id",
+      "type": "string"
+    },
+    "phases": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Phases"
+    },
+    "system_type": {
+      "minLength": 1,
+      "title": "System Type",
+      "type": "string"
+    },
+    "voltage": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Quantity"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "connector_id",
+    "object_id",
+    "domain",
+    "system_type",
+    "direction"
+  ],
+  "title": "Connector",
+  "type": "object"
+}

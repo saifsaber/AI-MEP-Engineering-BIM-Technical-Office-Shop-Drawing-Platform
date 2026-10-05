@@ -1,0 +1,50 @@
+{
+  "$defs": {
+    "GateBlocker": {
+      "properties": {
+        "check_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Check Id"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "check_id",
+        "reason"
+      ],
+      "title": "GateBlocker",
+      "type": "object"
+    }
+  },
+  "$id": "schemas/contracts/v1/GateResult.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "blockers": {
+      "items": {
+        "$ref": "#/$defs/GateBlocker"
+      },
+      "title": "Blockers",
+      "type": "array"
+    },
+    "passed": {
+      "title": "Passed",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "passed",
+    "blockers"
+  ],
+  "title": "GateResult",
+  "type": "object"
+}

@@ -1,6 +1,6 @@
 # CURRENT_FOCUS
 
-View of [PROJECT_STATE.json](PROJECT_STATE.json) (state_version 6, 2026-10-05). Do not edit by hand once the
+View of [PROJECT_STATE.json](PROJECT_STATE.json) (state_version 8, 2026-10-05). Do not edit by hand once the
 aggregator exists.
 
 **Milestone:** M0 · architecture & governance.
@@ -10,14 +10,15 @@ aggregator exists.
   ([review and re-review](reports/reviews/T-001.md), [handoff](handoffs/T-001.md)).
 
 **Active**
-- T-011 · `changes_requested`: security review findings S-01..S-08 plus T-001 follow-ups R-15..R-17
-  ([review](reports/reviews/T-011.md), [handoff](handoffs/T-011.md)).
-
-**Ready**
-- T-002: shared contracts (object, stage, quantity, connector, baseline, command, trace, Check envelope).
-  It needs Saif's answer on the scope of grant G-04 before it installs a test framework (S-04).
+- T-002 · `in_review`: shared contracts in `packages/contracts` and `schemas/contracts/v1`
+  ([handoff](handoffs/T-002.md), [ADR-0007](docs/adr/ADR-0007-contracts-and-units.md)). Waiting for the independent review.
+- T-011 · `in_review`: the security re-review accepted S-01..S-08 and asked for S-09 (the base-commit check fails
+  in CI's shallow clone). S-10..S-12 are low ([review](reports/reviews/T-011.md), [handoff](handoffs/T-011.md)).
+  Package installs follow grant G-07 (free, open-source, vetted, pinned).
 
 **Blocked, and why**
-- T-003, T-005, T-006 and T-007 wait for T-002 (p.97). T-004 waits for T-002 and cannot be verified before T-003.
-- T-008 waits for T-002 + T-005; T-009 for T-008; T-010 for all of them. E-002 waits for T-002; E-009 after E-002.
-- Production calculations, DWG, Revit, authority packs and deployment wait for D-01..D-07.
+- T-003, T-005, T-006 and T-007 wait for T-002 to be verified (p.97). T-004 waits for T-002 and cannot be verified
+  before T-003.
+- T-008 waits for T-002 and T-005. T-009 waits for T-008, and T-010 for all of them.
+- E-002 waits for T-002, and E-009 comes after E-002.
+- Production calculations, DWG, Revit, authority packs and deployment wait for owner decisions D-01..D-07.

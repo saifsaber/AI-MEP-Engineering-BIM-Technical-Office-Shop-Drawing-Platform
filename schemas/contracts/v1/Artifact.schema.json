@@ -1,0 +1,93 @@
+{
+  "$defs": {
+    "FileFormat": {
+      "enum": [
+        "DWG",
+        "DXF",
+        "RVT",
+        "RFA",
+        "IFC",
+        "NWC",
+        "NWD",
+        "PDF",
+        "XLSX",
+        "CSV",
+        "DWF",
+        "DOCX"
+      ],
+      "title": "FileFormat",
+      "type": "string"
+    }
+  },
+  "$id": "schemas/contracts/v1/Artifact.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "artifact_id": {
+      "minLength": 1,
+      "title": "Artifact Id",
+      "type": "string"
+    },
+    "draft": {
+      "default": true,
+      "title": "Draft",
+      "type": "boolean"
+    },
+    "file_format": {
+      "$ref": "#/$defs/FileFormat"
+    },
+    "kind": {
+      "minLength": 1,
+      "title": "Kind",
+      "type": "string"
+    },
+    "manifest_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Manifest Id"
+    },
+    "project_id": {
+      "title": "Project Id",
+      "type": "string"
+    },
+    "revision_id": {
+      "title": "Revision Id",
+      "type": "string"
+    },
+    "sha256": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Sha256",
+      "type": "string"
+    },
+    "size_bytes": {
+      "minimum": 0,
+      "title": "Size Bytes",
+      "type": "integer"
+    },
+    "source_object_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Source Object Ids",
+      "type": "array"
+    }
+  },
+  "required": [
+    "artifact_id",
+    "project_id",
+    "revision_id",
+    "kind",
+    "file_format",
+    "sha256",
+    "size_bytes"
+  ],
+  "title": "Artifact",
+  "type": "object"
+}

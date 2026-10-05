@@ -1,0 +1,25 @@
+name: contracts
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pinned dependencies
+        run: python -m pip install -r packages/contracts/requirements-dev.lock
+      - name: Contract tests
+        run: python -B -m pytest packages/contracts -q
+      - name: Published JSON Schemas are in sync and non-breaking
+        run: PYTHONPATH=packages/contracts/src python -B -m mep_contracts.export --check
+      - name: Mutation smoke check (every seeded rule break must fail the tests)
+        run: python -B packages/contracts/tools/mutation_check.py

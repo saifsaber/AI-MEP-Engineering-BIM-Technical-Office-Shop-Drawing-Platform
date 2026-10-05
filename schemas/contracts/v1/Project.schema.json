@@ -1,0 +1,80 @@
+{
+  "$defs": {
+    "ProjectStage": {
+      "enum": [
+        "CONCEPT",
+        "SCHEMATIC_DESIGN",
+        "DETAILED_DESIGN",
+        "TENDER",
+        "IFC_DESIGN",
+        "TECHNICAL_OFFICE",
+        "SHOP_DRAWING",
+        "CONSTRUCTION",
+        "AS_BUILT"
+      ],
+      "title": "ProjectStage",
+      "type": "string"
+    }
+  },
+  "$id": "schemas/contracts/v1/Project.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "baseline_set_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Baseline Set Id"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "jurisdiction_profile_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Jurisdiction Profile Id"
+    },
+    "name": {
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "project_id": {
+      "minLength": 1,
+      "title": "Project Id",
+      "type": "string"
+    },
+    "stage": {
+      "$ref": "#/$defs/ProjectStage"
+    },
+    "tenant_id": {
+      "minLength": 1,
+      "title": "Tenant Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "project_id",
+    "tenant_id",
+    "name",
+    "stage",
+    "created_at"
+  ],
+  "title": "Project",
+  "type": "object"
+}
