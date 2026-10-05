@@ -34,15 +34,23 @@ export type ReviewItem = {
 }
 
 const BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
+const TENANT_ID = (import.meta.env.VITE_TENANT_ID || '').trim()
+
+function tenantHeaders(extra?: HeadersInit): HeadersInit {
+  if (!TENANT_ID) {
+    throw { status: 0, code: 'TENANT_CONFIG_MISSING', message: 'VITE_TENANT_ID is required for the local API' } satisfies ApiError
+  }
+  return { 'X-Tenant-Id': TENANT_ID, ...(extra || {}) }
+}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${BASE}${path}`, {
     ...init,
-    headers: {
+    headers: tenantHeaders({
       Accept: 'application/json',
       'Content-Type': 'application/json',
       ...(init?.headers || {}),
-    },
+    }),
   })
 
   if (!response.ok) {
@@ -50,8 +58,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     let code = 'HTTP_ERROR'
     try {
       const body = await response.json()
-      message = body.message || body.detail || message
-      code = body.code || code
+      const detail = typeof body.detail === 'object' && body.detail ? body.detail : body
+      message = detail.message || (typeof body.detail === 'string' ? body.detail : '') || message
+      code = detail.code || body.code || code
     } catch {
       // preserve generic message when body is not JSON
     }
@@ -78,17 +87,35 @@ export const api = {
   createProject(input: { name: string; stage: Project['stage'] }) {
     return request<Project>('/projects', { method: 'POST', body: JSON.stringify(input) })
   },
-  uploadSource(projectId: string, file: File) {
+  async uploadSource(projectId: string, file: File) {
     const form = new FormData()
     form.append('file', file)
-    return fetch(`${BASE}/projects/${encodeURIComponent(projectId)}/imports`, {
+    const bytes = await file.arrayBuffer()
+    const digest = await crypto.subtle.digest('SHA-256', bytes)
+    const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')
+    const idempotencyKey = `upload-${projectId}-${hex}`
+    const response = await fetch(`${BASE}/projects/${encodeURIComponent(projectId)}/imports`, {
       method: 'POST',
       body: form,
-      headers: { Accept: 'application/json' },
-    }).then(async (response) => {
-      if (!response.ok) throw { status: response.status, code: 'UPLOAD_FAILED', message: 'Upload failed' } satisfies ApiError
-      return response.json() as Promise<Job>
+      headers: tenantHeaders({
+        Accept: 'application/json',
+        'Idempotency-Key': idempotencyKey,
+      }),
     })
+    if (!response.ok) {
+      let message = 'Upload failed'
+      let code = 'UPLOAD_FAILED'
+      try {
+        const body = await response.json()
+        const detail = typeof body.detail === 'object' && body.detail ? body.detail : body
+        message = detail.message || message
+        code = detail.code || code
+      } catch {
+        // keep generic upload error
+      }
+      throw { status: response.status, code, message } satisfies ApiError
+    }
+    return response.json() as Promise<Job>
   },
   cancelJob(projectId: string, jobId: string) {
     return request<Job>(`/projects/${encodeURIComponent(projectId)}/jobs/${encodeURIComponent(jobId)}/cancel`, { method: 'POST' })
