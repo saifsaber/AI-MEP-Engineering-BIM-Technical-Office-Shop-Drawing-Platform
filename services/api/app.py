@@ -13,11 +13,14 @@ from uuid import uuid4
 
 from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 
+from services.api.artifacts import ArtifactError, ArtifactIndex
 from services.api.config import ApiConfig
-from services.api.dependencies import get_config, get_store, require_tenant_id
+from services.api.dependencies import get_artifact_index, get_config, get_store, require_tenant_id
 from services.api.persistence import JobRow, Store
 from services.api.schemas import (
+    ArtifactResponse,
     HealthResponse,
     ImportResponse,
     JobResponse,
@@ -30,6 +33,7 @@ from services.api.schemas import (
 TenantId = Annotated[str, Depends(require_tenant_id)]
 StoreDep = Annotated[Store, Depends(get_store)]
 ConfigDep = Annotated[ApiConfig, Depends(get_config)]
+ArtifactDep = Annotated[ArtifactIndex, Depends(get_artifact_index)]
 
 
 def _job_response(job: JobRow, *, message: str | None = None) -> JobResponse:
@@ -194,6 +198,54 @@ def create_app(config: ApiConfig | None = None) -> FastAPI:
                 detail={"code": "JOB_NOT_FOUND", "message": "job not found"},
             ) from exc
         return _job_response(job, message="cancelled")
+
+    @app.get("/projects/{project_id}/artifacts", response_model=list[ArtifactResponse])
+    def list_artifacts(
+        project_id: str,
+        tenant_id: TenantId,
+        store: StoreDep,
+        artifacts: ArtifactDep,
+    ) -> list[ArtifactResponse]:
+        if store.get_project(tenant_id, project_id) is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "PROJECT_NOT_FOUND", "message": "project not found"},
+            )
+        try:
+            items = artifacts.list(tenant_id, project_id)
+        except ArtifactError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={"code": "ARTIFACT_INDEX_INVALID", "message": str(exc)},
+            ) from exc
+        return [ArtifactResponse(**item.__dict__) for item in items]
+
+    @app.get("/projects/{project_id}/artifacts/{artifact_id}/download")
+    def download_artifact(
+        project_id: str,
+        artifact_id: str,
+        tenant_id: TenantId,
+        store: StoreDep,
+        artifacts: ArtifactDep,
+    ) -> FileResponse:
+        if store.get_project(tenant_id, project_id) is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "PROJECT_NOT_FOUND", "message": "project not found"},
+            )
+        try:
+            item, path = artifacts.resolve(tenant_id, project_id, artifact_id)
+        except ArtifactError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={"code": "ARTIFACT_INDEX_INVALID", "message": str(exc)},
+            ) from exc
+        except LookupError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "ARTIFACT_NOT_FOUND", "message": "artifact not found"},
+            ) from exc
+        return FileResponse(path, filename=item.file_name, media_type="application/octet-stream")
 
     @app.post(
         "/projects/{project_id}/imports",
