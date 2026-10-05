@@ -1,23 +1,24 @@
 import { expect, test } from '@playwright/test'
 
-const API = 'http://127.0.0.1:8000'
-const TENANT = 'tenant-demo'
+const PROJECT_ID = 'project-demo-e2e'
 
-test('real FastAPI + browser flow creates project uploads DXF and fails closed on unavailable gates', async ({ page, request }) => {
-  const created = await request.post(`${API}/projects`, {
-    headers: { 'X-Tenant-Id': TENANT },
-    data: { name: 'Browser Integration Office', stage: 'DESIGN' },
-  })
-  expect(created.status()).toBe(201)
-  const project = await created.json()
-
+test('one-click demo is visible and downloadable through the real FastAPI + browser path', async ({ page }) => {
   await page.goto('/')
-  await page.getByLabel('Project ID').fill(project.project_id)
+  await page.getByLabel('Project ID').fill(PROJECT_ID)
   await page.getByRole('button', { name: /Open project/i }).click()
 
-  await expect(page.getByText('Browser Integration Office')).toBeVisible()
+  await expect(page.getByText('One Click Demo Office')).toBeVisible()
   await expect(page.getByText('Blocked')).toBeVisible()
   await expect(page.getByText(/Review unavailable · HTTP_ERROR|Review unavailable · REVIEW_NOT_READY/)).toBeVisible()
+
+  await expect(page.getByText('draft-plan.dxf')).toBeVisible()
+  await expect(page.getByText('draft-summary.pdf')).toBeVisible()
+  await expect(page.getByText('draft-schedule.xlsx')).toBeVisible()
+
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Download' }).first().click()
+  const download = await downloadPromise
+  expect(download.suggestedFilename()).toMatch(/draft-(plan\.dxf|summary\.pdf|schedule\.xlsx)/)
 
   const fileInput = page.locator('input[type="file"]')
   await fileInput.setInputFiles('../../fixtures/dxf/demo_office_mm.dxf')
