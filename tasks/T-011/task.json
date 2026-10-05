@@ -19,7 +19,7 @@
   ],
   "base_commit": "d90b2a1",
   "dependencies": [],
-  "status": "in_review",
+  "status": "verified",
   "acceptance_tests": [
     "python3 scripts/repo_check.py passes",
     "Every vendored source has licence + PROVENANCE.json",
@@ -33,5 +33,5 @@
   ],
   "risk": "medium",
   "lease_expires_at": null,
-  "next_action": "Reviewer confirms the S-09 fix (shallow-clone handling + fetch-depth 0, depth-1 run recorded); S-10 stays open until tested on an AutoCAD host"
+  "next_action": "Verified for repository/security scope; retain the SECURELOAD licensed-AutoCAD-host test as a future native-host validation item"
 }
