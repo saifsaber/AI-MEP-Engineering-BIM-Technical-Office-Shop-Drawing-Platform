@@ -1,0 +1,283 @@
+import { FormEvent, useEffect, useMemo, useState } from 'react'
+import {
+  AlertTriangle, Boxes, CheckCircle2, CircleDashed, FileUp, Languages, LoaderCircle,
+  RefreshCw, ShieldCheck, SquareActivity, XCircle,
+} from 'lucide-react'
+import { api, type ApiError, type BaselineSummary, type Job, type Project, type ReviewItem } from './lib/api'
+import { t, type Locale } from './lib/i18n'
+
+type LoadState = 'idle' | 'loading' | 'ready' | 'error'
+
+export function App() {
+  const [locale, setLocale] = useState<Locale>('en')
+  const [projectInput, setProjectInput] = useState('')
+  const [activeProjectId, setActiveProjectId] = useState('')
+  const [project, setProject] = useState<Project | null>(null)
+  const [baseline, setBaseline] = useState<BaselineSummary | null>(null)
+  const [jobs, setJobs] = useState<Job[]>([])
+  const [review, setReview] = useState<ReviewItem[]>([])
+  const [state, setState] = useState<LoadState>('idle')
+  const [error, setError] = useState<ApiError | null>(null)
+
+  useEffect(() => {
+    document.documentElement.lang = locale
+    document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr'
+  }, [locale])
+
+  async function loadProject(projectId: string) {
+    setState('loading')
+    setError(null)
+    try {
+      const [nextProject, nextBaseline, nextJobs, nextReview] = await Promise.all([
+        api.getProject(projectId),
+        api.getBaseline(projectId),
+        api.listJobs(projectId),
+        api.listReview(projectId),
+      ])
+      setProject(nextProject)
+      setBaseline(nextBaseline)
+      setJobs(nextJobs)
+      setReview(nextReview)
+      setActiveProjectId(projectId)
+      setState('ready')
+    } catch (e) {
+      setProject(null)
+      setBaseline(null)
+      setJobs([])
+      setReview([])
+      setError(e as ApiError)
+      setState('error')
+    }
+  }
+
+  function submit(e: FormEvent) {
+    e.preventDefault()
+    const value = projectInput.trim()
+    if (value) void loadProject(value)
+  }
+
+  const blockers = useMemo(() => review.filter((item) => item.severity === 'blocker' || item.severity === 'error'), [review])
+  const gateStatus = blockers.length ? 'blocked' : 'ready'
+
+  return (
+    <div className="app-shell">
+      <aside className="rail" aria-label="Primary navigation">
+        <div className="brand-mark" aria-hidden="true">MEP</div>
+        <nav>
+          <NavIcon label={t(locale, 'project')} icon={<Boxes />} active />
+          <NavIcon label={t(locale, 'imports')} icon={<SquareActivity />} />
+          <NavIcon label={t(locale, 'review')} icon={<ShieldCheck />} />
+        </nav>
+      </aside>
+
+      <div className="page">
+        <header className="topbar">
+          <div>
+            <p className="eyebrow">{t(locale, 'workspace')}</p>
+            <h1>{t(locale, 'product')}</h1>
+          </div>
+          <button
+            className="icon-button"
+            type="button"
+            aria-label={t(locale, 'accessibility')}
+            onClick={() => setLocale((current) => current === 'en' ? 'ar' : 'en')}
+          >
+            <Languages />
+            <span>{locale === 'en' ? t(locale, 'arabic') : t(locale, 'english')}</span>
+          </button>
+        </header>
+
+        <main>
+          <section className="hero-card">
+            <form className="project-picker" onSubmit={submit}>
+              <label htmlFor="project-id">{t(locale, 'projectId')}</label>
+              <div className="input-row">
+                <input
+                  id="project-id"
+                  value={projectInput}
+                  onChange={(e) => setProjectInput(e.target.value)}
+                  placeholder="project-demo"
+                  autoComplete="off"
+                />
+                <button type="submit" disabled={!projectInput.trim() || state === 'loading'}>
+                  {state === 'loading' ? <LoaderCircle className="spin" /> : <RefreshCw />}
+                  {t(locale, 'open')}
+                </button>
+              </div>
+              <p>{t(locale, 'selectHint')}</p>
+            </form>
+          </section>
+
+          {state === 'idle' && <EmptyPanel locale={locale} />}
+          {state === 'loading' && <LoadingPanel locale={locale} />}
+          {state === 'error' && <ErrorPanel locale={locale} error={error} retry={() => activeProjectId && loadProject(activeProjectId)} />}
+
+          {state === 'ready' && project && (
+            <>
+              <section className="summary-grid" aria-label="Project summary">
+                <Metric title={t(locale, 'project')} value={project.name} meta={project.project_id} />
+                <Metric title={t(locale, 'stage')} value={project.stage} meta={project.revision_id} />
+                <Metric
+                  title={t(locale, 'baseline')}
+                  value={baseline?.status ?? 'UNKNOWN'}
+                  meta={baseline?.non_regulatory_demo ? t(locale, 'nonRegDemo') : baseline?.baseline_set_id ?? '—'}
+                  tone={baseline?.status === 'APPROVED' && !baseline.non_regulatory_demo ? 'good' : 'warn'}
+                />
+                <Metric
+                  title={t(locale, 'review')}
+                  value={gateStatus === 'ready' ? t(locale, 'ready') : t(locale, 'blocked')}
+                  meta={`${blockers.length} blocking findings`}
+                  tone={gateStatus === 'ready' ? 'good' : 'bad'}
+                />
+              </section>
+
+              <section className="workspace-grid">
+                <article className="panel">
+                  <PanelHeader icon={<SquareActivity />} title={t(locale, 'imports')} />
+                  <JobList jobs={jobs} locale={locale} projectId={project.project_id} onRefresh={() => loadProject(project.project_id)} />
+                </article>
+
+                <article className="panel">
+                  <PanelHeader icon={<ShieldCheck />} title={t(locale, 'review')} />
+                  <ReviewList review={review} locale={locale} />
+                </article>
+              </section>
+
+              <article className="panel upload-panel">
+                <PanelHeader icon={<FileUp />} title={t(locale, 'upload')} />
+                <UploadControl projectId={project.project_id} locale={locale} onQueued={() => loadProject(project.project_id)} />
+              </article>
+            </>
+          )}
+        </main>
+      </div>
+    </div>
+  )
+}
+
+function NavIcon({ label, icon, active = false }: { label: string; icon: React.ReactNode; active?: boolean }) {
+  return <button type="button" className={`nav-icon ${active ? 'active' : ''}`} aria-label={label}>{icon}</button>
+}
+
+function Metric({ title, value, meta, tone = 'neutral' }: { title: string; value: string; meta: string; tone?: 'neutral' | 'good' | 'warn' | 'bad' }) {
+  return (
+    <article className={`metric tone-${tone}`}>
+      <span>{title}</span>
+      <strong>{value}</strong>
+      <small>{meta}</small>
+    </article>
+  )
+}
+
+function PanelHeader({ icon, title }: { icon: React.ReactNode; title: string }) {
+  return <div className="panel-title"><span>{icon}</span><h2>{title}</h2></div>
+}
+
+function EmptyPanel({ locale }: { locale: Locale }) {
+  return <section className="state-panel"><CircleDashed /><h2>{t(locale, 'noProject')}</h2><p>{t(locale, 'selectHint')}</p></section>
+}
+
+function LoadingPanel({ locale }: { locale: Locale }) {
+  return <section className="state-panel" aria-live="polite"><LoaderCircle className="spin" /><h2>{t(locale, 'loading')}</h2></section>
+}
+
+function ErrorPanel({ locale, error, retry }: { locale: Locale; error: ApiError | null; retry: () => void }) {
+  return (
+    <section className="state-panel error" role="alert">
+      <AlertTriangle />
+      <h2>{t(locale, 'disconnected')}</h2>
+      <p>{error ? `${error.code}: ${error.message}` : 'Unknown API error'}</p>
+      <button type="button" onClick={retry}><RefreshCw />{t(locale, 'retry')}</button>
+    </section>
+  )
+}
+
+function JobList({ jobs, locale, projectId, onRefresh }: { jobs: Job[]; locale: Locale; projectId: string; onRefresh: () => void }) {
+  if (!jobs.length) return <p className="muted">{t(locale, 'noJobs')}</p>
+  return (
+    <div className="stack-list">
+      {jobs.map((job) => (
+        <div className="list-row" key={job.job_id}>
+          <StatusIcon status={job.status} />
+          <div className="grow">
+            <strong>{job.kind}</strong>
+            <span>{job.job_id}</span>
+            {typeof job.progress_percent === 'number' && (
+              <div className="progress" aria-label={`${job.progress_percent}%`}>
+                <span style={{ width: `${Math.max(0, Math.min(100, job.progress_percent))}%` }} />
+              </div>
+            )}
+          </div>
+          <span className={`pill status-${job.status.toLowerCase()}`}>{job.status}</span>
+          {['QUEUED', 'RUNNING'].includes(job.status) && (
+            <button
+              type="button"
+              className="ghost-button"
+              onClick={async () => { await api.cancelJob(projectId, job.job_id); onRefresh() }}
+            >
+              {t(locale, 'cancel')}
+            </button>
+          )}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function ReviewList({ review, locale }: { review: ReviewItem[]; locale: Locale }) {
+  if (!review.length) return <p className="muted">{t(locale, 'noReview')}</p>
+  return (
+    <div className="stack-list">
+      {review.map((item, index) => (
+        <div className="list-row review-row" key={`${item.code}-${item.object_id ?? index}`}>
+          {item.severity === 'blocker' || item.severity === 'error' ? <XCircle /> : <AlertTriangle />}
+          <div className="grow">
+            <strong>{item.title}</strong>
+            <span>{item.code}{item.object_id ? ` · ${item.object_id}` : ''}</span>
+            <p>{item.detail}</p>
+          </div>
+          <span className={`pill severity-${item.severity}`}>{item.severity}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function StatusIcon({ status }: { status: Job['status'] }) {
+  if (status === 'SUCCEEDED') return <CheckCircle2 className="status-good" />
+  if (status === 'FAILED' || status === 'BLOCKED') return <XCircle className="status-bad" />
+  return <LoaderCircle className={status === 'RUNNING' ? 'spin' : ''} />
+}
+
+function UploadControl({ projectId, locale, onQueued }: { projectId: string; locale: Locale; onQueued: () => void }) {
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+
+  async function onChange(file?: File) {
+    if (!file) return
+    setBusy(true)
+    setMessage('')
+    try {
+      const job = await api.uploadSource(projectId, file)
+      setMessage(`Queued ${job.job_id}`)
+      onQueued()
+    } catch (e) {
+      const err = e as ApiError
+      setMessage(`${err.code}: ${err.message}`)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="upload-control">
+      <p>{t(locale, 'uploadHint')}</p>
+      <label className="file-button">
+        <FileUp />
+        <span>{busy ? t(locale, 'loading') : t(locale, 'upload')}</span>
+        <input type="file" hidden disabled={busy} onChange={(e) => void onChange(e.target.files?.[0])} />
+      </label>
+      <div aria-live="polite" className="muted">{message}</div>
+    </div>
+  )
+}
