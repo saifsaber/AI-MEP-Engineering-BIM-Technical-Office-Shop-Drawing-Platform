@@ -1,17 +1,17 @@
 {
   "schema_version": "2.0",
   "plan_version": "2.0",
-  "state_version": 9,
-  "current_phase": "M0: T-002 shared contracts in review; T-011 S-09 fix awaiting reviewer confirmation",
+  "state_version": 11,
+  "current_phase": "M0: T-011 verified; T-002 independent-review rework in review",
   "current_milestone": "M0",
   "integration_commit": null,
   "completed_tasks": [
     "E-001",
-    "T-001"
+    "T-001",
+    "T-011"
   ],
   "active_tasks": [
-    "T-002",
-    "T-011"
+    "T-002"
   ],
   "blocked_tasks": [],
   "dependencies": {
@@ -82,12 +82,14 @@
   },
   "last_agent": "PROJECT ORCHESTRATOR AGENT",
   "last_verified": {
-    "commit": "5b80862",
+    "commit": "fa0cb32",
     "commands": [
-      "python3 scripts/repo_check.py --render"
+      "GitHub Actions repo-check at fa0cb32: success",
+      "python3 -B scripts/repo_check_probes.py (evidence recorded in T-011 handoff)"
     ],
     "evidence_paths": [
-      "reports/reviews/T-001.md"
+      "reports/reviews/T-011.md",
+      "handoffs/T-011.md"
     ]
   },
   "decisions": [
@@ -109,14 +111,15 @@
     "G-07"
   ],
   "known_issues": [
-    "T-011: S-09 fixed (awaiting reviewer confirmation); S-10 SECURELOAD restore untested without an AutoCAD host",
+    "T-011 repository/security scope verified; SECURELOAD restore remains untested on a licensed AutoCAD host and is not production-host evidence",
+    "T-002 rework for T2-R01..R04 is in review and requires a non-author re-review before verification",
     "Owner decisions D-01..D-08 pending; production capabilities stay blocked, synthetic DEMO_NON_REGULATORY work may proceed",
-    "Contracts exist (T-002, in review); no services, UI or engines yet"
+    "No services, UI or engineering engines exist yet"
   ],
   "next_tasks": [
-    "Independent review of T-002",
-    "Reviewer confirms T-011 S-09 fix, then T-011 verified",
-    "Then T-003, T-005, T-006, T-007 and E-002 (after T-002 verified)",
+    "Non-author independent re-review of T-002 rework (T2-R01..R04)",
+    "If T-002 verifies: T-003, T-005, T-006, T-007 and E-002 may start under separate leases",
+    "Licensed AutoCAD host validation for cad-edit SECURELOAD before native production use",
     "Owner decisions D-01, D-02, D-07"
   ],
   "important_notes": [
@@ -133,7 +136,9 @@
     "delta-E-001-02",
     "delta-T-011-02",
     "delta-T-002-01",
-    "delta-T-011-03"
+    "delta-T-011-03",
+    "delta-T-011-04",
+    "delta-T-002-02"
   ],
-  "updated_at": "2026-10-05T16:22:37Z"
+  "updated_at": "2026-10-05T16:42:41Z"
 }
