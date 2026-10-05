@@ -1,0 +1,29 @@
+import { expect, test } from '@playwright/test'
+
+test('empty shell is usable before an API project is selected', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: /MEP Engineering Platform/i })).toBeVisible()
+  await expect(page.getByLabel('Project ID')).toBeVisible()
+  await expect(page.getByRole('button', { name: /Open project/i })).toBeDisabled()
+})
+
+test('language control switches document direction to RTL', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Interface direction' }).click()
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ar')
+})
+
+test('API failure renders an explicit recovery state rather than fake project data', async ({ page }) => {
+  await page.route('**/projects/demo', async (route) => {
+    await route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ code: 'API_OFFLINE', message: 'offline' }) })
+  })
+  await page.route('**/projects/demo/**', async (route) => {
+    await route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ code: 'API_OFFLINE', message: 'offline' }) })
+  })
+  await page.goto('/')
+  await page.getByLabel('Project ID').fill('demo')
+  await page.getByRole('button', { name: /Open project/i }).click()
+  await expect(page.getByRole('alert')).toContainText('API_OFFLINE')
+  await expect(page.getByText('Demo Project')).toHaveCount(0)
+})
