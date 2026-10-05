@@ -18,9 +18,8 @@ All notable changes to this repository. Behaviour changes link their requirement
   `audited_binaries` entry; reference PDFs may be up to 25 MB.
 - DDC book *Data-Driven Construction* in English, Arabic, Spanish, French, Portuguese and German (internal reference;
   free for educational/professional use, author keeps copyright). CWICR database flagged CC BY-NC 4.0 (non-commercial).
-
-### Pending
-- Two small patches to vendored skills: `code-review-guide` frontmatter name; pinned LibreDWG install hint in `dwg-views`.
+- Patched active skills: `code-review-guide` name; `dwg-views` install verifies the LibreDWG 0.14 SHA-256 and adds Linux steps.
+- DDC converters (RVT/DWG/DGN/IFC, ODA-based, commercial licence needed) recorded as a D-04 option.
 
 ## 2026-10-05 — Skills catalog and DWG paths
 

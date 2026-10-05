@@ -43,7 +43,6 @@ Record every grant with its scope. Never store secret values here.
 
 ## Pending approvals
 
-- **Two patches to vendored skills** (see `.claude/skills/README.md`): `code-review-guide` frontmatter name and a
-  pinned LibreDWG install hint in `dwg-views`.
+- None for skills. Owner decisions are listed below.
 
 See [docs/decisions/OWNER_DECISIONS.md](docs/decisions/OWNER_DECISIONS.md) (D-01..D-08). None has been granted yet.

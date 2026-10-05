@@ -5,6 +5,8 @@
   "licence": "MIT",
   "priority": 1,
   "approved_by": "Saif (chat, 2026-10-05)",
-  "removed_or_changed": [],
+  "removed_or_changed": [
+    "Active copy .claude/skills/code-review-guide: frontmatter name changed from code-review-skill to code-review-guide (avoid clash with built-in code-review). Vendored original unchanged."
+  ],
   "vetting_notes": "One stdlib-only local Python analyser; no network. Fake API keys appear only in teaching examples."
 }

@@ -10,6 +10,7 @@ evidence. ezdxf is DXF only, not a DWG converter.
 | Local AutoCAD `accoreconsole` (skill `cad-edit`, AutoCAD .NET skill) | Yes | **Yes**, native | Yes (PDF sets) | Needs Saif's AutoCAD/AutoCAD LT 2024+ licence | Windows worker | Plan's "Local AutoCAD bridge": signed host, paired job allowlist, never a public port |
 | Autodesk APS Design Automation for AutoCAD | Yes | **Yes**, native | Yes | Paid cloud credits; data leaves to Autodesk | Cloud | Plan's first suggested option if the data policy (D-03) allows |
 | ODA Drawings SDK | Yes | **Yes** | Yes | Commercial licence; SaaS/redistribution terms must be reviewed | Linux, Windows | Third option after a licence review |
+| DDC converters (DwgExporter, RvtExporter, RVT2IFCconverter, DgnExporter) from [cad2data](https://github.com/datadrivenconstruction/cad2data-Revit-IFC-DWG-DGN-pipeline-with-conversion-validation-qto) | Yes (DWG, also **RVT without Revit**, DGN) → Excel/IFC/PDF | No (export to data/IFC, not DWG authoring) | DWG sheets → PDF | Closed-source, built on ODA. Free tier is personal/research only; **commercial/SaaS needs a paid DDC licence** | Windows, Linux | Fast way to read client RVT/DWG into data for input audit and QTO. Price against ODA directly |
 
 **Recommended sequence (pending D-04):**
 1. Now: DXF end to end (T-005), plus `dwg-views` read-only DWG audit on sample files.

@@ -12,14 +12,15 @@ Priority 1 skills copied from vetted open-source sources (full copies, licences 
 | `ifcos-*` (19) | `impertio-studio__blender-bonsai-ifcopenshell-sverchok-skills` | MIT | IfcOpenShell: IFC read/write, MEP ports/systems, validation |
 | `revit-*` (9) | `nice3point__revit-skills` | MIT | Revit API add-in code and in-Revit tests |
 | `autocad-dotnet` | `joseguiaces__autocad-dotnet-claude-skill` (SKILL + patterns/gotchas/api/tools) | MIT | AutoCAD .NET API for the native DWG adapter |
-| `code-review-guide` | `awesome-skills__code-review-skill` (folder renamed; frontmatter rename pending) | MIT | Independent Review role |
+| `code-review-guide` | `awesome-skills__code-review-skill` (renamed to avoid clashing with the built-in `code-review`) | MIT | Independent Review role |
 | `dwg-views` | `matheusmem__dwg-interpreter-claude-skill/en/dwg-views` | MIT; LibreDWG backend GPL-3 | Read DWG: layouts, viewports/scale, layers, blocks, title block, texts → JSON + DXF |
 | `cad-edit` | `xy425yi__claude-cad-skill/skills/cad-edit` | MIT | Edit/plot real DWG via the user's licensed AutoCAD `accoreconsole` |
 
-## Pending patches (need a reviewed edit of the vendored files)
-1. `code-review-guide/SKILL.md`: rename frontmatter `name` to `code-review-guide` (avoids clashing with the built-in `code-review`).
-2. `dwg-views/scripts/dwg_views.py`: replace the install hint (download LibreDWG 0.14 from GitHub) with a pinned,
-   checksum-verified install, and add Linux instructions (`dwg2dxf` from the libredwg tools).
+## Project patches to active copies (vendored originals stay unchanged)
+1. **Done:** `code-review-guide/SKILL.md` frontmatter `name` is `code-review-guide`.
+2. **Done:** `dwg-views` install command (script hint and SKILL.md) verifies SHA-256
+   `1ad7e15344d20b3426c3435b078d82fb84b35062815946b2cca9c5fc9810fea8` of `libredwg-0.14-win64.zip` before extracting,
+   points to the approval rules, and adds Linux instructions. Checked: script compiles; missing backend → exit 3 with the new hint.
 3. ~~`cad-edit` prebuilt `dynblock.dll`~~ **Done:** audited (only AutoCAD APIs; method set identical to
    `Dyn.cs`/`Tbl.cs`, see `docs/skills/audits/dynblock-dll.md`) and restored with a hash check. It targets AutoCAD
    2027; rebuild from source for other releases. Its LISP scripts must never run against customer-supplied LISP/macros.

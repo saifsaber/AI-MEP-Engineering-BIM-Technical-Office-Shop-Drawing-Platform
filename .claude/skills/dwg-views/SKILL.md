@@ -29,12 +29,21 @@ are the two sibling files described below.
 ## Backend installation
 
 If `dwg2dxf` is absent, the script exits with **code 3** and prints this same command to stderr.
-Run it one time per machine, as a **native PowerShell command** — do not use the `bash` tool, and
-do not wrap it in `powershell -Command "…"`, which expands the variables too early and breaks it:
+Installing it follows the project's approval rules (`PERMISSIONS.md`). *(Project patch, 2026-10-05: the
+command now verifies the SHA-256 of the pinned release before extracting.)* Run it one time per machine, as a
+**native PowerShell command**. Do not use the `bash` tool, and do not wrap it in `powershell -Command "…"`,
+which expands the variables too early and breaks it:
 
 ```powershell
-$d="$env:LOCALAPPDATA\libredwg"; New-Item -ItemType Directory -Force $d | Out-Null; Invoke-WebRequest 'https://github.com/LibreDWG/libredwg/releases/download/0.14/libredwg-0.14-win64.zip' -OutFile "$env:TEMP\libredwg.zip" -UseBasicParsing; Expand-Archive "$env:TEMP\libredwg.zip" -DestinationPath $d -Force
+$h='1ad7e15344d20b3426c3435b078d82fb84b35062815946b2cca9c5fc9810fea8'; $z="$env:TEMP\libredwg-0.14-win64.zip"; Invoke-WebRequest 'https://github.com/LibreDWG/libredwg/releases/download/0.14/libredwg-0.14-win64.zip' -OutFile $z -UseBasicParsing; if ((Get-FileHash $z -Algorithm SHA256).Hash.ToLower() -ne $h) { Remove-Item $z; throw 'LibreDWG checksum mismatch - not installed' }; $d="$env:LOCALAPPDATA\libredwg"; New-Item -ItemType Directory -Force $d | Out-Null; Expand-Archive $z -DestinationPath $d -Force
 ```
+
+The hash was recorded from the official GitHub release on 2026-10-05 (12,084,779 bytes). LibreDWG is GPL-3: use it
+as a separate program, never link it into the product.
+
+**Linux (project patch):** install the distribution's LibreDWG tools package (provides `dwg2dxf`) or build
+LibreDWG 0.14 from the GNU release, then check `dwg2dxf --version`. The script finds it on the `PATH`. Not yet
+tested on Linux in this project.
 
 Confirm it with:
 
