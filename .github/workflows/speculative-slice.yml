@@ -69,3 +69,46 @@ jobs:
         run: python -m pip install -r engines/calculations/requirements-crosscheck.lock
       - name: Cross-check CALC-DEMO-001 with pandapower AC load flow
         run: PYTHONPATH=. python3 -m unittest tests.calculations.test_pandapower_witness -v
+
+
+  browser-e2e:
+    runs-on: ubuntu-24.04
+    env:
+      MEP_API_DB_PATH: /tmp/mep-browser-e2e.sqlite
+      MEP_API_CORS_ORIGINS: http://127.0.0.1:5173
+      VITE_API_BASE_URL: http://127.0.0.1:8000
+      VITE_TENANT_ID: tenant-demo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install pinned local API dependencies
+        run: python -m pip install -r services/api/requirements-api.lock
+      - name: Start speculative FastAPI boundary
+        run: |
+          python -m uvicorn services.api.app:app --host 127.0.0.1 --port 8000 > /tmp/mep-api.log 2>&1 &
+          echo $! > /tmp/mep-api.pid
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8000/health >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/mep-api.log
+          exit 1
+      - name: Install exact frontend manifest and Chromium
+        working-directory: apps/web
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Build frontend
+        working-directory: apps/web
+        run: npm run build
+      - name: Run desktop and mobile browser journeys
+        working-directory: apps/web
+        run: npm run test:e2e
+      - name: Show API log on failure
+        if: failure()
+        run: cat /tmp/mep-api.log || true
