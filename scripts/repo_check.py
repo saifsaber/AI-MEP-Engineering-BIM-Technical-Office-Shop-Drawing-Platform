@@ -8,8 +8,9 @@ Validates the operational memory described in docs/source-plan (plan v2.0, pp. 7
   * the source PDF matches its recorded SHA-256
   * required governance files exist and relative Markdown links are not broken
   * no obvious secrets are committed
-  * vendored third-party skills carry a licence and PROVENANCE.json, and contain no Claude settings,
-    MCP configs, prebuilt binaries or files over 10 MB (checked by file name and size only)
+  * vendored third-party skills carry a licence and PROVENANCE.json, and contain no Claude settings, active MCP
+    configs, unaudited prebuilt binaries (hash must match an audited_binaries entry), or files over 10 MB
+    (25 MB for reference PDFs)
 
 Usage:
   python3 scripts/repo_check.py            # check, exit 1 on any failure
@@ -39,6 +40,7 @@ VENDOR_ROOT = "third_party/skills"
 FORBIDDEN_VENDORED_NAMES = {".mcp.json"}
 FORBIDDEN_VENDORED_SUFFIXES = {".exe", ".dll", ".so", ".dylib"}
 MAX_FILE_BYTES = 10 * 1024 * 1024
+MAX_REFERENCE_PDF_BYTES = 25 * 1024 * 1024  # vendored reference books/manuals
 SECRET_PATTERNS = [
     re.compile(r"-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----"),
     re.compile(r"AKIA[0-9A-Z]{16}"),
@@ -226,6 +228,7 @@ def check_secrets() -> None:
 def check_vendored() -> None:
     """Policy checks on third-party skills using file names and our own PROVENANCE.json only."""
     root = ROOT / VENDOR_ROOT
+    audited: dict[str, str] = {}  # sha256 -> audit report path
     if root.is_dir():
         for src in sorted(p for p in root.iterdir() if p.is_dir()):
             rel = src.relative_to(ROOT)
@@ -237,6 +240,13 @@ def check_vendored() -> None:
                 for key in ("source", "commit", "licence", "priority", "approved_by"):
                     if key not in data:
                         fail(f"{rel}/PROVENANCE.json: missing '{key}'")
+                for item in data.get("audited_binaries", []):
+                    if not isinstance(item, dict) or not {"path", "sha256", "audit"} <= item.keys():
+                        fail(f"{rel}/PROVENANCE.json: audited_binaries entries need path, sha256 and audit")
+                        continue
+                    if not (ROOT / item["audit"]).is_file():
+                        fail(f"{rel}/PROVENANCE.json: audit report {item['audit']} not found")
+                    audited[item["sha256"]] = item["audit"]
             has_licence = any(re.match(r"(?i)^(licen[cs]e|copying)", n.name) for n in src.iterdir())
             per_skill = any(src.glob("skills/*/LICENSE*"))
             if not (has_licence or per_skill):
@@ -249,12 +259,17 @@ def check_vendored() -> None:
             if not path.is_file():
                 continue
             rel = path.relative_to(ROOT)
-            if path.name in FORBIDDEN_VENDORED_NAMES or path.suffix.lower() in FORBIDDEN_VENDORED_SUFFIXES:
-                fail(f"{rel}: forbidden vendored file type (MCP config or prebuilt binary)")
+            if path.name in FORBIDDEN_VENDORED_NAMES:
+                fail(f"{rel}: active MCP config is not allowed in vendored content (rename to *.example)")
+            if path.suffix.lower() in FORBIDDEN_VENDORED_SUFFIXES:
+                digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                if digest not in audited:
+                    fail(f"{rel}: prebuilt binary without a matching audited_binaries entry (sha256 {digest})")
             if path.parent.name == ".claude" and path.name.startswith("settings"):
                 fail(f"{rel}: vendored Claude settings file is not allowed")
-            if path.stat().st_size > MAX_FILE_BYTES:
-                fail(f"{rel}: larger than {MAX_FILE_BYTES // (1024 * 1024)} MB")
+            limit = MAX_REFERENCE_PDF_BYTES if path.suffix.lower() == ".pdf" else MAX_FILE_BYTES
+            if path.stat().st_size > limit:
+                fail(f"{rel}: larger than {limit // (1024 * 1024)} MB")
 
 
 def render_coverage(reqs: dict) -> None:
