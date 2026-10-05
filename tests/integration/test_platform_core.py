@@ -58,6 +58,42 @@ class PlatformCoreTests(unittest.TestCase):
         self.assertEqual(b.status, "CANCELLED")
         self.assertIsNone(b.lease_owner)
 
+    def test_fail_retry_and_attempt_cap_survive_restart(self):
+        job = self.store.enqueue_job("tenant-a", "project-1", "import", "idem-0004")
+        t0 = datetime(2026, 10, 5, 12, 0, tzinfo=timezone.utc)
+
+        first = self.store.claim_job(job.job_id, "worker-a", t0)
+        self.assertEqual(first.attempt_count, 1)
+        failed = self.store.fail_job(job.job_id, "worker-a", "TRANSIENT_IO")
+        self.assertEqual(failed.status, "FAILED")
+        self.assertEqual(failed.last_error, "TRANSIENT_IO")
+
+        restarted = Store(self.db)
+        retry = restarted.retry_job("tenant-a", "project-1", job.job_id)
+        self.assertEqual(retry.status, "QUEUED")
+
+        second = restarted.claim_job(job.job_id, "worker-b", t0 + timedelta(minutes=1))
+        restarted.fail_job(job.job_id, "worker-b", "TRANSIENT_IO")
+        restarted.retry_job("tenant-a", "project-1", job.job_id)
+        third = restarted.claim_job(job.job_id, "worker-c", t0 + timedelta(minutes=2))
+        self.assertEqual(third.attempt_count, 3)
+        restarted.fail_job(job.job_id, "worker-c", "TRANSIENT_IO")
+
+        exhausted = restarted.retry_job("tenant-a", "project-1", job.job_id)
+        self.assertEqual(exhausted.status, "BLOCKED")
+        self.assertEqual(exhausted.attempt_count, exhausted.max_attempts)
+
+    def test_migrations_are_versioned_and_idempotent(self):
+        again = Store(self.db)
+        with again._connect() as connection:
+            rows = connection.execute(
+                "SELECT migration_id FROM schema_migrations ORDER BY migration_id"
+            ).fetchall()
+        self.assertEqual(
+            [row["migration_id"] for row in rows],
+            ["0001_speculative_core.sql", "0002_job_attempts.sql"],
+        )
+
     def test_revision_scope_and_parent_rule(self):
         self.store.create_revision("tenant-a", "project-1", "rev-1", 1)
         with self.assertRaises(ValueError):
