@@ -8,6 +8,8 @@ Status: **speculative implementation only**. T-003 remains `planned` until T-002
 - `services/api/config.py`, `schemas.py`, `dependencies.py`: explicit config, HTTP schemas and tenant/store dependencies.
 - `services/api/requirements-api.lock`: pinned vetted FastAPI/Uvicorn/python-multipart/HTTPX versions.
 - `services/api/REUSE_FIRST.md`: GitHub/library/skill research and architecture decisions.
+- `services/api/artifacts.py`: tenant/project-scoped artifact discovery with path containment, SHA-256 and byte-size verification before listing/download.
+- `workers/workflow_engine.py` + `services/api/workflow_store.py`: versioned DAG validation, execution-class enforcement and append-only workflow/decision traces.
 - `tests/integration/test_platform_core.py`: seven dependency-free persistence tests.
 - `tests/integration/test_api_contract.py`: optional API contract tests once pinned dependencies are installed.
 
@@ -22,6 +24,8 @@ Status: **speculative implementation only**. T-003 remains `planned` until T-002
 8. Project creation through the API atomically creates revision 1; stale revision writes return 409.
 9. Source uploads require a stable idempotency key, explicit size cap and tenant scope.
 10. Cross-tenant exact-ID reads remain 404 rather than leaking resource existence.
+11. Draft artifacts are listed/downloaded only inside the scoped tenant/project and are hash-verified before exposure.
+12. Workflow definitions reject cycles, missing tools/failure paths and Class-A AI bindings; workflow runs pin a version and decision facts are append-only.
 
 ## Test evidence
 Local scratch run:
