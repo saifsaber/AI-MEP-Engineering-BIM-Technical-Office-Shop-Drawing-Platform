@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-10-05 — Independent review continuation (ChatGPT handoff)
+
+- T-011: independent confirmation of S-09 recorded; repository/security scope marked verified. The licensed-AutoCAD
+  SECURELOAD host test remains explicitly untested and cannot be cited as production evidence.
+- T-002: independent review found four contract gaps (T2-R01..R04). Rework now enforces power-basis/PF consistency,
+  electrical context validation, non-draft artifact QA/approval evidence, and non-empty baseline component identities.
+  Regression tests and affected published schemas were updated. The contracts CI is green; non-author re-review remains.
+- Work is isolated on branch `chatgpt/review-t002-t011`; nothing was merged to `main`.
+
 All notable changes to this repository. Behaviour changes link their requirement IDs.
 
 ## 2026-10-05 — T-011 re-review fixes (S-09..S-12)
