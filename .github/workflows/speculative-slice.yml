@@ -56,3 +56,16 @@ jobs:
         run: python -m pip install -r engines/calculations/requirements-crosscheck.lock
       - name: Cross-check CALC-DEMO-001 with independent AC load flow
         run: PYTHONPATH=. python3 -m unittest tests.calculations.test_pandapower_witness -v
+
+
+  calculation-witness:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pinned independent calculation witness
+        run: python -m pip install -r engines/calculations/requirements-crosscheck.lock
+      - name: Cross-check CALC-DEMO-001 with pandapower AC load flow
+        run: PYTHONPATH=. python3 -m unittest tests.calculations.test_pandapower_witness -v
