@@ -219,6 +219,10 @@ function JobList({ jobs, error, locale, projectId, onRefresh }: { jobs: Job[]; e
           <div className="grow">
             <strong>{job.kind}</strong>
             <span>{job.job_id}</span>
+            {typeof job.attempt_count === 'number' && typeof job.max_attempts === 'number' && (
+              <span>{t(locale, 'attempts')}: {job.attempt_count}/{job.max_attempts}</span>
+            )}
+            {job.last_error && <span className="job-error">{job.last_error}</span>}
             {typeof job.progress_percent === 'number' && (
               <div className="progress" aria-label={`${job.progress_percent}%`}>
                 <span style={{ width: `${Math.max(0, Math.min(100, job.progress_percent))}%` }} />
@@ -226,6 +230,15 @@ function JobList({ jobs, error, locale, projectId, onRefresh }: { jobs: Job[]; e
             )}
           </div>
           <span className={`pill status-${job.status.toLowerCase()}`}>{job.status}</span>
+          {job.status === 'FAILED' && (
+            <button
+              type="button"
+              className="ghost-button"
+              onClick={async () => { await api.retryJob(projectId, job.job_id); onRefresh() }}
+            >
+              {t(locale, 'retryJob')}
+            </button>
+          )}
           {['QUEUED', 'RUNNING'].includes(job.status) && (
             <button
               type="button"
