@@ -1,0 +1,10 @@
+{
+  "source": "https://github.com/MatheusMeM/dwg-interpreter-claude-skill",
+  "commit": "0d14cf739e89",
+  "retrieved": "2026-10-05",
+  "licence": "MIT (skill); the LibreDWG backend it calls is GPL-3",
+  "priority": 1,
+  "approved_by": "Saif (chat, 2026-10-05)",
+  "removed_or_changed": [],
+  "vetting_notes": "Runs dwg2dxf locally via subprocess. Does not download anything itself; its missing-backend hint tells the agent to download LibreDWG 0.14 from GitHub releases (patch pending)."
+}

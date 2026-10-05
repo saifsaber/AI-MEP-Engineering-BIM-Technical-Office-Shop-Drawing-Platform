@@ -1,0 +1,27 @@
+# Claude local files (may contain tokens/secrets)
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Session artifacts (not for repo)
+HANDOVER.md
+MIGRATION-AGENT-SKILLS-STANDARD.md
+linkedin-post-*.md
+Fresh_Skill_Package_RELEASE_YAY.png
+image.png
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+*.code-workspace
+
+# Private prompt log
+PROMPTS.md
+SKILLS_LOG.md
+
+# Temporary
+*.tmp
+*.bak

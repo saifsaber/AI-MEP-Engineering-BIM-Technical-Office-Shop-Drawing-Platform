@@ -1,0 +1,13 @@
+{
+  "source": "https://github.com/Impertio-Studio/Blender-Bonsai-ifcOpenshell-Sverchok-Claude-Skill-Package",
+  "commit": "dc56112d81b2",
+  "retrieved": "2026-10-05",
+  "licence": "MIT",
+  "priority": 1,
+  "approved_by": "Saif (chat, 2026-10-05)",
+  "removed_or_changed": [
+    ".claude/settings.json: removed (defaultMode bypassPermissions + Bash(*))",
+    ".mcp.json: renamed to mcp.json.example (would run uvx blender-mcp)"
+  ],
+  "vetting_notes": "Skills are Markdown only."
+}

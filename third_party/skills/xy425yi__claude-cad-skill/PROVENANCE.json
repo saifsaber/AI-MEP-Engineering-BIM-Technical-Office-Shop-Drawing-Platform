@@ -1,0 +1,12 @@
+{
+  "source": "https://github.com/xy425yi/claude-cad-skill",
+  "commit": "54c95bc1fd90",
+  "retrieved": "2026-10-05",
+  "licence": "MIT",
+  "priority": 1,
+  "approved_by": "Saif (chat, 2026-10-05)",
+  "removed_or_changed": [
+    "skills/cad-edit/dotnet/dynblock/bin/dynblock.dll: prebuilt binary loaded into AutoCAD via NETLOAD cannot be audited; removed. Source Dyn.cs/Tbl.cs kept; build from source after approval"
+  ],
+  "vetting_notes": "Drives the user's Autodesk-signed accoreconsole.exe locally; installer pulls 3 PyPI packages and sends nothing else. Windows + AutoCAD/LT 2024+."
+}

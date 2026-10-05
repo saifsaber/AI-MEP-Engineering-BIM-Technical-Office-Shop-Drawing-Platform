@@ -1,0 +1,10 @@
+{
+  "source": "https://github.com/Nice3point/revit-skills",
+  "commit": "3cf5fd5941ed",
+  "retrieved": "2026-10-05",
+  "licence": "MIT",
+  "priority": 1,
+  "approved_by": "Saif (chat, 2026-10-05)",
+  "removed_or_changed": [],
+  "vetting_notes": "Skills are Markdown. build/ is the upstream repo's C# release tooling. Two skills link to public docs on raw.githubusercontent.com (read-only)."
+}

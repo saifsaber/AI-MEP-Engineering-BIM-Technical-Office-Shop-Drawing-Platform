@@ -1,0 +1,13 @@
+{
+  "source": "https://github.com/anthropics/skills",
+  "commit": "8a1541c4a3ff",
+  "retrieved": "2026-10-05",
+  "licence": "Apache-2.0 per skill (skills/*/LICENSE.txt)",
+  "priority": 2,
+  "approved_by": "Saif (chat, 2026-10-05)",
+  "removed_or_changed": [
+    "skills/docx, skills/pdf, skills/pptx, skills/xlsx: proprietary licence forbids copying outside Anthropic services (available as built-in skills)",
+    "skills/doc-coauthoring: no licence file"
+  ],
+  "vetting_notes": "Scripts run locally (servers on localhost, office conversions). No upload paths found."
+}

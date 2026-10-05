@@ -1,0 +1,10 @@
+{
+  "source": "https://github.com/Power-Agent/PowerMCP",
+  "commit": "1abddc4341b2",
+  "retrieved": "2026-10-05",
+  "licence": "MIT",
+  "priority": 2,
+  "approved_by": "Saif (chat, 2026-10-05)",
+  "removed_or_changed": [],
+  "vetting_notes": "MCP servers for grid-analysis tools. Network use found: localhost port checks for a local dashboard only. Commercial tools it wraps need their own licences."
+}

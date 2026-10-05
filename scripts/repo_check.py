@@ -8,6 +8,8 @@ Validates the operational memory described in docs/source-plan (plan v2.0, pp. 7
   * the source PDF matches its recorded SHA-256
   * required governance files exist and relative Markdown links are not broken
   * no obvious secrets are committed
+  * vendored third-party skills carry a licence and PROVENANCE.json, and contain no Claude settings,
+    MCP configs, prebuilt binaries or files over 10 MB (checked by file name and size only)
 
 Usage:
   python3 scripts/repo_check.py            # check, exit 1 on any failure
@@ -30,6 +32,13 @@ GOVERNANCE_FILES = [
     "docs/decisions/OWNER_DECISIONS.md", "security/task-summary.md", "requirements/requirements.json",
 ]
 SOURCE_PDF = "docs/source-plan/AI-MEP-Platform-Master-Plan-AR-v2.pdf"
+# Vendored third-party content is checked by file names only (licence, provenance, forbidden configs, size);
+# our own link and secret scans do not read it.
+VENDORED_DIRS = ("third_party", ".claude/skills")
+VENDOR_ROOT = "third_party/skills"
+FORBIDDEN_VENDORED_NAMES = {".mcp.json"}
+FORBIDDEN_VENDORED_SUFFIXES = {".exe", ".dll", ".so", ".dylib"}
+MAX_FILE_BYTES = 10 * 1024 * 1024
 SECRET_PATTERNS = [
     re.compile(r"-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----"),
     re.compile(r"AKIA[0-9A-Z]{16}"),
@@ -185,9 +194,14 @@ def check_state(tasks: dict) -> None:
 LINK = re.compile(r"\[[^\]]*\]\(([^)#\s]+)(?:#[^)]*)?\)")
 
 
+def is_vendored(path: Path) -> bool:
+    rel = path.relative_to(ROOT).as_posix()
+    return any(rel == d or rel.startswith(d + "/") for d in VENDORED_DIRS)
+
+
 def check_markdown_links() -> None:
     for md in ROOT.rglob("*.md"):
-        if ".git" in md.parts:
+        if ".git" in md.parts or is_vendored(md):
             continue
         for target in LINK.findall(md.read_text(encoding="utf-8")):
             if re.match(r"^[a-z]+:", target):
@@ -198,7 +212,7 @@ def check_markdown_links() -> None:
 
 def check_secrets() -> None:
     for path in ROOT.rglob("*"):
-        if ".git" in path.parts or not path.is_file() or path.suffix in {".pdf"}:
+        if ".git" in path.parts or not path.is_file() or path.suffix in {".pdf"} or is_vendored(path):
             continue
         try:
             text = path.read_text(encoding="utf-8")
@@ -207,6 +221,40 @@ def check_secrets() -> None:
         for pat in SECRET_PATTERNS:
             if pat.search(text):
                 fail(f"possible secret in {path.relative_to(ROOT)} ({pat.pattern[:20]}...)")
+
+
+def check_vendored() -> None:
+    """Policy checks on third-party skills using file names and our own PROVENANCE.json only."""
+    root = ROOT / VENDOR_ROOT
+    if root.is_dir():
+        for src in sorted(p for p in root.iterdir() if p.is_dir()):
+            rel = src.relative_to(ROOT)
+            prov = src / "PROVENANCE.json"
+            if not prov.is_file():
+                fail(f"{rel}: missing PROVENANCE.json")
+            else:
+                data = load_json(str(prov.relative_to(ROOT))) or {}
+                for key in ("source", "commit", "licence", "priority", "approved_by"):
+                    if key not in data:
+                        fail(f"{rel}/PROVENANCE.json: missing '{key}'")
+            has_licence = any(re.match(r"(?i)^(licen[cs]e|copying)", n.name) for n in src.iterdir())
+            per_skill = any(src.glob("skills/*/LICENSE*"))
+            if not (has_licence or per_skill):
+                fail(f"{rel}: no licence file")
+    for d in VENDORED_DIRS:
+        base = ROOT / d
+        if not base.is_dir():
+            continue
+        for path in base.rglob("*"):
+            if not path.is_file():
+                continue
+            rel = path.relative_to(ROOT)
+            if path.name in FORBIDDEN_VENDORED_NAMES or path.suffix.lower() in FORBIDDEN_VENDORED_SUFFIXES:
+                fail(f"{rel}: forbidden vendored file type (MCP config or prebuilt binary)")
+            if path.parent.name == ".claude" and path.name.startswith("settings"):
+                fail(f"{rel}: vendored Claude settings file is not allowed")
+            if path.stat().st_size > MAX_FILE_BYTES:
+                fail(f"{rel}: larger than {MAX_FILE_BYTES // (1024 * 1024)} MB")
 
 
 def render_coverage(reqs: dict) -> None:
@@ -239,6 +287,7 @@ def main() -> int:
         render_coverage(reqs)
     check_markdown_links()
     check_secrets()
+    check_vendored()
     if errors:
         print(f"repo_check: {len(errors)} problem(s)")
         for e in errors:

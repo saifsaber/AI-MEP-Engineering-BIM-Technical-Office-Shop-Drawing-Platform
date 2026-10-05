@@ -10,3 +10,4 @@ ADRs record decisions that matter. Status values: `Proposed` (default path agent
 | [ADR-0003](ADR-0003-modular-monolith-with-isolated-workers.md) | Modular monolith with isolated workers | Proposed |
 | [ADR-0004](ADR-0004-unified-check-envelope.md) | Unified Check envelope | Proposed |
 | [ADR-0005](ADR-0005-ai-inside-versioned-workflows.md) | AI as a bounded tool inside versioned workflows (A/B/C/D) | Proposed |
+| [ADR-0006](ADR-0006-third-party-skills-and-reuse-first.md) | Third-party agent skills and the reuse-first method | Accepted (owner) |

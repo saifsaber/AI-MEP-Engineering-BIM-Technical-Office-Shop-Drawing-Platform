@@ -1,8 +1,10 @@
 # Third-party agent skills: catalog, priorities and vetting
 
-Status: **catalog only. No third-party code is in the repository yet.** Copying it was blocked by the session's
-automatic permission check ("untrusted code integration") and needs Saif's explicit permission (see
-[PERMISSIONS.md](../../PERMISSIONS.md)).
+Status: **vendored on 2026-10-05 with Saif's explicit approval** ([ADR-0006](../adr/ADR-0006-third-party-skills-and-reuse-first.md)).
+Full sanitized copies are in `third_party/skills/<owner>__<repo>/`, each with its licence and `PROVENANCE.json`.
+Priority-1 skills are active in `.claude/skills/` (index: `.claude/skills/README.md`, which also lists 3 pending patches).
+Our own skills: `reuse-first-research` (Saif's standing method) and `power-calc-crosscheck` (written from the idea
+behind PowerSkills; none of its text is copied).
 
 Vetted on 2026-10-05 from shallow clones in an isolated scratch area. For each repository I checked: licence, `SKILL.md`
 count, hooks, Claude settings files, MCP configs, every script for network calls, process execution and uploads,
@@ -42,12 +44,12 @@ prompt-injection phrases, and hidden Unicode. Skills are **build-time helpers fo
 
 | Source | Problem | Plan |
 |---|---|---|
-| [Power-Agent/PowerSkills](https://github.com/Power-Agent/PowerSkills) | **No licence file** = all rights reserved. Editing it does not make it ours | (a) Ask the authors in a GitHub issue to add a licence; their sister repo [PowerMCP](https://github.com/Power-Agent/PowerMCP) is MIT. Needs Saif's OK to post. (b) Write our own skill from public tool docs (pandapower/OpenDSS) without copying their text. (c) PowerMCP (MIT) can be vendored legally if needed |
+| [Power-Agent/PowerSkills](https://github.com/Power-Agent/PowerSkills) | **No licence file** = all rights reserved. Editing it does not make it ours | **Done:** PowerMCP (MIT) vendored, and our own `power-calc-crosscheck` skill written from the idea. Optional: ask the authors in a GitHub issue to add a licence (needs Saif's OK to post publicly) |
 | [puran-water/autocad-drafting](https://github.com/puran-water/autocad-drafting) | No licence; repository archived and moved to PuranOS | Link only |
 | anthropics `docx`, `pdf`, `pptx`, `xlsx` | Proprietary: licence forbids copying them outside Anthropic's services | Already available as built-in skills in Claude sessions; no copy needed |
 | anthropics `doc-coauthoring` | No licence file | Built-in skill exists; no copy needed |
 
-## Import procedure (once permitted)
+## Import procedure (used for the 2026-10-05 import; repeat for new sources)
 
 1. Copy each source without `.git` into `third_party/skills/<owner>__<repo>/`, with its `LICENSE` and a
    `PROVENANCE.json` (URL, commit, date, licence, vetting notes, removed files).

@@ -1,0 +1,10 @@
+{
+  "source": "https://github.com/Utopia5327/claude-plugin-for-revit-bim",
+  "commit": "08545c1a6e2c",
+  "retrieved": "2026-10-05",
+  "licence": "MIT",
+  "priority": 2,
+  "approved_by": "Saif (chat, 2026-10-05)",
+  "removed_or_changed": [],
+  "vetting_notes": "hooks/hooks.json only echoes messages; inert when vendored (not installed as a plugin)."
+}

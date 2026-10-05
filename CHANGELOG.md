@@ -2,6 +2,19 @@
 
 All notable changes to this repository. Behaviour changes link their requirement IDs.
 
+## 2026-10-05 — Third-party skills vendored, reuse-first method
+
+### Added
+- `third_party/skills/`: 12 vetted open-source sources (≈50 MB) with licences and `PROVENANCE.json`; removed a
+  `bypassPermissions` settings file, a history-rewriting settings file, an active `.mcp.json` (kept as example), a
+  prebuilt unreviewable DLL, and large book files (ADR-0006).
+- `.claude/skills/`: 33 Priority-1 skills (IfcOpenShell, Revit API, AutoCAD .NET, DWG read/edit, Playwright, code
+  review) plus our own `reuse-first-research` and `power-calc-crosscheck`.
+- AGENTS.md "Reuse-first working method"; ADR-0006; `repo_check.py` vendored-content policy checks.
+
+### Pending
+- Three small patches to vendored skills (blocked by the session permission check).
+
 ## 2026-10-05 — Skills catalog and DWG paths
 
 ### Added

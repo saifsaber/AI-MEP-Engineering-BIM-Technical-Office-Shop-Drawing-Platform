@@ -45,6 +45,8 @@ DevOps/plumbing/whole-BIM sources unless the task needs them.
 | Security | [security/task-summary.md](security/task-summary.md), p.103 | permission contracts | `security`, `tests/security` | p.103 |
 | Documentation / Knowledge | this file, [CHANGELOG.md](CHANGELOG.md) | KnowledgeEntry schema (p.71) | `knowledge`, `docs/knowledge` | pp.71, 74 |
 
-Role cards: [docs/roles/ROLE_REGISTRY.md](docs/roles/ROLE_REGISTRY.md). Build-efficiency metrics to watch: context
+Role cards: [docs/roles/ROLE_REGISTRY.md](docs/roles/ROLE_REGISTRY.md). Agent skills: [.claude/skills/README.md](.claude/skills/README.md)
+(active), [docs/skills/SKILLS_CATALOG.md](docs/skills/SKILLS_CATALOG.md) (all vetted sources). Every role follows the
+reuse-first method in [AGENTS.md](AGENTS.md#reuse-first-working-method-owners-standing-rule). Build-efficiency metrics to watch: context
 size per task, file re-reads, and tasks redone because context was missing. Saving tokens never justifies dropping an
 engineering reference or a required test.

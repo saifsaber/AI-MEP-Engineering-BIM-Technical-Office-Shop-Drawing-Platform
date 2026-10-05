@@ -40,6 +40,17 @@ implementers plus one reviewer when the environment allows it; otherwise run rol
 5. Substantial calculation changes need an independent reviewer; trust-boundary changes need the Security role.
 6. Merge and release need the owner's explicit authorization. Agents prepare branches/patches and review evidence first.
 
+## Reuse-first working method (owner's standing rule)
+
+Saif's fixed way of working, in this and every project: **before building any non-trivial component, and whenever
+blocked by something you cannot do or verify, search GitHub and package registries for an existing open-source
+solution (skill, library, tool, MCP server) that does it more simply or with fewer tokens.** Vet it (licence +
+security), then reuse, adapt or rewrite from the idea. Never stop at "can't" before searching. Procedure:
+[.claude/skills/reuse-first-research/SKILL.md](.claude/skills/reuse-first-research/SKILL.md). Vetted sources so far:
+[docs/skills/SKILLS_CATALOG.md](docs/skills/SKILLS_CATALOG.md). Vendored code lives in `third_party/` with
+`PROVENANCE.json` ([ADR-0006](docs/adr/ADR-0006-third-party-skills-and-reuse-first.md)). Each handoff notes what was
+searched, chosen and rejected.
+
 ## Inherited contract for every role (plan p.77)
 
 | Field | Rule |
