@@ -58,7 +58,4 @@ def write_dxf(snapshot: DraftSnapshot, path: str | Path) -> None:
         ])
         fallback_y -= 0.5
 
-    doc.header["$PROJECTNAME"] = snapshot.project_id
-    doc.header["$CUSTOMPROPERTYTAG"] = "MEP_SNAPSHOT"
-    doc.header["$CUSTOMPROPERTY"] = snapshot.snapshot_id
     doc.saveas(str(path))
