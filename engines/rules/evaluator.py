@@ -20,6 +20,11 @@ class Rule:
     mandatory: bool
     source_verified: bool
     source_ref: str
+    source_kind: str
+
+    def __post_init__(self) -> None:
+        if self.source_kind not in {"demo", "client", "authority", "code", "internal"}:
+            raise ValueError(f"unsupported source_kind {self.source_kind!r}")
 
 
 @dataclass(frozen=True)
@@ -47,12 +52,25 @@ def detect_conflicts(rules: Iterable[Rule]) -> list[Finding]:
         mins = [float(r.value) for r in items if r.operator == ">="]
         maxs = [float(r.value) for r in items if r.operator == "<="]
         eqs = [r.value for r in items if r.operator == "=="]
+        source_kinds = ",".join(sorted({r.source_kind for r in items}))
         if mins and maxs and max(mins) > min(maxs):
-            out.append(Finding("REQUIREMENT_CONFLICT", None, field,
-                               f"mandatory minimum {max(mins)} exceeds mandatory maximum {min(maxs)}"))
+            out.append(
+                Finding(
+                    "REQUIREMENT_CONFLICT",
+                    None,
+                    field,
+                    f"mandatory minimum {max(mins)} exceeds mandatory maximum {min(maxs)}; sources={source_kinds}; manual resolution/waiver required",
+                )
+            )
         if len(set(map(str, eqs))) > 1:
-            out.append(Finding("REQUIREMENT_CONFLICT", None, field,
-                               "mandatory equality requirements disagree"))
+            out.append(
+                Finding(
+                    "REQUIREMENT_CONFLICT",
+                    None,
+                    field,
+                    f"mandatory equality requirements disagree; sources={source_kinds}; manual resolution/waiver required",
+                )
+            )
     return out
 
 
@@ -103,3 +121,29 @@ class PackageGate:
 def package_gate(profile: PackageProfile, artifact_kinds: set[str]) -> PackageGate:
     missing = tuple(sorted(profile.required_artifacts - artifact_kinds))
     return PackageGate(package_id=profile.package_id, ready=not missing, missing=missing)
+
+
+@dataclass(frozen=True)
+class EngineeringGate:
+    ready: bool
+    blocking_codes: tuple[str, ...]
+
+
+def engineering_gate(*evaluations: Evaluation) -> EngineeringGate:
+    blockers = sorted({finding.code for result in evaluations for finding in result.findings})
+    return EngineeringGate(ready=not blockers, blocking_codes=tuple(blockers))
+
+
+@dataclass(frozen=True)
+class IssueDecision:
+    ready: bool
+    engineering_ready: bool
+    package_ready: bool
+
+
+def issue_decision(engineering: EngineeringGate, package: PackageGate) -> IssueDecision:
+    return IssueDecision(
+        ready=engineering.ready and package.ready,
+        engineering_ready=engineering.ready,
+        package_ready=package.ready,
+    )
