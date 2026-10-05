@@ -29,6 +29,8 @@ const text = {
     english: 'English',
     arabic: 'العربية',
     cancel: 'Cancel',
+    retryJob: 'Retry',
+    attempts: 'Attempts',
   },
   ar: {
     product: 'منصة هندسة MEP',
@@ -58,6 +60,8 @@ const text = {
     english: 'English',
     arabic: 'العربية',
     cancel: 'إلغاء',
+    retryJob: 'إعادة المحاولة',
+    attempts: 'المحاولات',
   },
 } as const
 
