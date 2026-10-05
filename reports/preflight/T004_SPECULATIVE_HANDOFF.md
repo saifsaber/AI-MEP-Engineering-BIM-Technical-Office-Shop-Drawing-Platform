@@ -8,7 +8,7 @@ verified until T-003 is verified.
 
 ## Implemented
 - React/Vite/TypeScript web shell under `apps/web`.
-- Live API client; no hardcoded project/baseline/job/review results.
+- Live API client; no hardcoded project/baseline/job/review results. The local API requires `VITE_TENANT_ID`, and uploads derive a stable content-based idempotency key.
 - Project selection and explicit loading/error/empty/ready states.
 - Stage, baseline and review-gate summary.
 - Job list with progress and cancel calls.
