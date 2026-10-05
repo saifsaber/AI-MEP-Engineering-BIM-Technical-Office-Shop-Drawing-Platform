@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+test.use({ extraHTTPHeaders: { 'X-Tenant-Id': 'tenant-demo' } })
+
 test('empty shell is usable before an API project is selected', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: /MEP Engineering Platform/i })).toBeVisible()
