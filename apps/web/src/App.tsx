@@ -16,6 +16,11 @@ export function App() {
   const [baseline, setBaseline] = useState<BaselineSummary | null>(null)
   const [jobs, setJobs] = useState<Job[]>([])
   const [review, setReview] = useState<ReviewItem[]>([])
+  const [capabilityErrors, setCapabilityErrors] = useState<Record<'baseline' | 'jobs' | 'review', ApiError | null>>({
+    baseline: null,
+    jobs: null,
+    review: null,
+  })
   const [state, setState] = useState<LoadState>('idle')
   const [error, setError] = useState<ApiError | null>(null)
 
@@ -28,23 +33,33 @@ export function App() {
     setActiveProjectId(projectId)
     setState('loading')
     setError(null)
+    setCapabilityErrors({ baseline: null, jobs: null, review: null })
+
     try {
-      const [nextProject, nextBaseline, nextJobs, nextReview] = await Promise.all([
-        api.getProject(projectId),
+      const nextProject = await api.getProject(projectId)
+      setProject(nextProject)
+
+      const [baselineResult, jobsResult, reviewResult] = await Promise.allSettled([
         api.getBaseline(projectId),
         api.listJobs(projectId),
         api.listReview(projectId),
       ])
-      setProject(nextProject)
-      setBaseline(nextBaseline)
-      setJobs(nextJobs)
-      setReview(nextReview)
+
+      setBaseline(baselineResult.status === 'fulfilled' ? baselineResult.value : null)
+      setJobs(jobsResult.status === 'fulfilled' ? jobsResult.value : [])
+      setReview(reviewResult.status === 'fulfilled' ? reviewResult.value : [])
+      setCapabilityErrors({
+        baseline: baselineResult.status === 'rejected' ? baselineResult.reason as ApiError : null,
+        jobs: jobsResult.status === 'rejected' ? jobsResult.reason as ApiError : null,
+        review: reviewResult.status === 'rejected' ? reviewResult.reason as ApiError : null,
+      })
       setState('ready')
     } catch (e) {
       setProject(null)
       setBaseline(null)
       setJobs([])
       setReview([])
+      setCapabilityErrors({ baseline: null, jobs: null, review: null })
       setError(e as ApiError)
       setState('error')
     }
@@ -57,7 +72,8 @@ export function App() {
   }
 
   const blockers = useMemo(() => review.filter((item) => item.severity === 'blocker' || item.severity === 'error'), [review])
-  const gateStatus = blockers.length ? 'blocked' : 'ready'
+  const gateUnknown = Boolean(capabilityErrors.baseline || capabilityErrors.review || !baseline)
+  const gateStatus = blockers.length || gateUnknown ? 'blocked' : 'ready'
 
   return (
     <div className="app-shell">
