@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from enum import Enum
+import math
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -87,8 +88,18 @@ class Load(_Frozen):
             raise ValueError("phases must be 1, 2 or 3")
         if self.power_factor is None and self.apparent_power is None:
             raise ValueError("give power_factor or apparent_power; it is never assumed")
-        if self.apparent_power is not None and self.active_power.si_value() > self.apparent_power.si_value() * (1 + 1e-9):
-            raise ValueError("active power cannot exceed apparent power")
+        if self.apparent_power is not None:
+            if self.active_power.basis != self.apparent_power.basis:
+                raise ValueError("active_power and apparent_power must use the same power basis")
+            p = self.active_power.si_value()
+            s = self.apparent_power.si_value()
+            if p > s * (1 + 1e-9):
+                raise ValueError("active power cannot exceed apparent power")
+            if self.power_factor is not None:
+                if s == 0:
+                    raise ValueError("power_factor is undefined when apparent_power is zero")
+                if not math.isclose(p / s, self.power_factor, rel_tol=1e-9, abs_tol=1e-12):
+                    raise ValueError("power_factor contradicts active_power/apparent_power")
         return self
 
 
@@ -132,5 +143,18 @@ class Artifact(_Frozen):
     sha256: str = Field(pattern=SHA256_PATTERN)
     size_bytes: int = Field(ge=0)
     draft: bool = True  # drafts are watermarked; issued artifacts need QA + approval (MASTER invariant 11)
-    manifest_id: str | None = None
+    manifest_id: str | None = Field(default=None, min_length=1)
+    qa_check_ids: list[str] = Field(default_factory=list)
+    approval_refs: list[str] = Field(default_factory=list)
     source_object_ids: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _issue_evidence(self) -> "Artifact":
+        if not self.draft:
+            if not self.manifest_id:
+                raise ValueError("a non-draft artifact needs an immutable issue manifest")
+            if not self.qa_check_ids:
+                raise ValueError("a non-draft artifact needs current QA check references")
+            if not self.approval_refs:
+                raise ValueError("a non-draft artifact needs authorised approval references")
+        return self
