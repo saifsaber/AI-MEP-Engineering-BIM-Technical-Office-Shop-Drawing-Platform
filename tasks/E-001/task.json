@@ -12,15 +12,16 @@
   ],
   "base_commit": "d4f36b1",
   "dependencies": [],
-  "status": "changes_requested",
+  "status": "verified",
   "acceptance_tests": [
     "Each requirement has milestone/owner/test",
     "Blockers visible"
   ],
   "evidence": [
-    "reports/reviews/T-001.md"
+    "reports/reviews/T-001.md",
+    "handoffs/T-001.md"
   ],
   "risk": "low",
   "lease_expires_at": null,
-  "next_action": "Reviewed together with T-001; same rework"
+  "next_action": "Done. Re-review at 5b80862 returned verified; low follow-ups R-15..R-17 moved to T-011"
 }

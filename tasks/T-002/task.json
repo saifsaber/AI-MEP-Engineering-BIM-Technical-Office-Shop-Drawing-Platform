@@ -24,7 +24,7 @@
   "dependencies": [
     "T-001"
   ],
-  "status": "planned",
+  "status": "ready",
   "acceptance_tests": [
     "JSON Schema + compatibility tests",
     "objectId round-trip test",
@@ -34,5 +34,5 @@
   "evidence": [],
   "risk": "medium",
   "lease_expires_at": null,
-  "next_action": "Wait for T-001 verified; then draft EngineeringObject + Check envelope schemas"
+  "next_action": "Start after the T-011 rework: contracts in Pydantic v2 → JSON Schema; dependency install scope needs Saif's answer (S-04)"
 }

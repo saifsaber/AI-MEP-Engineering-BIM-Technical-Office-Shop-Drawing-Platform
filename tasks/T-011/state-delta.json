@@ -1,7 +1,7 @@
 {
   "delta_id": "delta-T-011-01",
   "task_id": "T-011",
-  "base_state_version": 1,
+  "base_state_version": 3,
   "transition": "(new) -> in_review",
   "evidence": [
     "docs/skills/SKILLS_CATALOG.md"

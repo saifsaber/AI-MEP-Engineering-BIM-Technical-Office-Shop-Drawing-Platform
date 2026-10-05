@@ -2,6 +2,12 @@
 
 All notable changes to this repository. Behaviour changes link their requirement IDs.
 
+## 2026-10-05 — T-001/E-001 verified
+
+- Independent re-review at `5b80862` returned `verified` (`reports/reviews/T-001.md`). T-002 is `ready`.
+- Handoff test table and the ordered state deltas (state_version 6) corrected (R-16).
+- T-011 security review returned `changes_requested` (`reports/reviews/T-011.md`).
+
 ## 2026-10-05 — T-001 rework after independent review (R-01..R-14)
 
 ### Changed

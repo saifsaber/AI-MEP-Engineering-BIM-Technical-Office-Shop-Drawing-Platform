@@ -1,10 +1,10 @@
 {
-  "delta_id": "delta-E-001-01",
+  "delta_id": "delta-E-001-02",
   "task_id": "E-001",
-  "base_state_version": 1,
-  "transition": "in_review -> changes_requested with T-001",
+  "base_state_version": 5,
+  "transition": "changes_requested -> verified (re-review verdict)",
   "evidence": [
     "reports/reviews/T-001.md"
   ],
-  "created_at": "2026-10-05T11:45:51Z"
+  "created_at": "2026-10-05T15:51:12Z"
 }
