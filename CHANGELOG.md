@@ -2,6 +2,18 @@
 
 All notable changes to this repository. Behaviour changes link their requirement IDs.
 
+## 2026-10-05 — T-001 rework after independent review (R-01..R-14)
+
+### Changed
+- MASTER §3: missing Master Build Prompt invariants added (manual locks, issue approval, shop ≠ As-Built, examples
+  are not rules, lighting ≠ photometric verification, codes only from the central engine, defect incidents).
+- Requirements: every entry has an owner role and planned tests; M8A/B/C; corrected pages and wording; two-way links.
+- Task order per p.97 (T-006 after T-002; E-009 after E-002; T-004 verification waits for T-003).
+- `repo_check.py`: stricter status, evidence, requirement and state rules; secret scan covers vendored text
+  (13 seeded defects all caught).
+- ROADMAP final-delivery checklists (pp.107, 108, 114); AGENTS p.75 worker table; owner-decision cost/evidence columns.
+- Post-T-001 skills work registered as task T-011 with its own handoff and delta.
+
 ## 2026-10-05 — Third-party skills vendored, reuse-first method
 
 ### Added

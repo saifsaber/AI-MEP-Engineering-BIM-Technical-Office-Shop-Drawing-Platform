@@ -4,24 +4,120 @@
   "title": "Requirements coverage map",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "source", "plan_version", "note", "requirements"],
+  "required": [
+    "schema_version",
+    "source",
+    "plan_version",
+    "note",
+    "requirements"
+  ],
   "properties": {
-    "schema_version": {"type": "string", "enum": ["Requirements.v1"]},
-    "source": {"type": "string"},
-    "plan_version": {"type": "string"},
-    "note": {"type": "string"},
-    "requirements": {"type": "array", "items": {
-      "type": "object", "additionalProperties": false,
-      "required": ["id", "group", "title", "source_pages", "milestones", "tasks", "acceptance", "status"],
-      "properties": {
-        "id": {"type": "string", "pattern": "^REQ-(C[0-9]{2}|[0-9]{3})$"},
-        "group": {"type": "string", "enum": ["consolidated", "traceability"]},
-        "title": {"type": "string"},
-        "source_pages": {"type": "array", "items": {"type": "integer"}},
-        "milestones": {"type": "array", "items": {"type": "string"}},
-        "tasks": {"type": "array", "items": {"type": "string"}},
-        "acceptance": {"type": "string"},
-        "status": {"type": "string", "enum": ["planned", "in_progress", "verified", "blocked"]}
-      }}}
+    "schema_version": {
+      "type": "string",
+      "enum": [
+        "Requirements.v1"
+      ]
+    },
+    "source": {
+      "type": "string"
+    },
+    "plan_version": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "group",
+          "title",
+          "source_pages",
+          "milestones",
+          "owner",
+          "tasks",
+          "tests",
+          "acceptance",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^REQ-(C[0-9]{2}|[0-9]{3})$"
+          },
+          "group": {
+            "type": "string",
+            "enum": [
+              "consolidated",
+              "traceability"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "source_pages": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "milestones": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "M0",
+                "M1",
+                "M2",
+                "M3",
+                "M4",
+                "M5",
+                "M6",
+                "M7",
+                "M8A",
+                "M8B",
+                "M8C",
+                "M9",
+                "M10",
+                "M11"
+              ]
+            }
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "acceptance": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "planned",
+              "in_progress",
+              "verified",
+              "blocked"
+            ]
+          },
+          "owner": {
+            "type": "string",
+            "pattern": " AGENT$"
+          },
+          "tests": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*$"
+            }
+          }
+        }
+      }
+    }
   }
 }

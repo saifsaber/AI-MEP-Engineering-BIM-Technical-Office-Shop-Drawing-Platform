@@ -10,15 +10,17 @@
     "requirements/",
     "tasks/"
   ],
-  "base_commit": null,
+  "base_commit": "d4f36b1",
   "dependencies": [],
-  "status": "in_review",
+  "status": "changes_requested",
   "acceptance_tests": [
     "Each requirement has milestone/owner/test",
     "Blockers visible"
   ],
-  "evidence": [],
+  "evidence": [
+    "reports/reviews/T-001.md"
+  ],
   "risk": "low",
   "lease_expires_at": null,
-  "next_action": "Reviewed together with T-001"
+  "next_action": "Reviewed together with T-001; same rework"
 }

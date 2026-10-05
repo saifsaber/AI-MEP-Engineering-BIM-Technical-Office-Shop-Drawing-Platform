@@ -22,7 +22,7 @@
   ],
   "base_commit": null,
   "dependencies": [
-    "T-001"
+    "T-002"
   ],
   "status": "planned",
   "acceptance_tests": [
@@ -34,5 +34,5 @@
   "evidence": [],
   "risk": "medium",
   "lease_expires_at": null,
-  "next_action": "Can start after T-001 verified; real packs blocked on D-01"
+  "next_action": "After T-002 is verified (p.97: T-003, T-006 and the T-007 spike run independently after T-002); real packs blocked on D-01"
 }

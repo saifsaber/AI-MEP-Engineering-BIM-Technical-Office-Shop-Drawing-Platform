@@ -32,14 +32,14 @@ Time passing is not approval. While waiting, continue unrelated authorised work.
 
 Record every grant with its scope. Never store secret values here.
 
-| Date | Granted by | Scope | Evidence |
-|---|---|---|---|
-| 2026-10-05 | Saif (chat) | Download the v2.0 Master Plan PDF from Google Drive into this repository | Session request "download the pdf" |
-| 2026-10-05 | Saif (chat) | Read the whole plan and set up the repository with requirements, decision records, status log and first-stage tasks (T-001) on branch `claude/wizardly-wright-8akva3` | Session reply "yes" |
-| 2026-10-05 | Saif (chat) | Keep all useful skills found on GitHub in the repository, prioritised, removing only truly dangerous parts; adapt unusable ones into our own versions. **Executed** (third_party/skills, .claude/skills, ADR-0006) | Session messages about keeping all skills and treating them as if he downloaded them himself |
-| 2026-10-05 | Saif (chat) | Standing method for this and every project: search GitHub for existing solutions first (especially when blocked); vetted open-source tools and skills may be brought in | Session messages on reuse-first; recorded in AGENTS.md and ADR-0006 |
-| 2026-10-05 | Saif (chat) | Look for skills/plugins that could help the project (suggestions only; installation is Saif's action) | Session request "use any skill on GitHub could help you with this project" |
-| 2026-10-05 | Saif (chat + prompt approval) | Restore the audited `dynblock.dll` and add the DDC book in EN/AR/ES/FR/PT/DE; session switched to "Accept edits" so each command was approved at the prompt | Session messages about changing the policy and adding the files |
+| ID | Date | Granted by | Scope | Evidence |
+|---|---|---|---|---|
+| G-01 | 2026-10-05 | Saif (chat) | Download the v2.0 Master Plan PDF from Google Drive into this repository | Session request "download the pdf" |
+| G-02 | 2026-10-05 | Saif (chat) | Read the whole plan and set up the repository with requirements, decision records, status log and first-stage tasks (T-001) on branch `claude/wizardly-wright-8akva3` | Session reply "yes" |
+| G-03 | 2026-10-05 | Saif (chat) | Keep all useful skills found on GitHub in the repository, prioritised, removing only truly dangerous parts; adapt unusable ones into our own versions. **Executed** (third_party/skills, .claude/skills, ADR-0006) | Session messages about keeping all skills and treating them as if he downloaded them himself |
+| G-04 | 2026-10-05 | Saif (chat) | Standing method for this and every project: search GitHub for existing solutions first (especially when blocked); vetted open-source tools and skills may be brought in | Session messages on reuse-first; recorded in AGENTS.md and ADR-0006 |
+| G-05 | 2026-10-05 | Saif (chat) | Look for skills/plugins that could help the project (suggestions only; installation is Saif's action) | Session request "use any skill on GitHub could help you with this project" |
+| G-06 | 2026-10-05 | Saif (chat + prompt approval) | Restore the audited `dynblock.dll` and add the DDC book in EN/AR/ES/FR/PT/DE; session switched to "Accept edits" so each command was approved at the prompt | Session messages about changing the policy and adding the files |
 
 ## Pending approvals
 

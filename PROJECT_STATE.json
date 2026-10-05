@@ -1,37 +1,127 @@
 {
   "schema_version": "2.0",
   "plan_version": "2.0",
-  "state_version": 1,
-  "current_phase": "M0 bootstrap: plan imported into repository governance",
+  "state_version": 2,
+  "current_phase": "M0 bootstrap: T-001 rework after independent review; T-011 skills work in review",
   "current_milestone": "M0",
   "integration_commit": null,
   "completed_tasks": [],
-  "active_tasks": ["T-001", "E-001"],
+  "active_tasks": [
+    "E-001",
+    "T-001",
+    "T-011"
+  ],
   "blocked_tasks": [],
   "dependencies": {
-    "T-002": ["T-001"], "T-003": ["T-002"], "T-004": ["T-002"], "T-005": ["T-002"],
-    "T-006": ["T-001"], "T-007": ["T-002"], "T-008": ["T-002", "T-005"], "T-009": ["T-008"],
-    "T-010": ["T-003", "T-004", "T-005", "T-006", "T-007", "T-008", "T-009"]
+    "E-002": [
+      "E-001",
+      "T-002"
+    ],
+    "E-003": [
+      "E-002"
+    ],
+    "E-004": [
+      "E-002"
+    ],
+    "E-005": [
+      "E-002"
+    ],
+    "E-006": [
+      "E-005"
+    ],
+    "E-007": [
+      "E-006"
+    ],
+    "E-008": [
+      "E-003",
+      "E-004",
+      "E-007"
+    ],
+    "E-009": [
+      "E-002"
+    ],
+    "E-010": [
+      "E-008"
+    ],
+    "T-002": [
+      "T-001"
+    ],
+    "T-003": [
+      "T-002"
+    ],
+    "T-004": [
+      "T-002"
+    ],
+    "T-005": [
+      "T-002"
+    ],
+    "T-006": [
+      "T-002"
+    ],
+    "T-007": [
+      "T-002"
+    ],
+    "T-008": [
+      "T-002",
+      "T-005"
+    ],
+    "T-009": [
+      "T-008"
+    ],
+    "T-010": [
+      "T-003",
+      "T-004",
+      "T-005",
+      "T-006",
+      "T-007",
+      "T-008",
+      "T-009"
+    ]
   },
   "last_agent": "PROJECT ORCHESTRATOR AGENT",
   "last_verified": {
     "commit": null,
-    "commands": ["python3 scripts/repo_check.py --render"],
-    "evidence_paths": ["handoffs/T-001.md"]
+    "commands": [],
+    "evidence_paths": []
   },
-  "decisions": ["ADR-0001", "ADR-0002", "ADR-0003", "ADR-0004", "ADR-0005"],
-  "approvals": [],
+  "decisions": [
+    "ADR-0001",
+    "ADR-0002",
+    "ADR-0003",
+    "ADR-0004",
+    "ADR-0005",
+    "ADR-0006"
+  ],
+  "approvals": [
+    "G-01",
+    "G-02",
+    "G-03",
+    "G-04",
+    "G-05",
+    "G-06"
+  ],
   "known_issues": [
-    "T-001 and E-001 await independent review; no task is verified yet",
+    "T-001/E-001 changes_requested by review (reports/reviews/T-001.md); rework applied, re-review pending",
+    "T-011 (third-party skills, reuse-first) needs an independent security review",
     "Owner decisions D-01..D-08 pending; production capabilities stay blocked, synthetic DEMO_NON_REGULATORY work may proceed",
     "No application code exists yet; M1+ capabilities are not implemented"
   ],
-  "next_tasks": ["Independent review of T-001/E-001", "Owner decisions D-01..D-08", "T-002 shared contracts once T-001 is verified"],
+  "next_tasks": [
+    "Re-review T-001/E-001",
+    "Security review T-011",
+    "T-002 shared contracts once T-001 is verified",
+    "Owner decisions D-01, D-02, D-07"
+  ],
   "important_notes": [
     "Source PDF sha256 f8b768c83a9ba6510096b9710a12ec1db65c265e3228ab75cda067c2f39b2e2e is pinned",
-    "ADRs are Proposed until the M0 exit review",
+    "ADR-0001..0005 are Proposed until the M0 exit review; ADR-0006 accepted by the owner",
     "integration_commit stays null until a reviewed integration commit exists"
   ],
-  "applied_delta_ids": ["delta-T-001-01"],
-  "updated_at": "2026-10-05T12:00:00Z"
+  "applied_delta_ids": [
+    "delta-T-001-01",
+    "delta-T-001-02",
+    "delta-E-001-01",
+    "delta-T-011-01"
+  ],
+  "updated_at": "2026-10-05T11:45:51Z"
 }

@@ -18,10 +18,13 @@ from [PROJECT_STATE.json](PROJECT_STATE.json) and task evidence.
 | **M7 · BIM/TO depth + construction** | Federated Revit/IFC/structure/MEP; content/templates/worksharing/LOD/LOI; NWC/Navisworks; As-Built evidence | M6 baseline product; relevant M4/M5 capabilities may advance separately; no advanced release before its dependencies |
 | **M8A · advanced electrical** | Emergency/standby/UPS/earthing/LPS/fire alarm/ELV/PQ/selectivity per-system slices | M6 + specialist packs/data/review; one gate per system |
 | **M8B · regional scale** | UAE, then Egypt by local authority; later Qatar/Kuwait/Bahrain/Oman; later UK/EU local/USA | M6 architecture + per-market source/template verification; no assumed cross-country equivalence |
-| **M8C · workflow intelligence** | Pattern discovery → reviewed KB/rule candidates → shadow tests → approved deterministic versions | M1 recorder + consented/verified traces + independent evals |
+| **M8C · workflow intelligence** | Pattern discovery → reviewed KB/rule candidates → shadow tests → approved deterministic versions | M1 recorder + enough consented/verified traces + independent evals; no mandatory volume quota |
 | **M9 · HVAC / smoke control** | Thermal/ventilation/duct/pipe/equipment sizing workflows; smoke control as a separate capability | M7 coordination foundation + source inputs + qualified specialists; standalone golden projects |
 | **M10 · plumbing/water/drainage** | Demand/pumps/storage/hot water/pressure/slopes/vent/riser/shop/submission workflows | M7 data/coordination + method/utility inputs; independent hydraulic/quantity tests |
 | **M11 · firefighting / full MEP** | Hydraulic/coverage/pumps/tanks + coordinated final MEP packages and As-Built | M7 + required M9/M10 interfaces + fire strategy/reviewer; multi-discipline final release evidence |
+
+M8 branches do not allow uncontrolled expansion: the portfolio owner decides their funding order, and their
+dependencies and acceptance tests remain binding (p.94).
 
 ## Critical path and allowed parallelism (plan p.96)
 
@@ -85,3 +88,43 @@ The full integrated-product gate (plan p.108) adds: source → intent → Revit/
 BOQ → calculation traceability with no orphan IDs; pinned baselines; native family/connector commands with readback;
 route/model revisions propagating; template engine semantics; separate compliance/completeness/approval states;
 recorder/ledger/cost attribution; a proven multi-agent handoff; capability-matrix tests. M7–M11 add discipline gates.
+
+## Final-delivery checklists (REQ-C33)
+
+Requirements REQ-001..014 are a **seed, not an upper limit** (p.99): before a milestone closes, agents break them down
+per engine, screen, adapter and export, each with pinned tests.
+
+**From the coding agent at the Electrical Design-to-Shop release (p.107):**
+- [ ] Organised repository and a runnable application, with documented setup
+- [ ] Fixture project and a repeatable demo workflow
+- [ ] Tests and their evidence
+- [ ] Contracts and ADRs
+- [ ] Known limitations
+- [ ] Operating guide
+- [ ] Release manifest
+- [ ] User guide
+- [ ] Authority, trace and decision reports
+- [ ] Up-to-date handoff and state
+- [ ] List of required credentials, by name only (no values)
+
+**For the full integrated product (p.108):**
+- [ ] Application, repository, runbooks, sample and golden projects, evals and ADRs
+- [ ] Traceability, schemas, and workflow, jurisdiction and authority packs (as rights allow)
+- [ ] Dependency and version manifest; licensing and access setup
+- [ ] Limitations, test evidence, and the actual next tasks if milestones remain
+- The owner approves what needs his approval; agents do the technical work.
+
+**Final delivery per the Master Build Prompt (p.114):**
+- [ ] Working repository and application
+- [ ] Setup and run guide
+- [ ] Sample project and a repeatable demo
+- [ ] Requirements traceability
+- [ ] Test and eval evidence
+- [ ] Engineering method specifications
+- [ ] Architecture and ADRs
+- [ ] Supported format and version matrix
+- [ ] Operating, backup and rollback guides
+- [ ] Known limitations
+- [ ] Clean and accurate PROJECT_STATE and handoff
+- [ ] A concise account of what is verified, what is blocked and what is untested
+- If the roadmap is not finished, progress is preserved and work continues from the persisted next task.

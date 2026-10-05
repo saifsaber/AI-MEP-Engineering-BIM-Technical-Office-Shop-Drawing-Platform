@@ -3,8 +3,9 @@
 
 Validates the operational memory described in docs/source-plan (plan v2.0, pp. 73-78, 91-93):
   * PROJECT_STATE.json, task files and the requirements map against schemas/core/*.schema.json
-  * task dependencies and requirement links resolve; no task is 'verified' without evidence
-  * every consolidated requirement REQ-C01..C33 exists
+  * task dependencies and two-way requirement links resolve; status rules (dependencies, checkpoints, evidence)
+  * every requirement REQ-C01..C33 and REQ-001..014 exists with an owner and planned tests
+  * PROJECT_STATE.json agrees with the task files, ADRs and the PERMISSIONS grant log
   * the source PDF matches its recorded SHA-256
   * required governance files exist and relative Markdown links are not broken
   * no obvious secrets are committed
@@ -22,6 +23,7 @@ import hashlib
 import json
 import re
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -33,12 +35,16 @@ GOVERNANCE_FILES = [
     "docs/decisions/OWNER_DECISIONS.md", "security/task-summary.md", "requirements/requirements.json",
 ]
 SOURCE_PDF = "docs/source-plan/AI-MEP-Platform-Master-Plan-AR-v2.pdf"
-# Vendored third-party content is checked by file names only (licence, provenance, forbidden configs, size);
-# our own link and secret scans do not read it.
+# Vendored third-party content: licence/provenance/forbidden-config/size checks by file name; the secret scan
+# covers it too; our own Markdown link check skips it (upstream docs use their own layout).
 VENDORED_DIRS = ("third_party", ".claude/skills")
 VENDOR_ROOT = "third_party/skills"
 FORBIDDEN_VENDORED_NAMES = {".mcp.json"}
 FORBIDDEN_VENDORED_SUFFIXES = {".exe", ".dll", ".so", ".dylib"}
+BINARY_SUFFIXES = {".pdf", ".png", ".jpg", ".jpeg", ".gif", ".dll", ".exe", ".zip", ".pwd"}
+STARTED_STATUSES = {"ready", "in_progress", "in_review", "changes_requested", "verified"}
+ACTIVE_OR_DONE_STATUSES = {"in_progress", "in_review", "changes_requested", "verified"}
+ACTIVE_STATUSES = {"in_progress", "in_review", "changes_requested"}
 MAX_FILE_BYTES = 10 * 1024 * 1024
 MAX_REFERENCE_PDF_BYTES = 25 * 1024 * 1024  # vendored reference books/manuals
 SECRET_PATTERNS = [
@@ -138,23 +144,48 @@ def check_requirements_and_tasks() -> tuple[dict, dict]:
         if task.get("id") != path.parent.name:
             fail(f"{rel}: id {task.get('id')} does not match folder name")
         tasks[task["id"]] = task
+    for n in range(1, 15):
+        if f"REQ-{n:03d}" not in reqs:
+            fail(f"traceability requirement REQ-{n:03d} missing")
     for tid, task in tasks.items():
-        for dep in task["dependencies"]:
+        for dep in task["dependencies"] + task.get("verification_dependencies", []):
             if dep not in tasks:
                 fail(f"task {tid}: unknown dependency {dep}")
         for rid in task["requirement_ids"]:
             if rid not in reqs:
                 fail(f"task {tid}: unknown requirement {rid}")
-        if task["status"] == "verified" and not task["evidence"]:
-            fail(f"task {tid}: 'verified' without evidence")
-        if task["status"] in ("ready", "in_progress"):
+            elif tid not in reqs[rid]["tasks"]:
+                fail(f"task {tid} -> {rid} is not linked back in requirements.json")
+        status = task["status"]
+        if status in STARTED_STATUSES:
             unverified = [d for d in task["dependencies"] if tasks.get(d, {}).get("status") != "verified"]
             if unverified:
-                fail(f"task {tid}: status {task['status']} but dependencies not verified: {unverified}")
+                fail(f"task {tid}: status {status} but dependencies not verified: {unverified}")
+        if status in ACTIVE_OR_DONE_STATUSES:
+            for name in ("checkpoint.json", "state-delta.json"):
+                if not (ROOT / "tasks" / tid / name).is_file():
+                    fail(f"task {tid}: status {status} requires tasks/{tid}/{name}")
+            if task["base_commit"] is None:
+                fail(f"task {tid}: status {status} requires base_commit")
+        if status == "verified":
+            if not task["evidence"]:
+                fail(f"task {tid}: 'verified' without evidence")
+            for ev in task["evidence"]:
+                if not (ROOT / ev).exists():
+                    fail(f"task {tid}: evidence path does not exist: {ev}")
+            pending = [d for d in task.get("verification_dependencies", [])
+                       if tasks.get(d, {}).get("status") != "verified"]
+            if pending:
+                fail(f"task {tid}: 'verified' but verification dependencies not verified: {pending}")
     for rid, r in reqs.items():
         for tid in r["tasks"]:
             if tid not in tasks:
                 fail(f"{rid}: links unknown task {tid}")
+            elif rid not in tasks[tid]["requirement_ids"]:
+                fail(f"{rid} -> {tid} is not linked back in the task file")
+        if r["status"] == "verified":
+            if not r["tasks"] or any(tasks.get(x, {}).get("status") != "verified" for x in r["tasks"]):
+                fail(f"{rid}: 'verified' requires linked tasks that are all verified")
     check_cycles(tasks)
     return reqs, tasks
 
@@ -183,14 +214,45 @@ def check_state(tasks: dict) -> None:
     if state is None or schema is None:
         return
     validate(state, schema, "PROJECT_STATE.json")
-    listed = list(state.get("completed_tasks", [])) + list(state.get("active_tasks", []))
-    listed += [b["id"] for b in state.get("blocked_tasks", []) if isinstance(b, dict) and "id" in b]
-    for tid in listed:
+    active = set(state.get("active_tasks", []))
+    completed = set(state.get("completed_tasks", []))
+    blocked = {b["id"] for b in state.get("blocked_tasks", []) if isinstance(b, dict) and "id" in b}
+    for tid in active | completed | blocked:
         if tid not in tasks:
             fail(f"PROJECT_STATE.json references unknown task {tid}")
-    for tid in state.get("completed_tasks", []):
-        if tasks.get(tid, {}).get("status") != "verified":
-            fail(f"PROJECT_STATE.json lists {tid} as completed but task status is not 'verified'")
+    for tid, task in tasks.items():
+        status = task["status"]
+        if (status == "verified") != (tid in completed):
+            fail(f"PROJECT_STATE.json completed_tasks disagrees with {tid} status '{status}'")
+        if (status in ACTIVE_STATUSES) != (tid in active):
+            fail(f"PROJECT_STATE.json active_tasks disagrees with {tid} status '{status}'")
+        if (status == "blocked") != (tid in blocked):
+            fail(f"PROJECT_STATE.json blocked_tasks disagrees with {tid} status '{status}'")
+    expected_deps = {tid: t["dependencies"] for tid, t in tasks.items() if t["dependencies"]}
+    if state.get("dependencies") != expected_deps:
+        fail("PROJECT_STATE.json dependencies differ from the task files")
+    adr_ids = {m.group(1) for p in (ROOT / "docs" / "adr").glob("ADR-*.md")
+               if (m := re.match(r"(ADR-\d{4})", p.name))}
+    for d in state.get("decisions", []):
+        if d not in adr_ids:
+            fail(f"PROJECT_STATE.json decision {d} has no file in docs/adr/")
+    permissions = (ROOT / "PERMISSIONS.md").read_text(encoding="utf-8")
+    for a in state.get("approvals", []):
+        if f"| {a} |" not in permissions:
+            fail(f"PROJECT_STATE.json approval {a} is not in the PERMISSIONS.md grant log")
+    lv = state.get("last_verified", {})
+    if not completed and (lv.get("commit") or lv.get("commands") or lv.get("evidence_paths")):
+        fail("PROJECT_STATE.json last_verified must stay empty until a task is verified")
+    for ev in lv.get("evidence_paths", []):
+        if not (ROOT / ev).exists():
+            fail(f"PROJECT_STATE.json last_verified evidence missing: {ev}")
+    now = datetime.now(timezone.utc)
+    try:
+        ts = datetime.fromisoformat(state.get("updated_at", "").replace("Z", "+00:00"))
+        if ts > now + timedelta(minutes=5):
+            fail(f"PROJECT_STATE.json updated_at {state['updated_at']} is in the future (guessed time?)")
+    except ValueError:
+        fail("PROJECT_STATE.json updated_at is not ISO-8601")
 
 
 LINK = re.compile(r"\[[^\]]*\]\(([^)#\s]+)(?:#[^)]*)?\)")
@@ -214,7 +276,7 @@ def check_markdown_links() -> None:
 
 def check_secrets() -> None:
     for path in ROOT.rglob("*"):
-        if ".git" in path.parts or not path.is_file() or path.suffix in {".pdf"} or is_vendored(path):
+        if ".git" in path.parts or not path.is_file() or path.suffix.lower() in BINARY_SUFFIXES:
             continue
         try:
             text = path.read_text(encoding="utf-8")
@@ -279,17 +341,20 @@ def render_coverage(reqs: dict) -> None:
         "Generated by `python3 scripts/repo_check.py --render` from [requirements.json](requirements.json). "
         "Do not edit by hand.",
         "",
-        "This maps every plan requirement to milestones, tasks and acceptance evidence. It is **not** a claim that "
-        "anything is implemented: `verified` requires real evidence on an integration commit.",
+        "This maps every plan requirement to milestones, an owner role, tasks, planned tests and acceptance evidence. "
+        "It is **not** a claim that anything is implemented: `verified` requires real evidence on an integration commit. "
+        "REQ-001..014 are a seed, not an upper limit (p.99): they are broken down per engine, screen, adapter and "
+        "export, with pinned tests, before a milestone closes.",
         "",
-        "| ID | Requirement | Plan pages | Milestones | Tasks | Acceptance evidence | Status |",
-        "|---|---|---|---|---|---|---|",
+        "| ID | Requirement | Plan pages | Milestones | Owner | Tasks | Planned tests | Acceptance evidence | Status |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for r in reqs.values():
         tasks = ", ".join(r["tasks"]) or "_not yet scheduled_"
         pages = ", ".join(str(p) for p in r["source_pages"])
-        lines.append(f"| {r['id']} | {r['title']} | {pages} | {', '.join(r['milestones'])} | {tasks} | "
-                     f"{r['acceptance']} | {r['status']} |")
+        owner = r["owner"].replace(" AGENT", "")
+        lines.append(f"| {r['id']} | {r['title']} | {pages} | {', '.join(r['milestones'])} | {owner} | {tasks} | "
+                     f"{', '.join(r['tests'])} | {r['acceptance']} | {r['status']} |")
     (ROOT / "requirements" / "COVERAGE.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

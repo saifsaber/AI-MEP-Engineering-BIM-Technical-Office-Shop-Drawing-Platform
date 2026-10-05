@@ -2,7 +2,7 @@
   "schema_version": "Requirements.v1",
   "source": "docs/source-plan/AI-MEP-Platform-Master-Plan-AR-v2.pdf",
   "plan_version": "2.0",
-  "note": "Coverage map of the plan, not a claim of implementation. 'verified' needs real evidence on an integration commit.",
+  "note": "Coverage map of the plan, not a claim of implementation. 'verified' needs real evidence on an integration commit. REQ-001..014 are a seed, not an upper limit (p.99): agents must break them down per engine, screen, adapter and export, with pinned tests, before a milestone closes.",
   "requirements": [
     {
       "id": "REQ-C01",
@@ -18,10 +18,14 @@
         "M1",
         "M6"
       ],
+      "owner": "PROJECT ORCHESTRATOR AGENT",
       "tasks": [
         "T-001",
         "T-002",
         "T-010"
+      ],
+      "tests": [
+        "e2e-object-identity-ui-calc-cad-bim"
       ],
       "acceptance": "One canonical object visible in UI, calc, CAD and BIM binding with the same objectId (core acceptance gate p.32).",
       "status": "planned"
@@ -41,11 +45,15 @@
         "M5",
         "M7"
       ],
+      "owner": "SOFTWARE ARCHITECT AGENT",
       "tasks": [
+        "E-009",
         "T-002",
         "T-005",
-        "T-007",
-        "E-009"
+        "T-007"
+      ],
+      "tests": [
+        "format-capability-matrix-gate"
       ],
       "acceptance": "FormatCapability matrix per format/direction/host version; no active import/export button before its gate passes.",
       "status": "planned"
@@ -64,9 +72,14 @@
         "M1",
         "M7"
       ],
+      "owner": "SOFTWARE ARCHITECT AGENT",
       "tasks": [
         "T-002",
         "T-003"
+      ],
+      "tests": [
+        "stage-policy-transitions",
+        "project-stage-vs-file-format"
       ],
       "acceptance": "StagePolicy enforced; projectStage and fileFormat separate fields; issuing a shop package without a computed route is rejected.",
       "status": "planned"
@@ -87,9 +100,13 @@
         "M5",
         "M7"
       ],
+      "owner": "TECHNICAL OFFICE LEAD AGENT",
       "tasks": [
         "T-002",
         "T-007"
+      ],
+      "tests": [
+        "two-branch-change-set-same-snapshot"
       ],
       "acceptance": "Both branches write change sets through domain services to the same versioned snapshot.",
       "status": "planned"
@@ -107,9 +124,14 @@
         "M0",
         "M4"
       ],
+      "owner": "BIM / REVIT ENGINE AGENT",
       "tasks": [
         "T-002",
         "T-007"
+      ],
+      "tests": [
+        "bim-command-contract-valid-and-3-invalid",
+        "dry-run-hash-unchanged"
       ],
       "acceptance": "Contract test: valid command passes; deleted host, unknown unit, incompatible circuit fail; dry run leaves file hash unchanged.",
       "status": "planned"
@@ -127,8 +149,12 @@
         "M4",
         "M7"
       ],
+      "owner": "REVIT FAMILY / CONTENT AGENT",
       "tasks": [
         "T-007"
+      ],
+      "tests": [
+        "family-guid-type-instance-voltage-version-rejections"
       ],
       "acceptance": "GUID mismatch with same name, type/instance binding error, voltage mismatch and unsupported version are rejected.",
       "status": "planned"
@@ -146,8 +172,12 @@
         "M4",
         "M5"
       ],
+      "owner": "CALCULATION ENGINE AGENT",
       "tasks": [
         "T-008"
+      ],
+      "tests": [
+        "route-length-recalc-boq-update-no-new-circuit"
       ],
       "acceptance": "Changing only route length re-runs calc, updates BOQ/schedules without new circuit, blocks issue while stale.",
       "status": "planned"
@@ -164,9 +194,15 @@
         "M0",
         "M1"
       ],
+      "owner": "SOFTWARE ARCHITECT AGENT",
       "tasks": [
+        "E-002",
         "T-002",
         "T-003"
+      ],
+      "tests": [
+        "object-identity-across-stages",
+        "expected-revision-conflict"
       ],
       "acceptance": "Identity persists across stages and model reloads; expectedRevision prevents lost updates.",
       "status": "planned"
@@ -183,9 +219,13 @@
         "M1",
         "M5"
       ],
+      "owner": "SOFTWARE ARCHITECT AGENT",
       "tasks": [
         "T-002",
         "T-009"
+      ],
+      "tests": [
+        "revision-wall-room-link-noop-conflict"
       ],
       "acceptance": "Wall change, room delete, link move, no-op revision and user conflict tests; counts computed from unique affected IDs.",
       "status": "planned"
@@ -203,8 +243,13 @@
         "M1",
         "M6"
       ],
+      "owner": "CODES / JURISDICTION AGENT",
       "tasks": [
         "T-006"
+      ],
+      "tests": [
+        "professional-calc-without-baseline-fails",
+        "agents-consume-unified-context"
       ],
       "acceptance": "Professional calculation without approved baseline fails with a clear message; agents consume the unified context via contract tests.",
       "status": "planned"
@@ -221,8 +266,13 @@
         "M0",
         "M6"
       ],
+      "owner": "CODES / JURISDICTION AGENT",
       "tasks": [
         "T-006"
+      ],
+      "tests": [
+        "client-vs-authority-conflict-blocks",
+        "compatible-requirements-combine"
       ],
       "acceptance": "Synthetic client-vs-authority conflict blocks and escalates; two compatible conditions apply together.",
       "status": "planned"
@@ -239,8 +289,13 @@
         "M0",
         "M6"
       ],
+      "owner": "CODES / JURISDICTION AGENT",
       "tasks": [
         "T-006"
+      ],
+      "tests": [
+        "historical-baseline-replay",
+        "approved-baseline-immutable"
       ],
       "acceptance": "Replaying a historical project recovers the same baseline; editing an approved baseline is rejected.",
       "status": "planned"
@@ -257,9 +312,13 @@
         "M3",
         "M6"
       ],
+      "owner": "CODES / JURISDICTION AGENT",
       "tasks": [
         "T-006",
         "T-008"
+      ],
+      "tests": [
+        "unknown-vs-fail-vs-not-applicable"
       ],
       "acceptance": "Unit tests distinguish unknown data, measured failure and not-applicable; matrix never averages failures away.",
       "status": "planned"
@@ -277,8 +336,12 @@
         "M1",
         "M6"
       ],
+      "owner": "CODES / JURISDICTION AGENT",
       "tasks": [
         "T-006"
+      ],
+      "tests": [
+        "seeded-fake-clause-code-verification-required"
       ],
       "acceptance": "Seeded fake clause and unverified source produce CODE_VERIFICATION_REQUIRED and block affected publishing.",
       "status": "planned"
@@ -294,10 +357,14 @@
       "milestones": [
         "M0",
         "M6",
-        "M8"
+        "M8B"
       ],
+      "owner": "CODES / JURISDICTION AGENT",
       "tasks": [
         "T-006"
+      ],
+      "tests": [
+        "unsupported-jurisdiction-no-fallback"
       ],
       "acceptance": "Unsupported jurisdiction allows file upload but blocks professional claims; no hidden fallback to another country.",
       "status": "planned"
@@ -314,8 +381,12 @@
         "M0",
         "M6"
       ],
+      "owner": "AUTHORITY SUBMISSION AGENT",
       "tasks": [
         "T-006"
+      ],
+      "tests": [
+        "utility-vs-civil-defence-packages-independent"
       ],
       "acceptance": "One project with utility and civil-defence packages; completing one does not make the other READY.",
       "status": "planned"
@@ -332,9 +403,13 @@
         "M5",
         "M6"
       ],
+      "owner": "AUTHORITY SUBMISSION AGENT",
       "tasks": [
         "T-006",
         "T-009"
+      ],
+      "tests": [
+        "visual-template-keeps-run-semantic-new-run"
       ],
       "acceptance": "Visual template edit keeps calculationRunId; semantic change creates a new run.",
       "status": "planned"
@@ -350,9 +425,14 @@
       "milestones": [
         "M6"
       ],
+      "owner": "QA/QC AGENT",
       "tasks": [
         "T-006",
         "T-009"
+      ],
+      "tests": [
+        "engineering-pass-missing-form-blocked",
+        "no-submission-without-receipt"
       ],
       "acceptance": "Engineering PASS but missing form stays blocked regardless of % completeness; no submission without receipt.",
       "status": "planned"
@@ -378,8 +458,12 @@
       "milestones": [
         "M0"
       ],
+      "owner": "PROJECT ORCHESTRATOR AGENT",
       "tasks": [
         "T-001"
+      ],
+      "tests": [
+        "role-registry-31-roles"
       ],
       "acceptance": "docs/roles/ROLE_REGISTRY.md lists all 31 roles with the inherited 12-field contract.",
       "status": "planned"
@@ -395,8 +479,13 @@
       "milestones": [
         "M0"
       ],
+      "owner": "DOCUMENTATION / KNOWLEDGE AGENT",
       "tasks": [
-        "T-001"
+        "T-001",
+        "T-011"
+      ],
+      "tests": [
+        "context-index-entry-per-role"
       ],
       "acceptance": "Every role has a CONTEXT_INDEX entry; task packets list context_refs and the security summary.",
       "status": "planned"
@@ -412,9 +501,13 @@
       "milestones": [
         "M0"
       ],
+      "owner": "PROJECT ORCHESTRATOR AGENT",
       "tasks": [
         "T-001",
         "T-010"
+      ],
+      "tests": [
+        "fresh-agent-resume-from-repo"
       ],
       "acceptance": "A fresh agent resumes a task from repository state with verified commands (REQ-011).",
       "status": "planned"
@@ -424,7 +517,6 @@
       "group": "consolidated",
       "title": "Executable, versioned Workflow Engine",
       "source_pages": [
-        29,
         63,
         64,
         65
@@ -433,9 +525,13 @@
         "M0",
         "M1"
       ],
+      "owner": "BACKEND PLATFORM AGENT",
       "tasks": [
         "T-002",
         "T-003"
+      ],
+      "tests": [
+        "workflow-validator-cycles-missing-tools-failure-paths"
       ],
       "acceptance": "Workflow validator rejects cycles, missing tools and missing failure paths; running runs keep their version.",
       "status": "planned"
@@ -452,8 +548,12 @@
         "M1",
         "M2"
       ],
+      "owner": "BACKEND PLATFORM AGENT",
       "tasks": [
         "T-003"
+      ],
+      "tests": [
+        "known-schedule-and-vd-never-call-ai"
       ],
       "acceptance": "Instrumentation proves known schedule and VD suite never call AI; unsafe proposal rejected.",
       "status": "planned"
@@ -469,8 +569,12 @@
       "milestones": [
         "M1"
       ],
+      "owner": "BACKEND PLATFORM AGENT",
       "tasks": [
         "T-003"
+      ],
+      "tests": [
+        "append-only-trace-and-decision-ledger-query"
       ],
       "acceptance": "Append-only traces with refs and hashes; selecting an element reaches intent, rule, run and decision.",
       "status": "planned"
@@ -484,9 +588,13 @@
         101
       ],
       "milestones": [
-        "M8"
+        "M8C"
       ],
+      "owner": "CODES / JURISDICTION AGENT",
       "tasks": [],
+      "tests": [
+        "promotion-holdout-counterexample-rejected"
+      ],
       "acceptance": "Repeated accepted pattern that fails holdout is rejected; no production pack update.",
       "status": "planned"
     },
@@ -500,9 +608,13 @@
       ],
       "milestones": [
         "M1",
-        "M8"
+        "M8C"
       ],
+      "owner": "DOCUMENTATION / KNOWLEDGE AGENT",
       "tasks": [],
+      "tests": [
+        "knowledge-entry-lifecycle-revocation-impact"
+      ],
       "acceptance": "KnowledgeEntry schema with status lifecycle; revocation produces an impact report.",
       "status": "planned"
     },
@@ -518,8 +630,12 @@
         "M1",
         "M6"
       ],
+      "owner": "BACKEND PLATFORM AGENT",
       "tasks": [
         "T-003"
+      ],
+      "tests": [
+        "usage-records-disjoint-denominators-budget-caps"
       ],
       "acceptance": "Usage records per invocation, disjoint denominators, budgets and hard caps.",
       "status": "planned"
@@ -537,9 +653,13 @@
       "milestones": [
         "M0"
       ],
+      "owner": "SOFTWARE ARCHITECT AGENT",
       "tasks": [
         "T-001",
         "T-002"
+      ],
+      "tests": [
+        "module-registry-36-modules"
       ],
       "acceptance": "docs/architecture/MODULES.md lists 36 modules with owner paths and contracts.",
       "status": "planned"
@@ -557,8 +677,13 @@
       "milestones": [
         "M0"
       ],
+      "owner": "PROJECT ORCHESTRATOR AGENT",
       "tasks": [
+        "E-001",
         "T-001"
+      ],
+      "tests": [
+        "task-graph-dependency-gates"
       ],
       "acceptance": "ROADMAP.md encodes M0-M11 gates; tasks only become ready when dependencies are verified.",
       "status": "planned"
@@ -582,8 +707,12 @@
       "milestones": [
         "M0"
       ],
+      "owner": "PROJECT ORCHESTRATOR AGENT",
       "tasks": [
         "T-001"
+      ],
+      "tests": [
+        "master-invariants-present"
       ],
       "acceptance": "MASTER.md and AGENTS.md carry the prompt's invariants; repo_check enforces the governance files exist.",
       "status": "planned"
@@ -600,8 +729,13 @@
       "milestones": [
         "M0"
       ],
+      "owner": "DOCUMENTATION / KNOWLEDGE AGENT",
       "tasks": [
-        "T-001"
+        "T-001",
+        "T-011"
+      ],
+      "tests": [
+        "repo-check-governance"
       ],
       "acceptance": "Governance files, state, tasks, handoffs and ADRs exist and are validated by scripts/repo_check.py.",
       "status": "planned"
@@ -621,10 +755,14 @@
         "M6",
         "M7"
       ],
+      "owner": "PRODUCT / UX AGENT",
       "tasks": [
         "T-004",
         "T-009",
         "T-010"
+      ],
+      "tests": [
+        "e2e-create-to-issue-and-as-built"
       ],
       "acceptance": "End-to-end journey from create project to issued package and As-Built evidence.",
       "status": "planned"
@@ -641,10 +779,14 @@
       "milestones": [
         "M0"
       ],
+      "owner": "PROJECT ORCHESTRATOR AGENT",
       "tasks": [
         "T-001"
       ],
-      "acceptance": "Final delivery list tracked in ROADMAP release gate; every handoff is resumable.",
+      "tests": [
+        "final-delivery-checklist"
+      ],
+      "acceptance": "Final-delivery checklists (pp.107, 108, 114) are tracked in ROADMAP; every handoff is resumable.",
       "status": "planned"
     },
     {
@@ -658,11 +800,16 @@
         "M1",
         "M2"
       ],
+      "owner": "FRONTEND AGENT",
       "tasks": [
-        "T-004",
-        "T-010",
+        "E-003",
         "E-004",
-        "E-008"
+        "E-008",
+        "T-004",
+        "T-010"
+      ],
+      "tests": [
+        "e2e-create-import-edit-review-export-after-restart"
       ],
       "acceptance": "E2E create/import/edit/review/export after restart",
       "status": "planned"
@@ -677,9 +824,13 @@
       "milestones": [
         "M2"
       ],
+      "owner": "GEOMETRY / BUILDING UNDERSTANDING AGENT",
       "tasks": [
-        "T-005",
-        "E-005"
+        "E-005",
+        "T-005"
+      ],
+      "tests": [
+        "units-mm-m-ft-nested-transforms-unknown-scale-blocked"
       ],
       "acceptance": "mm/m/feet fixtures and nested transforms; unknown scale blocked",
       "status": "planned"
@@ -695,9 +846,13 @@
         "M3",
         "M4"
       ],
+      "owner": "CALCULATION ENGINE AGENT",
       "tasks": [
-        "T-008",
-        "E-006"
+        "E-006",
+        "T-008"
+      ],
+      "tests": [
+        "golden-independent-numbers-boundary-negative"
       ],
       "acceptance": "Independent golden numbers + boundary/negative tests",
       "status": "planned"
@@ -712,8 +867,12 @@
       "milestones": [
         "M5"
       ],
+      "owner": "CAD / DWG ENGINE AGENT",
       "tasks": [
         "E-009"
+      ],
+      "tests": [
+        "autocad-open-edit-plot-loss-report"
       ],
       "acceptance": "Open/edit/plot in declared AutoCAD version; loss report",
       "status": "planned"
@@ -729,9 +888,13 @@
         "M2",
         "M6"
       ],
+      "owner": "SHEET / DOCUMENTATION AGENT",
       "tasks": [
-        "T-009",
-        "E-007"
+        "E-007",
+        "T-009"
+      ],
+      "tests": [
+        "manifest-ids-counts-match"
       ],
       "acceptance": "Manifest, IDs and counts match across plans/schedules/reports",
       "status": "planned"
@@ -746,7 +909,11 @@
       "milestones": [
         "M6"
       ],
+      "owner": "QA/QC AGENT",
       "tasks": [],
+      "tests": [
+        "unapproved-stale-blocked-revision-not-issued"
+      ],
       "acceptance": "Unapproved/stale/blocked revision cannot be issued",
       "status": "planned"
     },
@@ -761,7 +928,11 @@
         "M4",
         "M6"
       ],
+      "owner": "SECURITY AGENT",
       "tasks": [],
+      "tests": [
+        "injection-invalid-schema-unauthorized-tool-denied"
+      ],
       "acceptance": "Injection, invalid schema and unauthorized tool calls denied",
       "status": "planned"
     },
@@ -776,11 +947,16 @@
         "M1",
         "M6"
       ],
+      "owner": "BACKEND PLATFORM AGENT",
       "tasks": [
-        "T-003",
-        "E-008"
+        "E-003",
+        "E-008",
+        "T-003"
       ],
-      "acceptance": "Kill/restart/retry/cancel; no duplicate paid job submission",
+      "tests": [
+        "kill-restart-retry-cancel-no-duplicate-paid-job"
+      ],
+      "acceptance": "Kill/restart/retry/cancel; no duplicate paid job submission where reconciled",
       "status": "planned"
     },
     {
@@ -793,8 +969,12 @@
       "milestones": [
         "M6"
       ],
+      "owner": "SECURITY AGENT",
       "tasks": [
         "T-003"
+      ],
+      "tests": [
+        "cross-tenant-api-storage-rag-cache"
       ],
       "acceptance": "Cross-project/tenant auth tests for API/storage/RAG/cache",
       "status": "planned"
@@ -808,9 +988,15 @@
       ],
       "milestones": [
         "M4",
+        "M5",
+        "M6",
         "M7"
       ],
+      "owner": "BIM / REVIT ENGINE AGENT",
       "tasks": [],
+      "tests": [
+        "ids-preserved-conflicts-shown-stale-propagation"
+      ],
       "acceptance": "IDs preserved; conflicts shown; stale propagation correct",
       "status": "planned"
     },
@@ -822,13 +1008,32 @@
         99
       ],
       "milestones": [
-        "M0"
+        "M0",
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6",
+        "M7",
+        "M8A",
+        "M8B",
+        "M8C",
+        "M9",
+        "M10",
+        "M11"
       ],
+      "owner": "PROJECT ORCHESTRATOR AGENT",
       "tasks": [
+        "E-001",
+        "E-010",
         "T-001",
         "T-010"
       ],
-      "acceptance": "Fresh agent resumes task from repo with verified state",
+      "tests": [
+        "fresh-agent-resume-every-milestone"
+      ],
+      "acceptance": "Fresh agent resumes task from repo with verified state (M0, then every milestone)",
       "status": "planned"
     },
     {
@@ -841,7 +1046,11 @@
       "milestones": [
         "M6"
       ],
+      "owner": "DEVOPS / RELEASE AGENT",
       "tasks": [],
+      "tests": [
+        "staging-install-backup-restore-rollback-drill"
+      ],
       "acceptance": "Staging install, backup restore, rollback drill",
       "status": "planned"
     },
@@ -853,9 +1062,13 @@
         99
       ],
       "milestones": [
-        "M8"
+        "M8A"
       ],
+      "owner": "ELECTRICAL DESIGN LEAD AGENT",
       "tasks": [],
+      "tests": [
+        "per-system-capability-gate-expert-signoff"
+      ],
       "acceptance": "Per-system capability gate and expert sign-off",
       "status": "planned"
     },
@@ -871,7 +1084,11 @@
         "M10",
         "M11"
       ],
+      "owner": "PROJECT ORCHESTRATOR AGENT",
       "tasks": [],
+      "tests": [
+        "per-discipline-calc-ui-export-coordination"
+      ],
       "acceptance": "Per-discipline calculations/UI/export/coordination acceptance",
       "status": "planned"
     }

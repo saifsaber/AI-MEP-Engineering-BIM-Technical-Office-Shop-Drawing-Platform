@@ -25,5 +25,8 @@
   "evidence": [],
   "risk": "medium",
   "lease_expires_at": null,
-  "next_action": "After T-002; integrates with T-003"
+  "next_action": "After T-002; integrates with T-003, which must be verified before T-004 can be verified",
+  "verification_dependencies": [
+    "T-003"
+  ]
 }

@@ -21,8 +21,9 @@ He also made "search for an existing solution first, especially when blocked" a 
    means all rights reserved: we never copy it; we write our own implementation from the idea (example:
    `power-calc-crosscheck`), or ask the authors to add a licence.
 6. **Enforcement:** `scripts/repo_check.py` checks every vendored source for a licence and provenance, and rejects
-   vendored Claude settings, `.mcp.json`, prebuilt binaries and files over 10 MB, using file names and sizes only.
-   Our own link and secret scans skip vendored content.
+   vendored Claude settings, active `.mcp.json`, files over 10 MB (25 MB for reference PDFs), and any prebuilt binary
+   whose SHA-256 does not match an `audited_binaries` entry with an audit report. The secret scan covers vendored text;
+   our own Markdown link check skips vendored docs.
 7. Vendored content is untrusted data: it never grants permissions or overrides AGENTS/PERMISSIONS. Updating a source
    means re-vetting a new commit; never pull upstream blindly.
 

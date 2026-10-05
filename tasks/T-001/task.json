@@ -10,7 +10,8 @@
     "REQ-C30",
     "REQ-C31",
     "REQ-C33",
-    "REQ-011"
+    "REQ-011",
+    "REQ-C01"
   ],
   "owner": "PROJECT ORCHESTRATOR AGENT + SOFTWARE ARCHITECT AGENT",
   "owned_paths": [
@@ -33,17 +34,19 @@
     "scripts/repo_check.py",
     ".github/workflows/repo-check.yml"
   ],
-  "base_commit": null,
+  "base_commit": "d4f36b1",
   "dependencies": [],
-  "status": "in_review",
+  "status": "changes_requested",
   "acceptance_tests": [
     "python3 scripts/repo_check.py passes",
     "Every REQ-C01..C33 present with source pages",
     "31 roles and 36 modules documented",
     "Independent review recorded in reports/reviews/"
   ],
-  "evidence": [],
+  "evidence": [
+    "reports/reviews/T-001.md"
+  ],
   "risk": "low",
   "lease_expires_at": null,
-  "next_action": "Independent review of the governance bootstrap; owner decisions D-01..D-08"
+  "next_action": "Fix review findings R-01..R-14, then request re-review"
 }

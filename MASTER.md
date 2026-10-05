@@ -64,9 +64,22 @@ documentation confirms integration capabilities exist, not that they work for ev
 10. **Two separate issue gates**: Engineering Compliance and Authority Package Completeness. "96 %" is not READY.
     Prepared ≠ submitted ≠ received ≠ authority-approved; external submission needs authorization and a receipt.
 11. **Issue packages** come from one immutable revision snapshot + pinned baseline set. Drafts are watermarked.
-    Issued packages are never silently overwritten.
+    Issued packages are never silently overwritten. **Issued export needs current QA and authorised human approval**;
+    each issued design package needs snapshot-bound QA and human approval (pp.111, 114).
 12. **Honest status.** A blocked test stays BLOCKED, never PASS. Never fabricate commits, test results, licences,
     credentials, evidence or human approval. Never claim "complete MEP" when only Electrical v1 exists.
+13. **Preserve manual locks.** Regeneration respects user-locked elements and positions (pp.15, 111).
+14. **A shop model is not As-Built.** As-Built status needs field/installation evidence and a qualified sign-off (p.115).
+15. **Examples are not rules.** The illustrative 4 mm² case (2.1 % → 3.4 %, then a 6 mm² candidate) is not a sizing
+    rule or a limit: compare with the verified project rule, recheck protection/capacity/clearance, and apply only
+    through the authorised change process (p.115). CALC-DEMO-001 is a software fixture only (p.112).
+16. **Lighting placement is not photometric verification.** Never claim uniformity, glare or emergency compliance
+    from fixture counts or a rendered heatmap; validate the point-by-point solver with trusted photometry (p.112).
+17. **Codes come only from the central Jurisdiction/Codes engine.** Individual agents never recall codes themselves.
+    Never invent ratings, authority requirements or mandatory calculations. Internal approval cannot silently override
+    mandatory law or authority obligations; relaxing a mandatory limit needs a waiver from an authorised body (pp.47, 116).
+18. **Calculation defects are incidents.** A newly found defect is traced to the affected runs and packages and handled
+    through a documented incident process; issued files are never fixed silently (pp.104, 114).
 
 ## 4. Scope and phasing (plan p.11, [ROADMAP.md](ROADMAP.md))
 

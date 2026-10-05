@@ -3,7 +3,7 @@
 Paths are **proposed ownership boundaries** to be fixed in ADRs and [CONTEXT_INDEX.md](../../CONTEXT_INDEX.md), not
 necessarily separate services. Start as a modular monolith with isolated workers ([ADR-0003](../adr/ADR-0003-modular-monolith-with-isolated-workers.md)).
 Every output carries `project / tenant / revision / baseline`. No module applies an approval or writes a native model
-outside a validated command. The pipeline and shared contracts belong to the integrator or an explicitly delegated owner.
+outside the command pipeline. Tests and shared contracts are owned by the integrator or an explicitly delegated task owner.
 
 None of these modules is implemented yet. Status lives in [PROJECT_STATE.json](../../PROJECT_STATE.json).
 
@@ -43,5 +43,5 @@ None of these modules is implemented yet. Status lives in [PROJECT_STATE.json](.
 | 32 | Observability / Monitoring | `services/telemetry` | Metrics, traces, alerts, health, cost visibility |
 | 33 | Deployment / Infrastructure | `infra` | Environments, backup, native worker operations |
 | 34 | Release Management | `releases` + `scripts` | Version matrix, migrations, go/no-go, rollback |
-| 35 | Workflow Knowledge Base | `knowledge` | Reviewed scoped patterns, procedures, rule candidates |
+| 35 | Workflow Knowledge Base | `knowledge/workflows` | Reviewed scoped patterns, procedures, rule candidates |
 | 36 | AI Cost / Token Governance | `services/usage` | Budgets, attribution, fallback rates, automation KPIs |

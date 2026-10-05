@@ -9,7 +9,8 @@
     "REQ-C08",
     "REQ-C09",
     "REQ-C22",
-    "REQ-C28"
+    "REQ-C28",
+    "REQ-C04"
   ],
   "owner": "SOFTWARE ARCHITECT AGENT + INDEPENDENT REVIEW AGENT",
   "owned_paths": [

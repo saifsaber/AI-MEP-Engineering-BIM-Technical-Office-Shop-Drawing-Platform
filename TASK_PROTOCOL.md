@@ -8,13 +8,19 @@ Each task lives in `tasks/<task-id>/task.json` and is validated against
 [schemas/core/task.schema.json](schemas/core/task.schema.json):
 
 `id, objective, requirement_ids, owner, owned_paths, base_commit, dependencies, status, acceptance_tests,
-evidence, risk, lease_expires_at, next_action`
+evidence, risk, lease_expires_at, next_action`, plus optional `verification_dependencies` (tasks that must be
+verified before this one can be verified, but not before it starts; e.g. T-004 integrates with T-003).
 
 Statuses: `planned → ready → in_progress → in_review → (changes_requested →) verified`, or `blocked`.
 
-- `ready` and `in_progress` need all dependencies `verified` (enforced by `scripts/repo_check.py`).
-- `verified` needs acceptance evidence on the **actual integration commit**. Only `verified` satisfies dependencies.
-- Unknown values are `null`, never a guessed date or invented hash.
+Enforced by `scripts/repo_check.py`:
+- `ready`, `in_progress`, `in_review`, `changes_requested` and `verified` need all dependencies `verified`.
+- `in_progress` and later need `base_commit`, `tasks/<id>/checkpoint.json` and `tasks/<id>/state-delta.json`.
+- `verified` needs evidence paths that exist and verified `verification_dependencies`. Only `verified` satisfies dependencies.
+- Requirement↔task links are two-way; a requirement is `verified` only when all its linked tasks are.
+- `PROJECT_STATE.json` must agree with the task files (active/completed/blocked, dependencies), `decisions` must exist
+  in `docs/adr/`, `approvals` must be grant IDs in `PERMISSIONS.md`, and `last_verified` stays empty until a task is verified.
+- Unknown values are `null`, never a guessed date or invented hash; `updated_at` may not be in the future.
 
 ## Leases
 

@@ -1,0 +1,33 @@
+{
+  "id": "T-011",
+  "objective": "Owner-requested follow-up to T-001: vet and vendor third-party agent skills, adopt the reuse-first method (ADR-0006), add vendored-content policy checks to repo_check, record format/DWG options",
+  "requirement_ids": [
+    "REQ-C31",
+    "REQ-C20"
+  ],
+  "owner": "PROJECT ORCHESTRATOR AGENT + SECURITY AGENT",
+  "owned_paths": [
+    "third_party/skills/",
+    ".claude/skills/",
+    "docs/skills/",
+    "docs/integrations/",
+    "docs/adr/ADR-0006-third-party-skills-and-reuse-first.md",
+    "scripts/repo_check.py"
+  ],
+  "base_commit": "d90b2a1",
+  "dependencies": [],
+  "status": "in_review",
+  "acceptance_tests": [
+    "python3 scripts/repo_check.py passes",
+    "Every vendored source has licence + PROVENANCE.json",
+    "No vendored Claude settings, active .mcp.json or unaudited binary",
+    "Independent security review of vendored skills recorded"
+  ],
+  "evidence": [
+    "docs/skills/SKILLS_CATALOG.md",
+    "docs/skills/audits/dynblock-dll.md"
+  ],
+  "risk": "medium",
+  "lease_expires_at": null,
+  "next_action": "Independent security review of the vendored skills and ADR-0006"
+}

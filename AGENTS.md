@@ -40,6 +40,18 @@ implementers plus one reviewer when the environment allows it; otherwise run rol
 5. Substantial calculation changes need an independent reviewer; trust-boundary changes need the Security role.
 6. Merge and release need the owner's explicit authorization. Agents prepare branches/patches and review evidence first.
 
+### What each kind of worker owns and hands over (plan p.75)
+
+| Worker | Owns | Hands over |
+|---|---|---|
+| Lead / integrator | Integration plan, ADRs, contracts, state, merge order | Keeps a runnable slice; decides acceptance on evidence |
+| Product/UI worker | `apps/web`: a specific screen bound to an agreed contract | UX states + tests + screenshots + API integration |
+| Platform worker | `services/api`; persistence/jobs/auth within the task scope | Migration + contract + tests + failure handling |
+| Engineering worker | One engine and its fixtures | Method/spec + independent expected results + limitations |
+| CAD/BIM worker | One adapter and specific host versions | Capability matrix + round-trip + loss report |
+| AI/evals worker | Gateway/prompts/eval harness within named files | Schemas + eval evidence + cost/failure behaviour |
+| Reviewer / security reviewer | Reads the diff and evidence; no automatic edits | Findings with location, impact and missing test; a domain specialist reviews the physics |
+
 ## Reuse-first working method (owner's standing rule)
 
 Saif's fixed way of working, in this and every project: **before building any non-trivial component, and whenever

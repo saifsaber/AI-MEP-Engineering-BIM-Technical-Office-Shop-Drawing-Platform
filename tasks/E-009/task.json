@@ -12,7 +12,7 @@
   ],
   "base_commit": null,
   "dependencies": [
-    "E-001"
+    "E-002"
   ],
   "status": "planned",
   "acceptance_tests": [

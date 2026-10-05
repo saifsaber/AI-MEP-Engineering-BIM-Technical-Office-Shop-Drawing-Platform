@@ -214,8 +214,9 @@ adapter release.
 
 *Shared eval/release gate:* Test/Eval keeps reference values independent of the implementation (expected values are
 never produced by calling the function under test). A release package links every result to code, rule, template and
-adapter versions. Without a qualified Revit host, the RVT capability stays not release-qualified however well
-simulations pass, and the published support matrix says so.
+adapter versions. DevOps provides a restore drill in a test environment and a data rollback plan before requesting
+deployment. Without a qualified Revit host, the RVT capability stays not release-qualified however well simulations
+pass, and the published support matrix says so.
 
 ## 11 · Security, documentation/knowledge
 

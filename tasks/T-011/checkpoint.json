@@ -1,0 +1,14 @@
+{
+  "task_id": "T-011",
+  "updated_at": "2026-10-05T11:45:51Z",
+  "changed_files": [
+    "third_party/skills/",
+    ".claude/skills/",
+    "docs/skills/",
+    "docs/integrations/",
+    "docs/adr/ADR-0006-third-party-skills-and-reuse-first.md",
+    "scripts/repo_check.py"
+  ],
+  "running_operations": [],
+  "safe_reentry_point": "All vendoring and patches committed; next: independent security review"
+}
