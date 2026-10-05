@@ -30,6 +30,7 @@ prompt-injection phrases, and hidden Unicode. Skills are **build-time helpers fo
 | Rest of Nice3point (dotnet, revit-ui, revit-solution, benchmarking) | MIT | C#/.NET add-in practice | Build tooling under `build/` is the upstream repo's CI; harmless |
 | [earthtojake/text-to-cad](https://github.com/earthtojake/text-to-cad) `skills/` only (dxf, engineering-drawing, …) | MIT | ezdxf generation and drawing conventions | Only the 0.8 MB `skills/` folder; the 50 MB app is not a skill |
 | Other anthropics/skills (`mcp-builder`, `skill-creator`, `frontend-design`, `claude-api`, …) | Apache-2.0 | Building our own skills and MCP tools | none |
+| [Power-Agent/PowerMCP](https://github.com/Power-Agent/PowerMCP) @ `1abddc4341b2` (MCP servers, not skills) | MIT | Cross-checking our calculations against pandapower/OpenDSS; later M8A studies. See [FORMAT_LIBRARIES.md](../integrations/FORMAT_LIBRARIES.md#power-system-tools-powermcp-mit) | Whole repo is 16 MB; commercial tools it wraps need their own licences |
 
 ## Priority 3: restricted
 

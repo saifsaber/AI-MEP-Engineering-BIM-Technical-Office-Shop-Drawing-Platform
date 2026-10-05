@@ -8,6 +8,7 @@ All notable changes to this repository. Behaviour changes link their requirement
 - `docs/skills/SKILLS_CATALOG.md`: 13 GitHub skill sources vetted (licence, hooks, settings, scripts, network,
   injection, hidden Unicode), ranked into priorities 1–3 plus not-copyable sources.
 - `docs/integrations/DWG_PATHS.md`: which tools can read vs really edit DWG; input for D-04/E-009.
+- `docs/integrations/FORMAT_LIBRARIES.md`: candidate product libraries per format (incl. DOCX at Saif's request, pending ADR) and PowerMCP (MIT) assessment; PowerMCP added to the skills catalog.
 
 ### Not done
 - Copying the skills into the repository was blocked by the session permission check; it waits for Saif's approval.
