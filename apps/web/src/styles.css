@@ -157,3 +157,17 @@ main { width: min(1500px, 100%); margin: 0 auto; padding: 28px clamp(18px, 4vw, 
   .list-row { flex-wrap: wrap; }
   .pill { order: 4; }
 }
+
+.capability-error {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px;
+  border: 1px solid rgba(244,184,96,.45);
+  border-radius: 12px;
+  background: rgba(244,184,96,.08);
+  color: var(--warn);
+}
+.capability-error svg { width: 18px; height: 18px; flex: 0 0 auto; margin-top: 2px; }
+.capability-error strong, .capability-error span { display: block; }
+.capability-error span { margin-top: 3px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
