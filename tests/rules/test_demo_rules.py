@@ -4,7 +4,17 @@ import json
 import unittest
 from pathlib import Path
 
-from engines.rules.evaluator import (CODE_VERIFICATION_REQUIRED, PackageProfile, Rule, evaluate, package_gate)
+from engines.rules.baseline_registry import BaselineError, RulePackRegistry, snapshot_rule_pack
+from engines.rules.evaluator import (
+    CODE_VERIFICATION_REQUIRED,
+    PackageProfile,
+    Rule,
+    engineering_gate,
+    evaluate,
+    issue_decision,
+    package_gate,
+)
+from engines.rules.jurisdiction import JurisdictionProfile, JurisdictionRegistry
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -31,6 +41,9 @@ class DemoRuleTests(unittest.TestCase):
         result = evaluate(rules, {"demo.conflict": 1000})
         self.assertFalse(result.passed)
         self.assertEqual([f.code for f in result.findings], ["REQUIREMENT_CONFLICT"])
+        self.assertIn("authority", result.findings[0].detail)
+        self.assertIn("client", result.findings[0].detail)
+        self.assertIn("manual resolution/waiver required", result.findings[0].detail)
 
     def test_unverified_fake_clause_requires_verification(self):
         result = evaluate([load_rules()[4]], {"demo.fake": "X"})
@@ -51,6 +64,45 @@ class DemoRuleTests(unittest.TestCase):
         self.assertTrue(ug.ready)
         self.assertFalse(fg.ready)
         self.assertEqual(set(fg.missing), {"fire_matrix_demo", "device_schedule_demo"})
+
+    def test_two_gates_never_average_away_a_missing_package(self):
+        engineering = engineering_gate(evaluate(load_rules()[:2], {"demo.target_a": 350, "demo.target_b": 8}))
+        package = package_gate(PackageProfile("PKG-DEMO", frozenset({"form-a", "form-b"})), {"form-a"})
+        decision = issue_decision(engineering, package)
+        self.assertTrue(decision.engineering_ready)
+        self.assertFalse(decision.package_ready)
+        self.assertFalse(decision.ready)
+
+    def test_approved_demo_baseline_is_immutable_and_replayable(self):
+        payload = json.loads((ROOT / "rules/demo/DEMO_NON_REGULATORY.json").read_text())
+        original = snapshot_rule_pack(payload)
+        registry = RulePackRegistry()
+        registry.register(original)
+        replayed = registry.replay(original.pack_id, original.version, original.content_hash)
+        self.assertEqual(replayed.content_hash, original.content_hash)
+
+        changed = json.loads(json.dumps(payload))
+        changed["rules"][0]["value"] = 999999
+        with self.assertRaisesRegex(BaselineError, "APPROVED_BASELINE_IMMUTABLE"):
+            registry.register(snapshot_rule_pack(changed))
+
+    def test_unsupported_jurisdiction_has_no_hidden_fallback(self):
+        payload = json.loads((ROOT / "jurisdictions/demo/DEMO-LAB-01.json").read_text())
+        profile = JurisdictionProfile(
+            payload["jurisdiction_id"],
+            payload["rule_pack_id"],
+            payload["non_regulatory_demo"],
+            payload["professional_mode_allowed"],
+        )
+        registry = JurisdictionRegistry((profile,))
+        demo = registry.resolve("DEMO-LAB-01")
+        self.assertTrue(demo.supported)
+        self.assertEqual(demo.code, "NON_REGULATORY_DEMO_ONLY")
+
+        unknown = registry.resolve("KSA-UNCONFIGURED")
+        self.assertFalse(unknown.supported)
+        self.assertIsNone(unknown.profile)
+        self.assertEqual(unknown.code, "UNSUPPORTED_JURISDICTION")
 
 
 if __name__ == "__main__":
