@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import importlib.util
+import hashlib
+import json
 import os
 import tempfile
 import unittest
@@ -15,11 +17,14 @@ class ApiContractTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.db = Path(self.tmp.name) / "api.sqlite"
         os.environ["MEP_API_DB_PATH"] = str(self.db)
+        self.artifact_root = Path(self.tmp.name) / "artifacts"
+        os.environ["MEP_ARTIFACT_ROOT"] = str(self.artifact_root)
         os.environ["MEP_API_CORS_ORIGINS"] = "http://127.0.0.1:5173"
 
         from services.api import dependencies
         dependencies.get_config.cache_clear()
         dependencies.get_store.cache_clear()
+        dependencies.get_artifact_index.cache_clear()
         self.store = dependencies.get_store()
 
         from fastapi.testclient import TestClient
@@ -116,11 +121,71 @@ class ApiContractTests(unittest.TestCase):
         self.assertEqual(payload["attempt_count"], 1)
         self.assertEqual(payload["max_attempts"], 3)
 
+    def test_artifacts_are_tenant_scoped_hash_verified_and_downloadable(self):
+        project = self.client.post(
+            "/projects",
+            headers=self.headers,
+            json={"name": "Artifact Office", "stage": "DESIGN"},
+        ).json()
+        package_root = self.artifact_root / "tenant-a" / project["project_id"] / "pkg-1"
+        package_root.mkdir(parents=True)
+        payload = b"DRAFT OUTPUT\n"
+        artifact_path = package_root / "draft-output.txt"
+        artifact_path.write_bytes(payload)
+        digest = "sha256:" + hashlib.sha256(payload).hexdigest()
+        manifest = {
+            "package_id": "pkg-1",
+            "project_id": project["project_id"],
+            "revision_id": project["revision_id"],
+            "snapshot_id": "snap-1",
+            "artifacts": [
+                {
+                    "artifact_id": "artifact-1",
+                    "file_format": "TXT",
+                    "relative_path": "draft-output.txt",
+                    "sha256": digest,
+                    "size_bytes": len(payload),
+                    "draft": True,
+                }
+            ],
+        }
+        (package_root / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+
+        listed = self.client.get(
+            f"/projects/{project['project_id']}/artifacts",
+            headers=self.headers,
+        )
+        self.assertEqual(listed.status_code, 200)
+        self.assertEqual(listed.json()[0]["artifact_id"], "artifact-1")
+        self.assertTrue(listed.json()[0]["draft"])
+
+        hidden = self.client.get(
+            f"/projects/{project['project_id']}/artifacts",
+            headers={"X-Tenant-Id": "tenant-b"},
+        )
+        self.assertEqual(hidden.status_code, 404)
+
+        downloaded = self.client.get(
+            f"/projects/{project['project_id']}/artifacts/artifact-1/download",
+            headers=self.headers,
+        )
+        self.assertEqual(downloaded.status_code, 200)
+        self.assertEqual(downloaded.content, payload)
+
+        artifact_path.write_bytes(b"TAMPERED")
+        tampered = self.client.get(
+            f"/projects/{project['project_id']}/artifacts",
+            headers=self.headers,
+        )
+        self.assertEqual(tampered.status_code, 409)
+        self.assertEqual(tampered.json()["detail"]["code"], "ARTIFACT_INDEX_INVALID")
+
     def test_upload_limit_is_explicit(self):
         os.environ["MEP_API_MAX_UPLOAD_BYTES"] = "4"
         from services.api import dependencies
         dependencies.get_config.cache_clear()
         dependencies.get_store.cache_clear()
+        dependencies.get_artifact_index.cache_clear()
         from fastapi.testclient import TestClient
         from services.api.app import create_app
 
