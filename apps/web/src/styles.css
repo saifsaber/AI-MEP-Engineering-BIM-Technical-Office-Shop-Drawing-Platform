@@ -171,3 +171,5 @@ main { width: min(1500px, 100%); margin: 0 auto; padding: 28px clamp(18px, 4vw, 
 .capability-error svg { width: 18px; height: 18px; flex: 0 0 auto; margin-top: 2px; }
 .capability-error strong, .capability-error span { display: block; }
 .capability-error span { margin-top: 3px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+
+.job-error { color: var(--bad) !important; }
