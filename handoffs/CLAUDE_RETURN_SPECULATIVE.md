@@ -29,11 +29,11 @@ Do not accept PRs blindly. Create the proper task leases/state transitions, insp
 
 ## Strong integration evidence
 
-The assembled integration head `690e740bb8236a8c07f45a32488558b57ef38ca5` is green:
+The current assembled integration head `2aecc60` is green:
 
-- speculative-slice run 37359595626 — SUCCESS
-- contracts run 37359602072 — SUCCESS
-- repo-check run 37359602319 — SUCCESS
+- speculative-slice run 37359992113 — SUCCESS
+- contracts run 37359999234 — SUCCESS
+- repo-check run 37359999282 — SUCCESS
 
 See `reports/preflight/INTEGRATION_EVIDENCE_2026-10-05.md`.
 
