@@ -43,6 +43,9 @@ class JobResponse(BaseModel):
     kind: str
     status: JobStatus
     progress_percent: int | None = Field(default=None, ge=0, le=100)
+    attempt_count: int = Field(ge=0)
+    max_attempts: int = Field(ge=1)
+    last_error: str | None = None
     message: str | None = None
 
 
