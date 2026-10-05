@@ -44,3 +44,15 @@ jobs:
         run: python -m pip install -r services/publishing/requirements-draft.lock
       - name: Generate and reopen draft DXF PDF XLSX
         run: PYTHONPATH=. python3 -m unittest tests.sheets.test_draft_writers_optional -v
+
+  cross-tool-witness:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pinned pandapower witness
+        run: python -m pip install -r engines/calculations/requirements-crosscheck.lock
+      - name: Cross-check CALC-DEMO-001 with independent AC load flow
+        run: PYTHONPATH=. python3 -m unittest tests.calculations.test_pandapower_witness -v
