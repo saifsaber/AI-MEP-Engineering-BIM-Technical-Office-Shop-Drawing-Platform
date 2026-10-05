@@ -22,10 +22,10 @@ speculative lanes. It is intentionally separate from `main` and the Claude worki
 A second negative test proves an unverified rule cannot become PASS and ambiguous geometry cannot gain an invented scale.
 
 ### Browser path prepared, not yet executed
-- `tests/e2e/spec_api_server.py`: clearly labelled TEST_ONLY HTTP adapter backed by the T-003 Store.
-- `tests/e2e/browser_smoke.py`: Playwright flow for project load, demo baseline visibility, live job state and RTL switching.
+- T-003 now contains a speculative FastAPI boundary with tenant scoping, revision conflict handling, durable jobs and idempotent source uploads.
+- `tests/e2e/browser_smoke.py` creates a real durable project through that API, loads it in the T-004 UI, confirms missing baseline/review capabilities fail closed, then checks RTL switching.
 
-The test-only adapter is not production API code and must never be deployed.
+No test-only HTTP bridge remains in the primary browser path.
 
 ## Gates that remain open
 - T-002/E-002 non-author re-review.
