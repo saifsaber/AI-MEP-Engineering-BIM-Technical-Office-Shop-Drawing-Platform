@@ -85,6 +85,10 @@ class T007SpecTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "BLOCKED_HOST_UNAVAILABLE"):
             require_native_acceptance(fake)
 
+        fake.capability = HostCapability(True, True, "2026", "simulated capability for evidence-class test")
+        with self.assertRaisesRegex(NativeEvidenceBlocked, "BLOCKED_NON_NATIVE_EVIDENCE"):
+            require_native_acceptance(fake)
+
 
 if __name__ == "__main__":
     unittest.main()
