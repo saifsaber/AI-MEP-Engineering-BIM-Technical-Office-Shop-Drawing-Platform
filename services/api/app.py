@@ -39,6 +39,9 @@ def _job_response(job: JobRow, *, message: str | None = None) -> JobResponse:
         kind=job.kind,
         status=job.status,
         progress_percent=progress,
+        attempt_count=job.attempt_count,
+        max_attempts=job.max_attempts,
+        last_error=job.last_error,
         message=message,
     )
 
@@ -158,6 +161,25 @@ def create_app(config: ApiConfig | None = None) -> FastAPI:
                 detail={"code": "PROJECT_NOT_FOUND", "message": "project not found"},
             ) from exc
         return [_job_response(job) for job in jobs]
+
+    @app.post(
+        "/projects/{project_id}/jobs/{job_id}/retry",
+        response_model=JobResponse,
+    )
+    def retry_job(project_id: str, job_id: str, tenant_id: TenantId, store: StoreDep) -> JobResponse:
+        try:
+            job = store.retry_job(tenant_id, project_id, job_id)
+        except LookupError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail={"code": "JOB_NOT_FOUND", "message": "job not found"},
+            ) from exc
+        except RuntimeError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={"code": str(exc), "message": "job is not retryable"},
+            ) from exc
+        return _job_response(job, message="retry queued" if job.status == "QUEUED" else "retry budget exhausted")
 
     @app.post(
         "/projects/{project_id}/jobs/{job_id}/cancel",
