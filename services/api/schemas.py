@@ -58,3 +58,14 @@ class ImportResponse(JobResponse):
 class HealthResponse(BaseModel):
     status: Literal["ok"]
     mode: Literal["SPECULATIVE_LOCAL"]
+
+
+class ArtifactResponse(BaseModel):
+    artifact_id: str
+    file_format: str
+    file_name: str
+    sha256: str
+    size_bytes: int = Field(ge=0)
+    package_id: str
+    snapshot_id: str
+    draft: bool
