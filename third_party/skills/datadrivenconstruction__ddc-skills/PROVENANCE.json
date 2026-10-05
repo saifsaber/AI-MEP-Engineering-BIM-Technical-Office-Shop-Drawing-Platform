@@ -2,7 +2,7 @@
   "source": "https://github.com/datadrivenconstruction/DDC_Skills_for_AI_Agents_in_Construction",
   "commit": "ce45bbfbdd63",
   "retrieved": "2026-10-05",
-  "licence": "MIT (skills and tools); the DDC book PDFs: free for educational and professional use, author keeps copyright; CWICR database: CC BY-NC 4.0 (non-commercial)",
+  "licence": "MIT (skills and tools). Book 'Data-Driven Construction' (© Artem Boiko, ISBN 978-3-9826255-9-1), quoting NOTICE.md: \"free to download, all rights reserved to the author. Redistribution must keep the original cover/attribution.\" CWICR cost database: CC BY-NC 4.0 plus a separate DDC commercial licence.",
   "priority": 2,
   "approved_by": "Saif (chat, 2026-10-05)",
   "removed_or_changed": [
@@ -12,7 +12,7 @@
   ],
   "vetting_notes": "update_all_skills.py is the upstream maintainers' tool; skills are Markdown.",
   "usage_restrictions": [
-    "Book PDFs are internal reference material. If this repository ever becomes public, replace them with links.",
+    "Book PDFs are kept unmodified (original cover and attribution) as internal reference. If this repository ever becomes public, replace them with links.",
     "CWICR database (used by the cwicr-* skills) is CC BY-NC 4.0: never ship its data in the commercial product without a DDC commercial licence."
   ]
 }

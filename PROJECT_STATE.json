@@ -1,8 +1,8 @@
 {
   "schema_version": "2.0",
   "plan_version": "2.0",
-  "state_version": 6,
-  "current_phase": "M0: T-001/E-001 verified; T-011 security rework; T-002 ready",
+  "state_version": 7,
+  "current_phase": "M0: T-001/E-001 verified; T-011 security rework in re-review; T-002 ready",
   "current_milestone": "M0",
   "integration_commit": null,
   "completed_tasks": [
@@ -106,12 +106,12 @@
     "G-06"
   ],
   "known_issues": [
-    "T-011 changes_requested by security review (reports/reviews/T-011.md)",
+    "T-011 security rework applied; re-review pending; S-04 (scope of G-04) awaits Saif",
     "Owner decisions D-01..D-08 pending; production capabilities stay blocked, synthetic DEMO_NON_REGULATORY work may proceed",
     "No application code exists yet; M1+ capabilities are not implemented"
   ],
   "next_tasks": [
-    "T-011 security rework (S-01..S-08, R-15..R-17)",
+    "Re-review T-011",
     "Saif: scope of grant G-04 (S-04)",
     "T-002 shared contracts",
     "Owner decisions D-01, D-02, D-07"
@@ -127,7 +127,8 @@
     "delta-E-001-01",
     "delta-T-011-01",
     "delta-T-001-03",
-    "delta-E-001-02"
+    "delta-E-001-02",
+    "delta-T-011-02"
   ],
-  "updated_at": "2026-10-05T15:51:12Z"
+  "updated_at": "2026-10-05T15:55:17Z"
 }

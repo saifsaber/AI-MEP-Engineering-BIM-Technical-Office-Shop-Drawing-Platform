@@ -2,6 +2,14 @@
 
 All notable changes to this repository. Behaviour changes link their requirement IDs.
 
+## 2026-10-05 — T-011 security rework (S-01..S-08)
+
+- Active skills hardened: `code-review-guide` no longer pre-approves Bash/WebFetch; `cad-edit` restores SECURELOAD and
+  forbids unapproved installs; `dwg-views` description patched; stray `.pyc` removed; `.gitignore` added.
+- Upstream `CLAUDE.md`/`AGENTS.md` renamed `*.upstream.md`; plugin settings/hooks kept as `*.example`; archive audited.
+- `repo_check.py` hardened (vendored risks, evidence files, real commits, role owners, lease overlap, delta sequencing).
+- Open: scope of grant G-04 (S-04) for installing open-source packages.
+
 ## 2026-10-05 — T-001/E-001 verified
 
 - Independent re-review at `5b80862` returned `verified` (`reports/reviews/T-001.md`). T-002 is `ready`.
@@ -23,7 +31,7 @@ All notable changes to this repository. Behaviour changes link their requirement
 ## 2026-10-05 — Third-party skills vendored, reuse-first method
 
 ### Added
-- `third_party/skills/`: 12 vetted open-source sources (≈50 MB) with licences and `PROVENANCE.json`; removed a
+- `third_party/skills/`: 12 vetted open-source sources (≈113 MB after the book PDFs) with licences and `PROVENANCE.json`; removed a
   `bypassPermissions` settings file, a history-rewriting settings file, an active `.mcp.json` (kept as example), a
   prebuilt unreviewable DLL, and large book files (ADR-0006).
 - `.claude/skills/`: 33 Priority-1 skills (IfcOpenShell, Revit API, AutoCAD .NET, DWG read/edit, Playwright, code

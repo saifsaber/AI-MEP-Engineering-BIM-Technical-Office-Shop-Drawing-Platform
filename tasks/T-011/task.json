@@ -12,7 +12,8 @@
     "docs/skills/",
     "docs/integrations/",
     "docs/adr/ADR-0006-third-party-skills-and-reuse-first.md",
-    "scripts/repo_check.py"
+    "scripts/repo_check.py",
+    ".gitignore"
   ],
   "base_commit": "d90b2a1",
   "dependencies": [],
@@ -24,10 +25,11 @@
     "Independent security review of vendored skills recorded"
   ],
   "evidence": [
-    "docs/skills/SKILLS_CATALOG.md",
-    "docs/skills/audits/dynblock-dll.md"
+    "reports/reviews/T-011.md",
+    "handoffs/T-011.md",
+    "docs/skills/SKILLS_CATALOG.md"
   ],
   "risk": "medium",
   "lease_expires_at": null,
-  "next_action": "Independent security review of the vendored skills and ADR-0006"
+  "next_action": "Re-review of S-01..S-08 and R-15/R-17 fixes; S-04 scope of G-04 awaits Saif"
 }

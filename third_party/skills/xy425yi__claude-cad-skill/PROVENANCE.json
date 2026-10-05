@@ -5,13 +5,19 @@
   "licence": "MIT",
   "priority": 1,
   "approved_by": "Saif (chat, 2026-10-05)",
-  "removed_or_changed": [],
-  "vetting_notes": "Drives the user's Autodesk-signed accoreconsole.exe locally; installer pulls 3 PyPI packages and sends nothing else. Windows + AutoCAD/LT 2024+.",
+  "removed_or_changed": [
+    "AGENTS.md renamed to AGENTS.upstream.md (T-011 S-06).",
+    "Active copy .claude/skills/cad-edit: SKILL.md gets project rules (no install.ps1/pip without approval; edit cadcore.json instead; never load customer LISP); scripts/core.py saves SECURELOAD before setting 0 and restores it at the end of each job (T-011 S-03; untested without an AutoCAD host). Vendored original unchanged."
+  ],
+  "vetting_notes": "Drives the user's Autodesk-signed accoreconsole.exe locally. install.ps1 pip-installs 3 unpinned PyPI packages and copies the skill into the user's global ~/.claude/skills and ~/.codex/skills (persistent change; needs approval). Upstream core.py sets SECURELOAD 0 for every job and never restores it (patched in the active copy). Windows + AutoCAD/LT 2024+.",
   "audited_binaries": [
     {
       "path": "skills/cad-edit/dotnet/dynblock/bin/dynblock.dll",
       "sha256": "9521bc8e53b5c45a8773d4519466e031c687cad39ff3dd944393ed192224de52",
       "audit": "docs/skills/audits/dynblock-dll.md"
     }
+  ],
+  "recorded_risks": [
+    "install.ps1"
   ]
 }

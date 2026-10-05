@@ -5,6 +5,8 @@
   "licence": "MIT",
   "priority": 2,
   "approved_by": "Saif (chat, 2026-10-05)",
-  "removed_or_changed": [],
+  "removed_or_changed": [
+    "settings.json (plugin default agent) renamed to settings.json.example and hooks/hooks.json to hooks.json.example, so nothing activates if this folder is installed as a plugin by mistake (T-011 S-05)."
+  ],
   "vetting_notes": "hooks/hooks.json only echoes messages; inert when vendored (not installed as a plugin)."
 }

@@ -6,7 +6,11 @@
   "priority": 1,
   "approved_by": "Saif (chat, 2026-10-05)",
   "removed_or_changed": [
-    "Active copy .claude/skills/code-review-guide: frontmatter name changed from code-review-skill to code-review-guide (avoid clash with built-in code-review). Vendored original unchanged."
+    "Active copy .claude/skills/code-review-guide: frontmatter name changed from code-review-skill to code-review-guide (avoid clash with built-in code-review). Vendored original unchanged.",
+    "Vendored SKILL.md frontmatter pre-approves Bash and WebFetch (allowed-tools). Kept as the upstream record; inactive here. The active copy .claude/skills/code-review-guide keeps only Read, Grep, Glob (T-011 S-01)."
   ],
-  "vetting_notes": "One stdlib-only local Python analyser; no network. Fake API keys appear only in teaching examples."
+  "vetting_notes": "One stdlib-only local Python analyser; no network. Fake API keys appear only in teaching examples.",
+  "recorded_risks": [
+    "SKILL.md"
+  ]
 }

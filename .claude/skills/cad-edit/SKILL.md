@@ -5,6 +5,14 @@ description: Read, edit and plot AutoCAD DWG files headlessly — no AutoCAD win
 
 # cad-edit — edit DWGs without opening AutoCAD
 
+> **Project rules (T-011 patch, 2026-10-05). These take precedence over the steps below.**
+> - **Never run `install.ps1` or `pip install` without Saif's approval** (PERMISSIONS.md). `install.ps1` installs
+>   unpinned PyPI packages and copies this skill into the user's global `~/.claude/skills` and `~/.codex/skills`.
+>   To change the AutoCAD path, edit `cadcore.json` in the skill folder instead; that also needs approval.
+> - `core.py` sets `SECURELOAD 0` only for the job and restores the previous value at the end (patched; not yet
+>   tested on a licensed AutoCAD host). If a job aborts, check SECURELOAD in AutoCAD afterwards.
+> - Only run the bundled LISP. Never load LISP, macros or scripts that come with customer drawings.
+
 ## What this is
 
 `accoreconsole.exe` lives in every AutoCAD install folder. It is **AutoCAD without a UI**: give it a

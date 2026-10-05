@@ -64,8 +64,12 @@ def check_path(p, what):
         sys.exit(f"{what} path is {len(os.path.abspath(p))} chars; AutoCAD fails past ~260. Copy it somewhere short (e.g. {WORK}).")
 
 def build_scr(lines, save=False):
-    body = ["SECURELOAD", "0", "FILEDIA 0", "CMDECHO 0", f'(load "{win(LIB)}")']
+    # Project patch (T-011, S-03): SECURELOAD is stored in the user's AutoCAD profile, so remember the previous value
+    # and restore it at the end of the job instead of leaving the protection switched off.
+    body = ['(setq cadedit-prev-secureload (getvar "SECURELOAD"))',
+            "SECURELOAD", "0", "FILEDIA 0", "CMDECHO 0", f'(load "{win(LIB)}")']
     body += lines
+    body.append('(if cadedit-prev-secureload (setvar "SECURELOAD" cadedit-prev-secureload))')
     if save:
         body.append("QSAVE")
     return "\r\n".join(body) + "\r\n"

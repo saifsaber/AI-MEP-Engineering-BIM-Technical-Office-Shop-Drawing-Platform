@@ -6,7 +6,8 @@
   "priority": 1,
   "approved_by": "Saif (chat, 2026-10-05)",
   "removed_or_changed": [
-    "Active copy .claude/skills/dwg-views patched 2026-10-05: install hint and SKILL.md now verify SHA-256 1ad7e153…0fea8 of libredwg-0.14-win64.zip before extracting, mention project approval rules, add Linux instructions. Vendored original unchanged."
+    "Active copy .claude/skills/dwg-views patched 2026-10-05: install hint and SKILL.md now verify SHA-256 1ad7e153…0fea8 of libredwg-0.14-win64.zip before extracting, mention project approval rules, add Linux instructions. Vendored original unchanged.",
+    "Active copy .claude/skills/dwg-views description: no longer 'Use ALWAYS … even without an explicit request' or 'installable without interaction'; mentions approval, Windows or Linux, and writing outputs to a work folder for customer files (T-011 S-07)."
   ],
-  "vetting_notes": "Runs dwg2dxf locally via subprocess. Does not download anything itself; its missing-backend hint tells the agent to download LibreDWG 0.14 from GitHub releases (patch pending)."
+  "vetting_notes": "Runs dwg2dxf locally via subprocess. Does not download anything itself; its missing-backend hint tells the agent to download LibreDWG 0.14 from GitHub releases (patched in the active copy: pinned SHA-256 check)."
 }

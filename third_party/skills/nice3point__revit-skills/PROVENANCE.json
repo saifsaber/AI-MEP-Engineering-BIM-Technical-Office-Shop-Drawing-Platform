@@ -5,6 +5,8 @@
   "licence": "MIT",
   "priority": 1,
   "approved_by": "Saif (chat, 2026-10-05)",
-  "removed_or_changed": [],
+  "removed_or_changed": [
+    "AGENTS.md renamed to AGENTS.upstream.md and the CLAUDE.md symlink to it removed, so agents working in this folder do not load upstream instructions (T-011 S-06)."
+  ],
   "vetting_notes": "Skills are Markdown. build/ is the upstream repo's C# release tooling. Two skills link to public docs on raw.githubusercontent.com (read-only)."
 }

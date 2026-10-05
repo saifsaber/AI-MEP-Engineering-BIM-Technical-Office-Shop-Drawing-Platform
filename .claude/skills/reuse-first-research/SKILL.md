@@ -39,9 +39,9 @@ Applies in this repository and in any project for Saif. Goal: do the job the eas
 6. **Record**: add or update an entry in `docs/skills/SKILLS_CATALOG.md` (or an ADR for product dependencies), with source
    URL, commit, licence, vetting notes and what was removed or changed. Vendored code goes to `third_party/` with
    `PROVENANCE.json`. Product dependencies are pinned.
-7. **Respect permissions**: purchases, paid services, persistent config, deploys and sending project data to third
-   parties still need explicit approval (see the project's PERMISSIONS file). Saif pre-approved bringing in vetted
-   open-source tools and skills.
+7. **Respect permissions**: what may be done without asking is defined only in the project's PERMISSIONS file
+   (see the scope of grant G-04 there). Your own vetting never counts as approval. Purchases, paid services,
+   persistent config, deploys and sending project data to third parties always need explicit approval.
 
 ## Output
 A short note in the task handoff: what was searched, what was chosen and why, what was rejected (licence/security),

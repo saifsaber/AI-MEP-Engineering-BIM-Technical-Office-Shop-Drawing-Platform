@@ -20,6 +20,7 @@ Usage:
 from __future__ import annotations
 
 import hashlib
+import subprocess
 import json
 import re
 import sys
@@ -39,8 +40,10 @@ SOURCE_PDF = "docs/source-plan/AI-MEP-Platform-Master-Plan-AR-v2.pdf"
 # covers it too; our own Markdown link check skips it (upstream docs use their own layout).
 VENDORED_DIRS = ("third_party", ".claude/skills")
 VENDOR_ROOT = "third_party/skills"
-FORBIDDEN_VENDORED_NAMES = {".mcp.json"}
-FORBIDDEN_VENDORED_SUFFIXES = {".exe", ".dll", ".so", ".dylib"}
+FORBIDDEN_VENDORED_NAMES = {".mcp.json", "CLAUDE.md", "CLAUDE.local.md", "AGENTS.md", "hooks.json"}
+# Binaries/archives/bytecode are unreviewable as text: allowed only with a matching audited_binaries hash.
+AUDIT_REQUIRED_SUFFIXES = {".exe", ".dll", ".so", ".dylib", ".pyc", ".pyo", ".whl", ".jar", ".zip", ".gz", ".tgz", ".7z"}
+RISKY_SKILL_TOOLS = {"Bash", "WebFetch", "WebSearch", "Write", "Edit", "MultiEdit", "NotebookEdit"}
 BINARY_SUFFIXES = {".pdf", ".png", ".jpg", ".jpeg", ".gif", ".dll", ".exe", ".zip", ".pwd"}
 STARTED_STATUSES = {"ready", "in_progress", "in_review", "changes_requested", "verified"}
 ACTIVE_OR_DONE_STATUSES = {"in_progress", "in_review", "changes_requested", "verified"}
@@ -167,17 +170,25 @@ def check_requirements_and_tasks() -> tuple[dict, dict]:
                     fail(f"task {tid}: status {status} requires tasks/{tid}/{name}")
             if task["base_commit"] is None:
                 fail(f"task {tid}: status {status} requires base_commit")
+            elif not git_commit_exists(task["base_commit"]):
+                fail(f"task {tid}: base_commit {task['base_commit']} is not a commit in this repository")
         if status == "verified":
             if not task["evidence"]:
                 fail(f"task {tid}: 'verified' without evidence")
             for ev in task["evidence"]:
-                if not (ROOT / ev).exists():
-                    fail(f"task {tid}: evidence path does not exist: {ev}")
+                ev_path = (ROOT / ev).resolve()
+                if not ev_path.is_file() or ROOT not in ev_path.parents:
+                    fail(f"task {tid}: evidence must be an existing file inside the repository: {ev}")
             pending = [d for d in task.get("verification_dependencies", [])
                        if tasks.get(d, {}).get("status") != "verified"]
             if pending:
                 fail(f"task {tid}: 'verified' but verification dependencies not verified: {pending}")
+    roles = registry_roles()
     for rid, r in reqs.items():
+        if roles and r["owner"] not in roles:
+            fail(f"{rid}: owner '{r['owner']}' is not a role in docs/roles/ROLE_REGISTRY.md")
+        if not r["tests"]:
+            fail(f"{rid}: needs at least one planned test")
         for tid in r["tasks"]:
             if tid not in tasks:
                 fail(f"{rid}: links unknown task {tid}")
@@ -187,7 +198,35 @@ def check_requirements_and_tasks() -> tuple[dict, dict]:
             if not r["tasks"] or any(tasks.get(x, {}).get("status") != "verified" for x in r["tasks"]):
                 fail(f"{rid}: 'verified' requires linked tasks that are all verified")
     check_cycles(tasks)
+    check_lease_overlap(tasks)
     return reqs, tasks
+
+
+def git_commit_exists(ref: str) -> bool:
+    try:
+        res = subprocess.run(["git", "-C", str(ROOT), "cat-file", "-e", f"{ref}^{{commit}}"],
+                             capture_output=True, timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        return True  # git unavailable: cannot check, do not fail
+    return res.returncode == 0
+
+
+def registry_roles() -> set[str]:
+    path = ROOT / "docs" / "roles" / "ROLE_REGISTRY.md"
+    if not path.is_file():
+        return set()
+    return set(re.findall(r"\*\*\d+\. ([A-Z][A-Z /&]+ AGENT)\.\*\*", path.read_text(encoding="utf-8")))
+
+
+def check_lease_overlap(tasks: dict) -> None:
+    """One owner per file at a time (AGENTS.md): active tasks may not own overlapping paths."""
+    active = [(tid, t["owned_paths"]) for tid, t in tasks.items() if t["status"] in ACTIVE_STATUSES]
+    for i, (a, pa) in enumerate(active):
+        for b, pb in active[i + 1:]:
+            for x in pa:
+                for y in pb:
+                    if x.startswith(y) or y.startswith(x):
+                        fail(f"tasks {a} and {b} both own '{x}' / '{y}' while active")
 
 
 def check_cycles(tasks: dict) -> None:
@@ -200,7 +239,7 @@ def check_cycles(tasks: dict) -> None:
         if state.get(tid) == 2 or tid not in tasks:
             return
         state[tid] = 1
-        for dep in tasks[tid]["dependencies"]:
+        for dep in tasks[tid]["dependencies"] + tasks[tid].get("verification_dependencies", []):
             visit(dep, stack + [tid])
         state[tid] = 2
 
@@ -291,6 +330,7 @@ def check_vendored() -> None:
     """Policy checks on third-party skills using file names and our own PROVENANCE.json only."""
     root = ROOT / VENDOR_ROOT
     audited: dict[str, str] = {}  # sha256 -> audit report path
+    recorded_risks: set[str] = set()  # vendored (inactive) files whose risky content is recorded in PROVENANCE
     if root.is_dir():
         for src in sorted(p for p in root.iterdir() if p.is_dir()):
             rel = src.relative_to(ROOT)
@@ -309,6 +349,8 @@ def check_vendored() -> None:
                     if not (ROOT / item["audit"]).is_file():
                         fail(f"{rel}/PROVENANCE.json: audit report {item['audit']} not found")
                     audited[item["sha256"]] = item["audit"]
+                for item in data.get("recorded_risks", []):
+                    recorded_risks.add(str(Path(VENDOR_ROOT) / src.name / item))
             has_licence = any(re.match(r"(?i)^(licen[cs]e|copying)", n.name) for n in src.iterdir())
             per_skill = any(src.glob("skills/*/LICENSE*"))
             if not (has_licence or per_skill):
@@ -322,16 +364,64 @@ def check_vendored() -> None:
                 continue
             rel = path.relative_to(ROOT)
             if path.name in FORBIDDEN_VENDORED_NAMES:
-                fail(f"{rel}: active MCP config is not allowed in vendored content (rename to *.example)")
-            if path.suffix.lower() in FORBIDDEN_VENDORED_SUFFIXES:
+                fail(f"{rel}: '{path.name}' would be loaded as instructions/config; rename it (e.g. *.upstream.md, *.example)")
+            suffix = path.suffix.lower()
+            if suffix in AUDIT_REQUIRED_SUFFIXES:
                 digest = hashlib.sha256(path.read_bytes()).hexdigest()
                 if digest not in audited:
-                    fail(f"{rel}: prebuilt binary without a matching audited_binaries entry (sha256 {digest})")
-            if path.parent.name == ".claude" and path.name.startswith("settings"):
-                fail(f"{rel}: vendored Claude settings file is not allowed")
+                    fail(f"{rel}: binary/archive/bytecode without a matching audited_binaries entry (sha256 {digest})")
+            is_settings = path.name.startswith("settings") and suffix == ".json"
+            if is_settings and (path.parent.name == ".claude" or d == ".claude/skills"
+                                or path.parent.parent == root):
+                fail(f"{rel}: vendored Claude/plugin settings file is not allowed (rename to *.example)")
+            if path.name == "SKILL.md":
+                risky = skill_risky_tools(path)
+                if risky and (d == ".claude/skills" or str(rel) not in recorded_risks):
+                    fail(f"{rel}: allowed-tools pre-approves {sorted(risky)}")
             limit = MAX_REFERENCE_PDF_BYTES if path.suffix.lower() == ".pdf" else MAX_FILE_BYTES
             if path.stat().st_size > limit:
                 fail(f"{rel}: larger than {limit // (1024 * 1024)} MB")
+
+
+def skill_risky_tools(path: Path) -> set[str]:
+    """Tools pre-approved in a SKILL.md frontmatter `allowed-tools` field that bypass permission prompts."""
+    text = path.read_text(encoding="utf-8", errors="replace")
+    if not text.startswith("---"):
+        return set()
+    front = text.split("---", 2)[1] if text.count("---") >= 2 else ""
+    m = re.search(r"^allowed-tools:(.*?)(?=^\S|\Z)", front, re.M | re.S)
+    if not m:
+        return set()
+    names = set(re.findall(r"[A-Za-z]+", m.group(1)))
+    return names & RISKY_SKILL_TOOLS
+
+
+def check_project_settings() -> None:
+    """Our own auto-loaded Claude settings may never disable permission prompts."""
+    for name in ("settings.json", "settings.local.json"):
+        path = ROOT / ".claude" / name
+        if path.is_file():
+            text = path.read_text(encoding="utf-8")
+            for bad in ("bypassPermissions", "dontAsk", "Bash(*)", '"Bash"'):
+                if bad in text:
+                    fail(f".claude/{name}: contains '{bad}'; permission changes go through PERMISSIONS.md")
+
+
+def check_state_deltas(state: dict | None) -> None:
+    if not state:
+        return
+    seen: dict[int, str] = {}
+    for path in sorted((ROOT / "tasks").glob("*/state-delta.json")):
+        d = load_json(str(path.relative_to(ROOT))) or {}
+        did, base = d.get("delta_id"), d.get("base_state_version")
+        if did not in state.get("applied_delta_ids", []):
+            fail(f"{path.relative_to(ROOT)}: delta {did} is not in PROJECT_STATE applied_delta_ids (pending?)")
+        if not isinstance(base, int) or base >= state.get("state_version", 0):
+            fail(f"{path.relative_to(ROOT)}: base_state_version {base} must be below state_version")
+        elif base in seen:
+            fail(f"{path.relative_to(ROOT)}: base_state_version {base} also used by {seen[base]} (compare-and-swap)")
+        else:
+            seen[base] = did
 
 
 def render_coverage(reqs: dict) -> None:
@@ -368,6 +458,8 @@ def main() -> int:
     check_markdown_links()
     check_secrets()
     check_vendored()
+    check_project_settings()
+    check_state_deltas(load_json("PROJECT_STATE.json"))
     if errors:
         print(f"repo_check: {len(errors)} problem(s)")
         for e in errors:

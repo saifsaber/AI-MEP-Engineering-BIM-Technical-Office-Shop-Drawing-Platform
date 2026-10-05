@@ -13,9 +13,10 @@ allowed-tools:
   - Read
   - Grep
   - Glob
-  - Bash
-  - WebFetch
 ---
+<!-- Project patch 2026-10-05 (T-011, S-01): upstream also pre-approved Bash and WebFetch; removed so reviews of
+untrusted diffs cannot run shell commands or reach the network without the normal permission prompt. -->
+
 
 # Code Review Skill
 
