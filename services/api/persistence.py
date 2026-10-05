@@ -42,6 +42,9 @@ class JobRow:
     idempotency_key: str
     lease_owner: str | None
     lease_expires_at: str | None
+    attempt_count: int
+    max_attempts: int
+    last_error: str | None
 
 
 class Store:
@@ -56,48 +59,39 @@ class Store:
         return conn
 
     def _init(self) -> None:
-        with self._connect() as c:
-            c.executescript("""
-            CREATE TABLE IF NOT EXISTS projects (
-              project_id TEXT PRIMARY KEY,
-              tenant_id TEXT NOT NULL,
-              name TEXT NOT NULL,
-              stage TEXT NOT NULL
-            );
-            CREATE INDEX IF NOT EXISTS idx_projects_tenant ON projects(tenant_id, project_id);
+        migration_dir = Path(__file__).resolve().parents[2] / "db" / "migrations"
+        migrations = sorted(migration_dir.glob("*.sql"))
+        if not migrations:
+            raise RuntimeError(f"no database migrations found in {migration_dir}")
 
-            CREATE TABLE IF NOT EXISTS revisions (
-              revision_id TEXT PRIMARY KEY,
-              tenant_id TEXT NOT NULL,
-              project_id TEXT NOT NULL,
-              number INTEGER NOT NULL,
-              parent_revision_id TEXT,
-              UNIQUE(tenant_id, project_id, number),
-              FOREIGN KEY(project_id) REFERENCES projects(project_id)
-            );
-
-            CREATE TABLE IF NOT EXISTS jobs (
-              job_id TEXT PRIMARY KEY,
-              tenant_id TEXT NOT NULL,
-              project_id TEXT NOT NULL,
-              kind TEXT NOT NULL,
-              status TEXT NOT NULL,
-              idempotency_key TEXT NOT NULL,
-              lease_owner TEXT,
-              lease_expires_at TEXT,
-              UNIQUE(tenant_id, project_id, kind, idempotency_key),
-              FOREIGN KEY(project_id) REFERENCES projects(project_id)
-            );
-
-            CREATE TABLE IF NOT EXISTS outbox (
-              event_id TEXT PRIMARY KEY,
-              tenant_id TEXT NOT NULL,
-              project_id TEXT NOT NULL,
-              event_type TEXT NOT NULL,
-              payload_json TEXT NOT NULL,
-              delivered INTEGER NOT NULL DEFAULT 0
-            );
-            """)
+        conn = sqlite3.connect(self.db_path)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys = ON")
+        try:
+            conn.execute(
+                "CREATE TABLE IF NOT EXISTS schema_migrations ("
+                "migration_id TEXT PRIMARY KEY, applied_at TEXT NOT NULL)"
+            )
+            applied = {
+                row["migration_id"]
+                for row in conn.execute("SELECT migration_id FROM schema_migrations").fetchall()
+            }
+            for migration in migrations:
+                if migration.name in applied:
+                    continue
+                script = migration.read_text(encoding="utf-8")
+                try:
+                    conn.executescript(script)
+                    conn.execute(
+                        "INSERT INTO schema_migrations(migration_id, applied_at) VALUES (?, ?)",
+                        (migration.name, datetime.now(timezone.utc).isoformat()),
+                    )
+                    conn.commit()
+                except Exception:
+                    conn.rollback()
+                    raise
+        finally:
+            conn.close()
 
     @contextmanager
     def transaction(self):
@@ -237,11 +231,77 @@ class Store:
                 raise LookupError("job not found")
             if row["status"] == "CANCELLED":
                 raise RuntimeError("job cancelled")
+            if row["status"] == "SUCCEEDED":
+                raise RuntimeError("job already succeeded")
+            if row["attempt_count"] >= row["max_attempts"] and row["status"] != "RUNNING":
+                c.execute(
+                    "UPDATE jobs SET status='BLOCKED', lease_owner=NULL, lease_expires_at=NULL WHERE job_id=?",
+                    (job_id,),
+                )
+                raise RuntimeError("JOB_ATTEMPTS_EXHAUSTED")
             live_lease = row["lease_owner"] and row["lease_expires_at"] and row["lease_expires_at"] > now_s
             if live_lease and row["lease_owner"] != owner:
                 raise RuntimeError("JOB_LEASE_HELD")
-            c.execute("UPDATE jobs SET status='RUNNING', lease_owner=?, lease_expires_at=? WHERE job_id=?",
-                      (owner, expires, job_id))
+            increment = 0 if row["status"] == "RUNNING" and row["lease_owner"] == owner else 1
+            c.execute(
+                "UPDATE jobs SET status='RUNNING', lease_owner=?, lease_expires_at=?, "
+                "attempt_count=attempt_count+?, last_error=NULL WHERE job_id=?",
+                (owner, expires, increment, job_id),
+            )
+            row = c.execute("SELECT * FROM jobs WHERE job_id=?", (job_id,)).fetchone()
+        return _job(row)
+
+    def fail_job(self, job_id: str, owner: str, error_code: str) -> JobRow:
+        if not error_code:
+            raise ValueError("error_code is required")
+        with self.transaction() as c:
+            row = c.execute("SELECT * FROM jobs WHERE job_id=?", (job_id,)).fetchone()
+            if not row:
+                raise LookupError("job not found")
+            if row["status"] != "RUNNING" or row["lease_owner"] != owner:
+                raise RuntimeError("JOB_NOT_OWNED")
+            c.execute(
+                "UPDATE jobs SET status='FAILED', lease_owner=NULL, lease_expires_at=NULL, last_error=? WHERE job_id=?",
+                (error_code, job_id),
+            )
+            row = c.execute("SELECT * FROM jobs WHERE job_id=?", (job_id,)).fetchone()
+        return _job(row)
+
+    def retry_job(self, tenant_id: str, project_id: str, job_id: str) -> JobRow:
+        with self.transaction() as c:
+            row = c.execute(
+                "SELECT * FROM jobs WHERE tenant_id=? AND project_id=? AND job_id=?",
+                (tenant_id, project_id, job_id),
+            ).fetchone()
+            if not row:
+                raise LookupError("job not visible in tenant/project scope")
+            if row["status"] != "FAILED":
+                raise RuntimeError("JOB_NOT_RETRYABLE")
+            if row["attempt_count"] >= row["max_attempts"]:
+                c.execute(
+                    "UPDATE jobs SET status='BLOCKED', lease_owner=NULL, lease_expires_at=NULL WHERE job_id=?",
+                    (job_id,),
+                )
+                row = c.execute("SELECT * FROM jobs WHERE job_id=?", (job_id,)).fetchone()
+                return _job(row)
+            c.execute(
+                "UPDATE jobs SET status='QUEUED', lease_owner=NULL, lease_expires_at=NULL WHERE job_id=?",
+                (job_id,),
+            )
+            row = c.execute("SELECT * FROM jobs WHERE job_id=?", (job_id,)).fetchone()
+        return _job(row)
+
+    def complete_job(self, job_id: str, owner: str) -> JobRow:
+        with self.transaction() as c:
+            row = c.execute("SELECT * FROM jobs WHERE job_id=?", (job_id,)).fetchone()
+            if not row:
+                raise LookupError("job not found")
+            if row["status"] != "RUNNING" or row["lease_owner"] != owner:
+                raise RuntimeError("JOB_NOT_OWNED")
+            c.execute(
+                "UPDATE jobs SET status='SUCCEEDED', lease_owner=NULL, lease_expires_at=NULL, last_error=NULL WHERE job_id=?",
+                (job_id,),
+            )
             row = c.execute("SELECT * FROM jobs WHERE job_id=?", (job_id,)).fetchone()
         return _job(row)
 
@@ -264,6 +324,16 @@ class Store:
 
 
 def _job(row: sqlite3.Row) -> JobRow:
-    return JobRow(job_id=row["job_id"], tenant_id=row["tenant_id"], project_id=row["project_id"], kind=row["kind"],
-                  status=row["status"], idempotency_key=row["idempotency_key"], lease_owner=row["lease_owner"],
-                  lease_expires_at=row["lease_expires_at"])
+    return JobRow(
+        job_id=row["job_id"],
+        tenant_id=row["tenant_id"],
+        project_id=row["project_id"],
+        kind=row["kind"],
+        status=row["status"],
+        idempotency_key=row["idempotency_key"],
+        lease_owner=row["lease_owner"],
+        lease_expires_at=row["lease_expires_at"],
+        attempt_count=row["attempt_count"],
+        max_attempts=row["max_attempts"],
+        last_error=row["last_error"],
+    )
