@@ -94,11 +94,15 @@ python3 scripts/repo_check.py --render   # after editing requirements/requiremen
 Shared contracts (`packages/contracts`, T-002; pinned dependencies, licences in ADR-0007):
 
 ```bash
-python3 -m venv .venv && .venv/bin/python -m pip install -r packages/contracts/requirements-dev.lock
-.venv/bin/python -B -m pytest packages/contracts -q                                    # contract tests
+python3 -m venv .venv && .venv/bin/python -m pip install --require-hashes -r packages/contracts/requirements-dev.lock
+.venv/bin/python -B -m pytest packages/contracts -q                                    # contract + schema parity tests
 PYTHONPATH=packages/contracts/src .venv/bin/python -B -m mep_contracts.export --check  # schemas in sync, non-breaking
 .venv/bin/python -B packages/contracts/tools/mutation_check.py                         # tests catch seeded rule breaks
+.venv/bin/python -B packages/contracts/tools/dependency_audit.py                       # licences + PyPI advisories
 ```
+
+A new or upgraded dependency: vet its licence and advisories with `dependency_audit.py`, add the exact pin to
+`requirements-dev.lock`, run `dependency_audit.py --write-hashes`, record it in ADR-0007 (grant G-07).
 
 After an intended, non-breaking contract change, regenerate the schemas with
 `PYTHONPATH=packages/contracts/src .venv/bin/python -B -m mep_contracts.export` and commit them with the change.

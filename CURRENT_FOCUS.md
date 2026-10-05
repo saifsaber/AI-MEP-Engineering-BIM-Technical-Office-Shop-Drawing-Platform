@@ -1,6 +1,6 @@
 # CURRENT_FOCUS
 
-View of [PROJECT_STATE.json](PROJECT_STATE.json) (state_version 11, 2026-10-05). Do not edit by hand once the
+View of [PROJECT_STATE.json](PROJECT_STATE.json) (state_version 12, 2026-10-05). Do not edit by hand once the
 aggregator exists.
 
 **Milestone:** M0 · architecture & governance.
@@ -13,9 +13,10 @@ aggregator exists.
   untested on a licensed AutoCAD host, so do not use it on real drawings yet) and the low follow-ups S-14/S-15.
 
 **Active**
-- T-002 · `changes_requested`: the independent review ([report](reports/reviews/T-002.md)) found C-01..C-15. The two
-  high ones block verification: the circuit check fails open for `AssignCircuit`, and `split` copies loads, approvals
-  and As-Built status. Rework in progress ([handoff](handoffs/T-002.md),
+- T-002 · `in_review` (second round): all review findings C-01..C-15 are reworked. Circuit validation now fails closed,
+  `split` allocates loads and closes the parent, and the gate is bound to revision, baseline and approvals. The
+  published schemas carry the cross-field rules. 233 tests, 69/69 mutants killed, 0 dependency advisories.
+  Waiting for the re-review ([report](reports/reviews/T-002.md), [handoff](handoffs/T-002.md),
   [ADR-0007](docs/adr/ADR-0007-contracts-and-units.md)).
 
 **Blocked, and why**

@@ -5,6 +5,8 @@ from enum import Enum
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from ._schema import non_empty, present, rule, rules, when
+
 
 class ExecutionClass(str, Enum):
     A = "A"  # fully deterministic
@@ -19,8 +21,16 @@ class HumanDecision(str, Enum):
     REJECTED = "rejected"
 
 
+_TRACE_RULES = rules(
+    rule(when("ai_invoked", True), {"allOf": [non_empty("model_ref"), non_empty("prompt_version")]}),
+    rule(when("execution_class", "A"), {"properties": {"ai_invoked": {"const": False}}}),
+    rule(present("reported_confidence"), non_empty("confidence_basis")),
+    rule(when("human_decision", "approved"), non_empty("approval_ref")),
+)
+
+
 class TraceRecord(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
+    model_config = ConfigDict(frozen=True, extra="forbid", json_schema_extra=_TRACE_RULES)
 
     trace_id: str = Field(min_length=1)
     workflow_run: str = Field(min_length=1)

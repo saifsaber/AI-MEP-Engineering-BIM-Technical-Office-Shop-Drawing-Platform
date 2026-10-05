@@ -14,7 +14,62 @@
   "$id": "schemas/contracts/v1/Revision.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "APPROVED",
+              "ISSUED"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "allOf": [
+          {
+            "properties": {
+              "snapshot_hash": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            },
+            "required": [
+              "snapshot_hash"
+            ]
+          },
+          {
+            "properties": {
+              "approval_refs": {
+                "minItems": 1,
+                "minLength": 1,
+                "not": {
+                  "type": "null"
+                }
+              }
+            },
+            "required": [
+              "approval_refs"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "description": "Approved and issued revisions are bound to a snapshot and to their approvals (MASTER invariant 11).",
   "properties": {
+    "approval_refs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Approval Refs",
+      "type": "array"
+    },
     "created_at": {
       "format": "date-time",
       "title": "Created At",

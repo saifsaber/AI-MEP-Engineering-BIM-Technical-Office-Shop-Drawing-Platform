@@ -1,6 +1,6 @@
 {
   "task_id": "T-002",
-  "updated_at": "2026-10-05T21:17:32Z",
+  "updated_at": "2026-10-05T21:38:44Z",
   "changed_files": [
     "packages/contracts/",
     "schemas/contracts/",
@@ -10,5 +10,5 @@
     "AGENTS.md"
   ],
   "running_operations": [],
-  "safe_reentry_point": "Review at fa0cb32 returned changes_requested (C-01..C-15); rework not started"
+  "safe_reentry_point": "Rework for C-01..C-15 committed (233 tests, 69/69 mutants, 0 advisories); next: re-review"
 }

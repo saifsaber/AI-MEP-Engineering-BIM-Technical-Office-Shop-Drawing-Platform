@@ -1,0 +1,63 @@
+{
+  "$defs": {
+    "GateKind": {
+      "description": "The two issue gates (MASTER invariant 10). They are evaluated separately and never averaged.",
+      "enum": [
+        "ENGINEERING_COMPLIANCE",
+        "PACKAGE_COMPLETENESS"
+      ],
+      "title": "GateKind",
+      "type": "string"
+    }
+  },
+  "$id": "schemas/contracts/v1/Approval.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "An approval is bound to the exact inputs it saw. Any change to them invalidates it (p.28).",
+  "properties": {
+    "approval_id": {
+      "minLength": 1,
+      "title": "Approval Id",
+      "type": "string"
+    },
+    "approved_at": {
+      "format": "date-time",
+      "title": "Approved At",
+      "type": "string"
+    },
+    "approved_by": {
+      "minLength": 1,
+      "title": "Approved By",
+      "type": "string"
+    },
+    "baseline_set_id": {
+      "minLength": 1,
+      "title": "Baseline Set Id",
+      "type": "string"
+    },
+    "gate": {
+      "$ref": "#/$defs/GateKind"
+    },
+    "input_snapshot_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Input Snapshot Hash",
+      "type": "string"
+    },
+    "revision_id": {
+      "minLength": 1,
+      "title": "Revision Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "approval_id",
+    "gate",
+    "approved_by",
+    "approved_at",
+    "revision_id",
+    "baseline_set_id",
+    "input_snapshot_hash"
+  ],
+  "title": "Approval",
+  "type": "object"
+}

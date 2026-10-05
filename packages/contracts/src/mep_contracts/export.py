@@ -4,6 +4,13 @@ Pydantic models are the authoring source; the exported files in `schemas/contrac
 for other languages (TypeScript types are generated from them in T-004). CI runs `--check`: the committed files must
 match the models, and a change that would break existing consumers needs a new major version folder.
 
+Compatibility mode (ADR-0007): BACKWARD. Every document valid under an older v1 schema must stay valid, and mean the
+same, under a newer v1 schema, because stored records and events are read by newer code. So these are breaking:
+removing a property, making a property required, narrowing a type (also inside list items, map values and anyOf
+branches), removing enum values, changing a const or a default, tightening a constraint (pattern, format, length,
+range, item count, additionalProperties) and adding a rule (allOf). Adding an optional property, widening a type,
+adding an enum value and making a property optional are allowed.
+
 Usage:
   python -m mep_contracts.export          # write schemas (refuses breaking changes to v1)
   python -m mep_contracts.export --check  # exit 1 if committed schemas are out of date or a change is breaking
@@ -34,6 +41,7 @@ MODELS: dict[str, type[BaseModel]] = {
     "EngineRequest": engine.EngineRequest,
     "EngineResult": engine.EngineResult,
     "TraceRecord": traces.TraceRecord,
+    "Approval": checks.Approval,
     "Project": core.Project,
     "Revision": core.Revision,
     "Space": core.Space,
@@ -84,38 +92,84 @@ def _types(s: dict) -> set[str]:
     return {"any"}
 
 
-def _compare_object(old: dict, new: dict, where: str, out: list[str]) -> None:
+_MISSING = object()
+# keyword -> True when the new value is tighter than the old one
+_TIGHTER = {
+    "minimum": lambda new, old: new > old, "exclusiveMinimum": lambda new, old: new > old,
+    "minLength": lambda new, old: new > old, "minItems": lambda new, old: new > old,
+    "minProperties": lambda new, old: new > old,
+    "maximum": lambda new, old: new < old, "exclusiveMaximum": lambda new, old: new < old,
+    "maxLength": lambda new, old: new < old, "maxItems": lambda new, old: new < old,
+    "maxProperties": lambda new, old: new < old,
+}
+
+
+def _canon(x: object) -> str:
+    return json.dumps(x, sort_keys=True)
+
+
+def _compare(old: dict, new: dict, where: str, out: list[str]) -> None:
+    """Report changes in `new` that would reject or reinterpret documents valid under `old` (BACKWARD mode)."""
+    old_t, new_t = _types(old), _types(new)
+    if "any" not in new_t and not old_t <= new_t:
+        out.append(f"{where}: allowed types narrowed {sorted(old_t)} -> {sorted(new_t)}")
+    if old.get("default", _MISSING) != new.get("default", _MISSING):
+        out.append(f"{where}: default changed {old.get('default', '<none>')!r} -> {new.get('default', '<none>')!r}")
+    if "enum" in old and "enum" in new:
+        removed = set(map(_canon, old["enum"])) - set(map(_canon, new["enum"]))
+        if removed:
+            out.append(f"{where}: enum values removed {sorted(removed)}")
+    elif "enum" in new and "enum" not in old and new_t != {"enum"}:
+        out.append(f"{where}: enum added (values restricted)")
+    if "const" in new and old.get("const", _MISSING) != new["const"]:
+        out.append(f"{where}: const changed or added")
+    for key in ("pattern", "format", "propertyNames", "not", "if", "then", "contains"):
+        if key in new and _canon(old.get(key)) != _canon(new[key]):
+            out.append(f"{where}: '{key}' added or changed")
+    for key, tighter in _TIGHTER.items():
+        if key in new and (key not in old or tighter(new[key], old[key])):
+            out.append(f"{where}: {key} tightened to {new[key]}")
+    added_rules = {_canon(r) for r in new.get("allOf", [])} - {_canon(r) for r in old.get("allOf", [])}
+    if added_rules:
+        out.append(f"{where}: {len(added_rules)} rule(s) added to allOf")
+    # objects
     old_props, new_props = old.get("properties", {}), new.get("properties", {})
     for prop in old_props:
         if prop not in new_props:
             out.append(f"{where}: property '{prop}' removed")
     for prop in set(new.get("required", [])) - set(old.get("required", [])):
         out.append(f"{where}: property '{prop}' became required")
-    if old.get("additionalProperties", True) is not False and new.get("additionalProperties", True) is False:
-        out.append(f"{where}: additionalProperties tightened to false")
     for prop, old_p in old_props.items():
-        new_p = new_props.get(prop)
-        if new_p is None:
-            continue
-        old_t, new_t = _types(old_p), _types(new_p)
-        if "any" not in new_t and not old_t <= new_t:
-            out.append(f"{where}.{prop}: allowed types narrowed {sorted(old_t)} -> {sorted(new_t)}")
-    if "enum" in old and "enum" in new:
-        removed = set(map(str, old["enum"])) - set(map(str, new["enum"]))
-        if removed:
-            out.append(f"{where}: enum values removed {sorted(removed)}")
+        if prop in new_props:
+            _compare(old_p, new_props[prop], f"{where}.{prop}", out)
+    old_ap, new_ap = old.get("additionalProperties", True), new.get("additionalProperties", True)
+    if new_ap is False and old_ap is not False:
+        out.append(f"{where}: additionalProperties tightened to false")
+    elif isinstance(new_ap, dict) and old_ap is True:
+        out.append(f"{where}: additionalProperties restricted")
+    elif isinstance(new_ap, dict) and isinstance(old_ap, dict):
+        _compare(old_ap, new_ap, f"{where}{{*}}", out)
+    # arrays
+    if "items" in new:
+        _compare(old.get("items", {}), new["items"], f"{where}[]", out)
+    # anyOf branches with the same type are compared pairwise (e.g. list[str] | None)
+    if "anyOf" in old and "anyOf" in new:
+        for o in old["anyOf"]:
+            same = [n for n in new["anyOf"] if _types(n) == _types(o) and "$ref" not in o]
+            if same:
+                _compare(o, same[0], f"{where}|{sorted(_types(o))[0]}", out)
 
 
 def breaking_changes(old: dict, new: dict) -> list[str]:
-    """Changes that would break consumers of the old schema. Additive changes are allowed."""
+    """Changes that would break documents valid under the old schema. See the module docstring for the policy."""
     out: list[str] = []
-    _compare_object(old, new, old.get("title", "root"), out)
+    _compare(old, new, old.get("title", "root"), out)
     old_defs, new_defs = old.get("$defs", {}), new.get("$defs", {})
     for name, old_def in old_defs.items():
         if name not in new_defs:
             out.append(f"$defs.{name} removed")
         else:
-            _compare_object(old_def, new_defs[name], f"$defs.{name}", out)
+            _compare(old_def, new_defs[name], f"$defs.{name}", out)
     return out
 
 

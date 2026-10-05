@@ -13,6 +13,65 @@
   "$id": "schemas/contracts/v1/BaselineSet.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "APPROVED"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "allOf": [
+          {
+            "properties": {
+              "approved_at": {
+                "not": {
+                  "type": "null"
+                }
+              },
+              "approved_by": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            },
+            "required": [
+              "approved_by",
+              "approved_at"
+            ]
+          },
+          {
+            "properties": {
+              "approved_by": {
+                "minLength": 1
+              }
+            }
+          },
+          {
+            "properties": {
+              "hashes": {
+                "required": [
+                  "code_snapshot",
+                  "authority_profile",
+                  "template_set",
+                  "bim_standard",
+                  "workflow_version"
+                ]
+              }
+            },
+            "required": [
+              "hashes"
+            ]
+          }
+        ]
+      }
+    }
+  ],
   "properties": {
     "approved_at": {
       "anyOf": [
@@ -58,7 +117,16 @@
     },
     "hashes": {
       "additionalProperties": {
-        "type": "string"
+        "pattern": "^sha256:[0-9a-f]{64}$"
+      },
+      "propertyNames": {
+        "enum": [
+          "code_snapshot",
+          "authority_profile",
+          "template_set",
+          "bim_standard",
+          "workflow_version"
+        ]
       },
       "title": "Hashes",
       "type": "object"

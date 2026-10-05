@@ -25,7 +25,7 @@
   "dependencies": [
     "T-001"
   ],
-  "status": "changes_requested",
+  "status": "in_review",
   "acceptance_tests": [
     "JSON Schema + compatibility tests",
     "objectId round-trip test",
@@ -34,14 +34,18 @@
   ],
   "evidence": [
     "handoffs/T-002.md",
+    "reports/reviews/T-002.md",
     "packages/contracts/tests/test_checks.py",
     "packages/contracts/tests/test_commands.py",
     "packages/contracts/tests/test_objects.py",
     "packages/contracts/tests/test_quantities.py",
+    "packages/contracts/tests/test_platform_contracts.py",
     "packages/contracts/tests/test_export_compat.py",
-    "packages/contracts/tools/mutation_check.py"
+    "packages/contracts/tests/test_json_schema_parity.py",
+    "packages/contracts/tools/mutation_check.py",
+    "packages/contracts/tools/dependency_audit.py"
   ],
   "risk": "medium",
   "lease_expires_at": null,
-  "next_action": "Fix review findings C-01..C-15 (reports/reviews/T-002.md); C-01/C-02 high block verification"
+  "next_action": "Independent re-review of the C-01..C-15 rework (append to reports/reviews/T-002.md)"
 }

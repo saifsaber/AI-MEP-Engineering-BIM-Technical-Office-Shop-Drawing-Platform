@@ -144,7 +144,14 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "properties": {
+            "unit": {
+              "enum": [
+                "K"
+              ]
+            }
+          }
         },
         "load": {
           "anyOf": [
@@ -155,7 +162,16 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "properties": {
+            "unit": {
+              "enum": [
+                "W",
+                "kW",
+                "MW"
+              ]
+            }
+          }
         },
         "requirement_refs": {
           "items": {
@@ -276,10 +292,19 @@
       "additionalProperties": false,
       "properties": {
         "coordinate_system_id": {
+          "minLength": 1,
           "title": "Coordinate System Id",
           "type": "string"
         },
         "unit": {
+          "enum": [
+            "m",
+            "mm",
+            "cm",
+            "km",
+            "ft",
+            "in"
+          ],
           "title": "Unit",
           "type": "string"
         },
@@ -350,11 +375,568 @@
     },
     "Quantity": {
       "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "unit": {
+                "enum": [
+                  "m",
+                  "mm",
+                  "cm",
+                  "km",
+                  "ft",
+                  "in"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "enum": [
+                  "conductor_loop",
+                  "design_allowance",
+                  "geometric",
+                  "measured",
+                  "modeled",
+                  "route"
+                ]
+              }
+            },
+            "required": [
+              "basis"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "basis": {
+                "enum": [
+                  "conductor_loop",
+                  "design_allowance",
+                  "route"
+                ]
+              },
+              "unit": {
+                "enum": [
+                  "m",
+                  "mm",
+                  "cm",
+                  "km",
+                  "ft",
+                  "in"
+                ]
+              }
+            },
+            "required": [
+              "basis"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "minimum": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "unit": {
+                "enum": [
+                  "m2",
+                  "ft2"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "unit": {
+                "enum": [
+                  "m2",
+                  "ft2"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "minimum": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "unit": {
+                "enum": [
+                  "mm2"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "unit": {
+                "enum": [
+                  "mm2"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "minimum": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "unit": {
+                "enum": [
+                  "W",
+                  "kW",
+                  "MW"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "enum": [
+                  "connected",
+                  "demand",
+                  "diversified",
+                  "measured",
+                  "rated"
+                ]
+              }
+            },
+            "required": [
+              "basis"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "basis": {
+                "enum": [
+                  "connected",
+                  "rated"
+                ]
+              },
+              "unit": {
+                "enum": [
+                  "W",
+                  "kW",
+                  "MW"
+                ]
+              }
+            },
+            "required": [
+              "basis"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "minimum": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "unit": {
+                "enum": [
+                  "VA",
+                  "kVA",
+                  "MVA"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "enum": [
+                  "connected",
+                  "demand",
+                  "diversified",
+                  "measured",
+                  "rated"
+                ]
+              }
+            },
+            "required": [
+              "basis"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "unit": {
+                "enum": [
+                  "VA",
+                  "kVA",
+                  "MVA"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "minimum": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "unit": {
+                "enum": [
+                  "var",
+                  "kvar"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "enum": [
+                  "connected",
+                  "demand",
+                  "diversified",
+                  "measured",
+                  "rated"
+                ]
+              }
+            },
+            "required": [
+              "basis"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "unit": {
+                "enum": [
+                  "V",
+                  "kV"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "enum": [
+                  "line_to_line",
+                  "line_to_neutral"
+                ]
+              }
+            },
+            "required": [
+              "basis"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "unit": {
+                "enum": [
+                  "A",
+                  "mA",
+                  "kA"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "unit": {
+                "enum": [
+                  "ohm",
+                  "mOhm"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "unit": {
+                "enum": [
+                  "ohm/m",
+                  "ohm/km"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "unit": {
+                "enum": [
+                  "lx"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "unit": {
+                "enum": [
+                  "lx"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "minimum": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "unit": {
+                "enum": [
+                  "lm"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "unit": {
+                "enum": [
+                  "lm"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "minimum": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "unit": {
+                "enum": [
+                  "K"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "unit": {
+                "enum": [
+                  "K"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "minimum": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "unit": {
+                "enum": [
+                  "ratio",
+                  "percent"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "unit": {
+                "enum": [
+                  "Hz"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "unit": {
+                "enum": [
+                  "Hz"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "minimum": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "unit": {
+                "enum": [
+                  "s",
+                  "ms",
+                  "h"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "basis": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ],
       "description": "`Quantity(value, unit, basis)`. Immutable; compare and convert only within one dimension and basis.",
       "properties": {
         "basis": {
           "anyOf": [
             {
+              "enum": [
+                "conductor_loop",
+                "connected",
+                "demand",
+                "design_allowance",
+                "diversified",
+                "geometric",
+                "line_to_line",
+                "line_to_neutral",
+                "measured",
+                "modeled",
+                "rated",
+                "route"
+              ],
               "type": "string"
             },
             {
@@ -365,6 +947,43 @@
           "title": "Basis"
         },
         "unit": {
+          "enum": [
+            "m",
+            "mm",
+            "cm",
+            "km",
+            "ft",
+            "in",
+            "m2",
+            "ft2",
+            "mm2",
+            "W",
+            "kW",
+            "MW",
+            "VA",
+            "kVA",
+            "MVA",
+            "var",
+            "kvar",
+            "V",
+            "kV",
+            "A",
+            "mA",
+            "kA",
+            "ohm",
+            "mOhm",
+            "ohm/m",
+            "ohm/km",
+            "lx",
+            "lm",
+            "K",
+            "ratio",
+            "percent",
+            "Hz",
+            "s",
+            "ms",
+            "h"
+          ],
           "title": "Unit",
           "type": "string"
         },
@@ -401,6 +1020,38 @@
       "title": "Relation",
       "type": "object"
     },
+    "Restoration": {
+      "additionalProperties": false,
+      "description": "An explicit undelete: who, when, why, and the tombstone it lifted.",
+      "properties": {
+        "actor_id": {
+          "minLength": 1,
+          "title": "Actor Id",
+          "type": "string"
+        },
+        "at": {
+          "format": "date-time",
+          "title": "At",
+          "type": "string"
+        },
+        "lifted": {
+          "$ref": "#/$defs/Tombstone"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason",
+        "at",
+        "actor_id",
+        "lifted"
+      ],
+      "title": "Restoration",
+      "type": "object"
+    },
     "ShopFacet": {
       "additionalProperties": false,
       "properties": {
@@ -420,7 +1071,19 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "properties": {
+            "unit": {
+              "enum": [
+                "m",
+                "mm",
+                "cm",
+                "km",
+                "ft",
+                "in"
+              ]
+            }
+          }
         },
         "installation_data": {
           "additionalProperties": {
@@ -467,6 +1130,7 @@
       "additionalProperties": false,
       "properties": {
         "actor_id": {
+          "minLength": 1,
           "title": "Actor Id",
           "type": "string"
         },
@@ -493,6 +1157,172 @@
   "$id": "schemas/contracts/v1/EngineeringObject.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "stage": {
+            "const": "AS_BUILT"
+          }
+        },
+        "required": [
+          "stage"
+        ]
+      },
+      "then": {
+        "allOf": [
+          {
+            "properties": {
+              "as_built": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            },
+            "required": [
+              "as_built"
+            ]
+          },
+          {
+            "properties": {
+              "as_built": {
+                "allOf": [
+                  {
+                    "properties": {
+                      "accepted_by": {
+                        "not": {
+                          "type": "null"
+                        }
+                      },
+                      "verified_at": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    },
+                    "required": [
+                      "verified_at",
+                      "accepted_by"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "evidence_ids": {
+                        "minItems": 1,
+                        "minLength": 1,
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    },
+                    "required": [
+                      "evidence_ids"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "accepted_by": {
+                        "minItems": 1,
+                        "minLength": 1,
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    },
+                    "required": [
+                      "accepted_by"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lifecycle_state": {
+            "const": "verified_as_built"
+          }
+        },
+        "required": [
+          "lifecycle_state"
+        ]
+      },
+      "then": {
+        "allOf": [
+          {
+            "properties": {
+              "as_built": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            },
+            "required": [
+              "as_built"
+            ]
+          },
+          {
+            "properties": {
+              "as_built": {
+                "allOf": [
+                  {
+                    "properties": {
+                      "accepted_by": {
+                        "not": {
+                          "type": "null"
+                        }
+                      },
+                      "verified_at": {
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    },
+                    "required": [
+                      "verified_at",
+                      "accepted_by"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "evidence_ids": {
+                        "minItems": 1,
+                        "minLength": 1,
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    },
+                    "required": [
+                      "evidence_ids"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "accepted_by": {
+                        "minItems": 1,
+                        "minLength": 1,
+                        "not": {
+                          "type": "null"
+                        }
+                      }
+                    },
+                    "required": [
+                      "accepted_by"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
   "properties": {
     "approval_refs": {
       "items": {
@@ -572,6 +1402,17 @@
       },
       "title": "Relations",
       "type": "array"
+    },
+    "restoration": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Restoration"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "revision": {
       "minimum": 1,

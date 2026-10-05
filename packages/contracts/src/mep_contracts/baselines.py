@@ -1,10 +1,13 @@
 """Pinned baseline set (plan pp.25, 48). Approved baselines are immutable; changes create a new set."""
 from __future__ import annotations
 
+import re
 from datetime import datetime
 from enum import Enum
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from ._schema import present, rule, rules, when
 
 SHA256_PATTERN = r"^sha256:[0-9a-f]{64}$"
 COMPONENTS = ("code_snapshot", "authority_profile", "template_set", "bim_standard", "workflow_version")
@@ -17,7 +20,10 @@ class BaselineStatus(str, Enum):
 
 
 class BaselineSet(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
+    model_config = ConfigDict(frozen=True, extra="forbid", json_schema_extra=rules(
+        rule(when("status", "APPROVED"), {"allOf": [
+            present("approved_by", "approved_at"), {"properties": {"approved_by": {"minLength": 1}}},
+            {"required": ["hashes"], "properties": {"hashes": {"required": list(COMPONENTS)}}}]})))
 
     baseline_set_id: str = Field(min_length=1)
     project_id: str = Field(min_length=1)
@@ -26,7 +32,8 @@ class BaselineSet(BaseModel):
     template_set_id: str
     bim_standard_id: str
     workflow_version: str
-    hashes: dict[str, str] = Field(default_factory=dict)
+    hashes: dict[str, str] = Field(default_factory=dict, json_schema_extra={
+        "propertyNames": {"enum": list(COMPONENTS)}, "additionalProperties": {"pattern": SHA256_PATTERN}})
     status: BaselineStatus = BaselineStatus.DRAFT
     approved_by: str | None = None
     approved_at: datetime | None = None
@@ -35,8 +42,6 @@ class BaselineSet(BaseModel):
 
     @model_validator(mode="after")
     def _rules(self) -> "BaselineSet":
-        import re
-
         for key, value in self.hashes.items():
             if key not in COMPONENTS:
                 raise ValueError(f"unknown baseline component '{key}'")

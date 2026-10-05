@@ -1,10 +1,11 @@
 {
-  "delta_id": "delta-T-002-02",
+  "delta_id": "delta-T-002-03",
   "task_id": "T-002",
-  "base_state_version": 10,
-  "transition": "in_review -> changes_requested (independent review at fa0cb32)",
+  "base_state_version": 11,
+  "transition": "changes_requested -> rework applied (C-01..C-15) -> in_review",
   "evidence": [
+    "handoffs/T-002.md",
     "reports/reviews/T-002.md"
   ],
-  "created_at": "2026-10-05T21:17:32Z"
+  "created_at": "2026-10-05T21:38:44Z"
 }

@@ -1,8 +1,8 @@
 {
   "schema_version": "2.0",
   "plan_version": "2.0",
-  "state_version": 11,
-  "current_phase": "M0: T-002 shared contracts in rework after review (C-01..C-15)",
+  "state_version": 12,
+  "current_phase": "M0: T-002 shared contracts in re-review after the C-01..C-15 rework",
   "current_milestone": "M0",
   "integration_commit": null,
   "completed_tasks": [
@@ -110,13 +110,13 @@
     "G-07"
   ],
   "known_issues": [
-    "T-002 changes_requested: C-01 (circuit check fails open) and C-02 (split copies loads/approvals/As-Built) are high",
+    "T-002 rework for C-01..C-15 awaits independent re-review",
     "T-011 limit: S-10 SECURELOAD restore untested on a licensed AutoCAD host; cad-edit not for real drawings until tested",
     "T-011 follow-up: S-14/S-15 low checker hardening (frontmatter BOM/quoted keys, more settings keys, MSI/WASM magic, UTF-16 secrets)",
     "Owner decisions D-01..D-08 pending; production capabilities stay blocked, synthetic DEMO_NON_REGULATORY work may proceed"
   ],
   "next_tasks": [
-    "T-002 rework (C-01..C-15), then re-review",
+    "Re-review T-002 (C-01..C-15)",
     "Then T-003, T-005, T-006, T-007 and E-002 (after T-002 verified)",
     "Follow-up task for S-14/S-15",
     "Owner decisions D-01, D-02, D-04, D-07"
@@ -137,7 +137,8 @@
     "delta-T-002-01",
     "delta-T-011-03",
     "delta-T-011-04",
-    "delta-T-002-02"
+    "delta-T-002-02",
+    "delta-T-002-03"
   ],
-  "updated_at": "2026-10-05T21:17:32Z"
+  "updated_at": "2026-10-05T21:38:44Z"
 }

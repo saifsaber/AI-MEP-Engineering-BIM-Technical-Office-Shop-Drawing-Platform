@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools==80.9.0"]
+requires = ["setuptools==84.0.0"]  # build-only; audited with the lock (tools/dependency_audit.py)
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -11,7 +11,7 @@ license = "LicenseRef-Proprietary"
 dependencies = ["pydantic==2.13.5"]
 
 [project.optional-dependencies]
-dev = ["pytest==9.1.1"]
+dev = ["pytest==9.1.1", "jsonschema==4.26.0"]  # exact closure with hashes: requirements-dev.lock
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -1,4 +1,40 @@
 {
+  "$defs": {
+    "RejectedChange": {
+      "additionalProperties": false,
+      "description": "A proposed command or match that was not accepted, with the reason (p.24).",
+      "properties": {
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Message"
+        },
+        "reason_code": {
+          "pattern": "^[A-Z][A-Z0-9_]+$",
+          "title": "Reason Code",
+          "type": "string"
+        },
+        "ref": {
+          "minLength": 1,
+          "title": "Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ref",
+        "reason_code"
+      ],
+      "title": "RejectedChange",
+      "type": "object"
+    }
+  },
   "$id": "schemas/contracts/v1/ChangeSet.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
@@ -31,6 +67,11 @@
       "title": "Approval Refs",
       "type": "array"
     },
+    "base_revision_id": {
+      "minLength": 1,
+      "title": "Base Revision Id",
+      "type": "string"
+    },
     "change_id": {
       "minLength": 1,
       "title": "Change Id",
@@ -47,10 +88,6 @@
       },
       "title": "Coordination Issue Ids",
       "type": "array"
-    },
-    "from_baseline": {
-      "title": "From Baseline",
-      "type": "string"
     },
     "impacted_object_ids": {
       "items": {
@@ -85,6 +122,13 @@
       "title": "Proposed Command Ids",
       "type": "array"
     },
+    "rejected": {
+      "items": {
+        "$ref": "#/$defs/RejectedChange"
+      },
+      "title": "Rejected",
+      "type": "array"
+    },
     "removed": {
       "items": {
         "type": "string"
@@ -92,9 +136,17 @@
       "title": "Removed",
       "type": "array"
     },
-    "to_baseline": {
-      "title": "To Baseline",
-      "type": "string"
+    "target_revision_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Target Revision Id"
     },
     "unresolved_matches": {
       "items": {
@@ -107,8 +159,7 @@
   "required": [
     "change_id",
     "project_id",
-    "from_baseline",
-    "to_baseline"
+    "base_revision_id"
   ],
   "title": "ChangeSet",
   "type": "object"

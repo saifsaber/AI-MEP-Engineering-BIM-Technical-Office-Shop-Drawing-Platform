@@ -1,13 +1,16 @@
 """Core platform entities for the first electrical journey (E-002, plan pp.24, 98)."""
 from __future__ import annotations
 
+import math
 from datetime import datetime
 from enum import Enum
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from ._schema import non_empty, present, rule, rules, when, when_in
 from .baselines import SHA256_PATTERN
-from .quantities import Dimension, Quantity, require_dimension
+from .connectors import Phases
+from .quantities import Dimension, Quantity, dimension_field, require_dimension
 from .stages import FileFormat, ProjectStage
 
 
@@ -33,20 +36,29 @@ class RevisionStatus(str, Enum):
 
 
 class Revision(_Frozen):
+    """Approved and issued revisions are bound to a snapshot and to their approvals (MASTER invariant 11)."""
+    model_config = ConfigDict(frozen=True, extra="forbid", json_schema_extra=rules(
+        rule(when_in("status", ["APPROVED", "ISSUED"]), {"allOf": [present("snapshot_hash"),
+                                                                 non_empty("approval_refs")]})))
+
     revision_id: str = Field(min_length=1)
     project_id: str = Field(min_length=1)
     number: int = Field(ge=1)
     parent_revision_id: str | None = None
     status: RevisionStatus = RevisionStatus.DRAFT
     snapshot_hash: str | None = Field(default=None, pattern=SHA256_PATTERN)
+    approval_refs: list[str] = Field(default_factory=list)
     created_at: datetime
 
     @model_validator(mode="after")
     def _rules(self) -> "Revision":
         if self.number > 1 and not self.parent_revision_id:
             raise ValueError("revisions after the first need parent_revision_id")
-        if self.status in (RevisionStatus.APPROVED, RevisionStatus.ISSUED) and not self.snapshot_hash:
-            raise ValueError("approved/issued revisions are bound to an immutable snapshot hash")
+        if self.status in (RevisionStatus.APPROVED, RevisionStatus.ISSUED):
+            if not self.snapshot_hash:
+                raise ValueError("approved/issued revisions are bound to an immutable snapshot hash")
+            if not self.approval_refs:
+                raise ValueError("approved/issued revisions need their approval references")
         return self
 
 
@@ -57,7 +69,7 @@ class Space(_Frozen):
     level_id: str
     name: str | None = None
     use: str | None = None
-    area: Quantity | None = None
+    area: Quantity | None = dimension_field(Dimension.AREA)
     boundary_ref: str | None = None
     confirmed: bool = False  # unconfirmed rooms are shown as such and never treated as certain
     source_refs: list[str] = Field(default_factory=list)
@@ -69,13 +81,18 @@ class Space(_Frozen):
 
 
 class Load(_Frozen):
+    """P, power factor and S: give P with PF or S. If all three are given they must agree (P = PF x S); the power
+    factor is never assumed. Only floating-point noise (1e-9 relative) is tolerated; no engineering tolerance."""
+    model_config = ConfigDict(frozen=True, extra="forbid", json_schema_extra=rules(
+        {"anyOf": [present("power_factor"), present("apparent_power")]}))
+
     load_id: str = Field(min_length=1)
     object_id: str = Field(min_length=1)
-    active_power: Quantity
-    power_factor: float | None = Field(default=None, gt=0.0, le=1.0)
-    apparent_power: Quantity | None = None
-    phases: int
-    voltage: Quantity
+    active_power: Quantity = dimension_field(Dimension.ACTIVE_POWER, required=True)
+    power_factor: float | None = Field(default=None, gt=0.0, le=1.0, strict=True)
+    apparent_power: Quantity | None = dimension_field(Dimension.APPARENT_POWER)
+    phases: Phases
+    voltage: Quantity = dimension_field(Dimension.VOLTAGE, required=True)
     circuit_id: str | None = None
 
     @model_validator(mode="after")
@@ -83,12 +100,15 @@ class Load(_Frozen):
         require_dimension(self.active_power, Dimension.ACTIVE_POWER, "active_power")
         require_dimension(self.apparent_power, Dimension.APPARENT_POWER, "apparent_power")
         require_dimension(self.voltage, Dimension.VOLTAGE, "voltage")
-        if self.phases not in (1, 2, 3):
-            raise ValueError("phases must be 1, 2 or 3")
         if self.power_factor is None and self.apparent_power is None:
             raise ValueError("give power_factor or apparent_power; it is never assumed")
-        if self.apparent_power is not None and self.active_power.si_value() > self.apparent_power.si_value() * (1 + 1e-9):
-            raise ValueError("active power cannot exceed apparent power")
+        p = self.active_power.si_value()
+        if self.apparent_power is not None:
+            s = self.apparent_power.si_value()
+            if p > s * (1 + 1e-9):
+                raise ValueError("active power cannot exceed apparent power")
+            if self.power_factor is not None and not math.isclose(p, self.power_factor * s, rel_tol=1e-9):
+                raise ValueError("active power, power factor and apparent power disagree (P must equal PF x S)")
         return self
 
 
@@ -102,6 +122,9 @@ class JobStatus(str, Enum):
 
 
 class Job(_Frozen):
+    model_config = ConfigDict(frozen=True, extra="forbid", json_schema_extra=rules(
+        rule(when("status", "RUNNING"), present("lease_owner", "lease_expires_at"))))
+
     job_id: str = Field(min_length=1)
     project_id: str
     tenant_id: str
@@ -124,6 +147,11 @@ class Job(_Frozen):
 
 
 class Artifact(_Frozen):
+    """Drafts are watermarked. An issued artifact (draft=False) belongs to an issue manifest and carries its
+    approvals (MASTER invariant 11, review C-12)."""
+    model_config = ConfigDict(frozen=True, extra="forbid", json_schema_extra=rules(
+        rule(when("draft", False), {"allOf": [non_empty("manifest_id"), non_empty("approval_refs")]})))
+
     artifact_id: str = Field(min_length=1)
     project_id: str
     revision_id: str
@@ -131,6 +159,13 @@ class Artifact(_Frozen):
     file_format: FileFormat
     sha256: str = Field(pattern=SHA256_PATTERN)
     size_bytes: int = Field(ge=0)
-    draft: bool = True  # drafts are watermarked; issued artifacts need QA + approval (MASTER invariant 11)
+    draft: bool = Field(default=True, strict=True)
     manifest_id: str | None = None
+    approval_refs: list[str] = Field(default_factory=list)
     source_object_ids: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _issued(self) -> "Artifact":
+        if not self.draft and (not self.manifest_id or not self.approval_refs):
+            raise ValueError("an issued (non-draft) artifact needs its issue manifest and approval references")
+        return self

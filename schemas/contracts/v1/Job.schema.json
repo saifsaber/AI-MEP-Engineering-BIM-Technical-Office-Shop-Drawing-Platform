@@ -16,6 +16,38 @@
   "$id": "schemas/contracts/v1/Job.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "RUNNING"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "lease_expires_at": {
+            "not": {
+              "type": "null"
+            }
+          },
+          "lease_owner": {
+            "not": {
+              "type": "null"
+            }
+          }
+        },
+        "required": [
+          "lease_owner",
+          "lease_expires_at"
+        ]
+      }
+    }
+  ],
   "properties": {
     "actor_id": {
       "title": "Actor Id",

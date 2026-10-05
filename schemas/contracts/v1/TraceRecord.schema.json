@@ -23,6 +23,125 @@
   "$id": "schemas/contracts/v1/TraceRecord.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "ai_invoked": {
+            "const": true
+          }
+        },
+        "required": [
+          "ai_invoked"
+        ]
+      },
+      "then": {
+        "allOf": [
+          {
+            "properties": {
+              "model_ref": {
+                "minItems": 1,
+                "minLength": 1,
+                "not": {
+                  "type": "null"
+                }
+              }
+            },
+            "required": [
+              "model_ref"
+            ]
+          },
+          {
+            "properties": {
+              "prompt_version": {
+                "minItems": 1,
+                "minLength": 1,
+                "not": {
+                  "type": "null"
+                }
+              }
+            },
+            "required": [
+              "prompt_version"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "execution_class": {
+            "const": "A"
+          }
+        },
+        "required": [
+          "execution_class"
+        ]
+      },
+      "then": {
+        "properties": {
+          "ai_invoked": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reported_confidence": {
+            "not": {
+              "type": "null"
+            }
+          }
+        },
+        "required": [
+          "reported_confidence"
+        ]
+      },
+      "then": {
+        "properties": {
+          "confidence_basis": {
+            "minItems": 1,
+            "minLength": 1,
+            "not": {
+              "type": "null"
+            }
+          }
+        },
+        "required": [
+          "confidence_basis"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "human_decision": {
+            "const": "approved"
+          }
+        },
+        "required": [
+          "human_decision"
+        ]
+      },
+      "then": {
+        "properties": {
+          "approval_ref": {
+            "minItems": 1,
+            "minLength": 1,
+            "not": {
+              "type": "null"
+            }
+          }
+        },
+        "required": [
+          "approval_ref"
+        ]
+      }
+    }
+  ],
   "properties": {
     "action": {
       "anyOf": [

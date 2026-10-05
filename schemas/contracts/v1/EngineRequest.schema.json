@@ -1,5 +1,32 @@
 {
   "$defs": {
+    "RulePackRef": {
+      "additionalProperties": false,
+      "description": "A rule pack. Demo packs are flagged explicitly; a demo-like name is treated as a demo pack too.",
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "non_regulatory_demo": {
+          "default": false,
+          "title": "Non Regulatory Demo",
+          "type": "boolean"
+        },
+        "version": {
+          "minLength": 1,
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "version"
+      ],
+      "title": "RulePackRef",
+      "type": "object"
+    },
     "RunMode": {
       "enum": [
         "draft",
@@ -33,6 +60,54 @@
   "$id": "schemas/contracts/v1/EngineRequest.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "professional"
+          }
+        },
+        "required": [
+          "mode"
+        ]
+      },
+      "then": {
+        "allOf": [
+          {
+            "properties": {
+              "baseline_set_id": {
+                "minItems": 1,
+                "minLength": 1,
+                "not": {
+                  "type": "null"
+                }
+              }
+            },
+            "required": [
+              "baseline_set_id"
+            ]
+          },
+          {
+            "properties": {
+              "rule_pack": {
+                "properties": {
+                  "id": {
+                    "not": {
+                      "pattern": "[Dd][Ee][Mm][Oo]_[Nn][Oo][Nn]_[Rr][Ee][Gg][Uu][Ll][Aa][Tt][Oo][Rr][Yy]"
+                    }
+                  },
+                  "non_regulatory_demo": {
+                    "const": false
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
   "properties": {
     "baseline_set_id": {
       "anyOf": [
@@ -45,6 +120,17 @@
       ],
       "default": null,
       "title": "Baseline Set Id"
+    },
+    "catalog": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/VersionRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "engine": {
       "$ref": "#/$defs/VersionRef"
@@ -82,7 +168,7 @@
       "type": "string"
     },
     "rule_pack": {
-      "$ref": "#/$defs/VersionRef"
+      "$ref": "#/$defs/RulePackRef"
     },
     "schema_version": {
       "default": "1.0",

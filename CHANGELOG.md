@@ -2,6 +2,22 @@
 
 All notable changes to this repository. Behaviour changes link their requirement IDs.
 
+## 2026-10-05 — T-002 rework after review (C-01..C-15)
+
+- Circuit validation fails closed for every operation that sets a circuit (C-01); `split` allocates design data,
+  closes the parent and never copies loads, approvals or As-Built status (C-02); `evolve`/`restore`/`replace` rules
+  (C-04).
+- Issue gate per gate kind, bound to revision, baseline set and input snapshot; `Approval` invalidated when inputs
+  change (C-03, ADR-0004).
+- Published schemas carry unit/basis enums and the cross-field rules, checked against the models by 75 parity
+  cases (C-05). Strict numbers, typed engine results and parameters (C-06, C-07); command result and rollback rules
+  (C-10); change set bound to its base revision (C-11); issued artifacts and revisions need approvals (C-12); P/PF/S
+  agreement and non-negative magnitudes (C-13).
+- BACKWARD compatibility mode with a recursive detector, including default changes (C-08); v1 regenerated once
+  before release.
+- 69/69 mutants killed, including the reviewer's 23 (C-09). Dependencies hashed and audited; setuptools moved off
+  80.9.0, which has 2 PyPI advisories (C-14).
+
 ## 2026-10-05 — T-011 verified; T-002 review returned changes_requested
 
 - T-011 `verified` by the second re-review at `fa0cb32`. S-10 stays open until tested on an AutoCAD host; S-14/S-15

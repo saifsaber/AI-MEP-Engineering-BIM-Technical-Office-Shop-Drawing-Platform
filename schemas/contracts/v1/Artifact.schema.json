@@ -22,7 +22,61 @@
   "$id": "schemas/contracts/v1/Artifact.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "draft": {
+            "const": false
+          }
+        },
+        "required": [
+          "draft"
+        ]
+      },
+      "then": {
+        "allOf": [
+          {
+            "properties": {
+              "manifest_id": {
+                "minItems": 1,
+                "minLength": 1,
+                "not": {
+                  "type": "null"
+                }
+              }
+            },
+            "required": [
+              "manifest_id"
+            ]
+          },
+          {
+            "properties": {
+              "approval_refs": {
+                "minItems": 1,
+                "minLength": 1,
+                "not": {
+                  "type": "null"
+                }
+              }
+            },
+            "required": [
+              "approval_refs"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "description": "Drafts are watermarked. An issued artifact (draft=False) belongs to an issue manifest and carries its\napprovals (MASTER invariant 11, review C-12).",
   "properties": {
+    "approval_refs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Approval Refs",
+      "type": "array"
+    },
     "artifact_id": {
       "minLength": 1,
       "title": "Artifact Id",

@@ -2,6 +2,150 @@
   "$defs": {
     "Check": {
       "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "verification": {
+                "const": "UNVERIFIED"
+              }
+            },
+            "required": [
+              "verification"
+            ]
+          },
+          "then": {
+            "properties": {
+              "outcome": {
+                "const": "BLOCKED"
+              },
+              "reason_code": {
+                "const": "CODE_VERIFICATION_REQUIRED"
+              }
+            },
+            "required": [
+              "reason_code"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "conflict": {
+                "const": "UNRESOLVED"
+              }
+            },
+            "required": [
+              "conflict"
+            ]
+          },
+          "then": {
+            "properties": {
+              "outcome": {
+                "const": "BLOCKED"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "NOT_APPLICABLE"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          },
+          "then": {
+            "properties": {
+              "evidence_refs": {
+                "minItems": 1,
+                "minLength": 1,
+                "not": {
+                  "type": "null"
+                }
+              }
+            },
+            "required": [
+              "evidence_refs"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "enum": [
+                  "FAIL",
+                  "BLOCKED",
+                  "NOT_EVALUATED"
+                ]
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          },
+          "then": {
+            "properties": {
+              "reason_code": {
+                "minItems": 1,
+                "minLength": 1,
+                "not": {
+                  "type": "null"
+                }
+              }
+            },
+            "required": [
+              "reason_code"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "required_for_issue": {
+                "const": true
+              }
+            },
+            "required": [
+              "required_for_issue"
+            ]
+          },
+          "then": {
+            "allOf": [
+              {
+                "properties": {
+                  "gate": {
+                    "not": {
+                      "type": "null"
+                    }
+                  }
+                },
+                "required": [
+                  "gate"
+                ]
+              },
+              {
+                "properties": {
+                  "object_ids": {
+                    "minItems": 1,
+                    "minLength": 1,
+                    "not": {
+                      "type": "null"
+                    }
+                  }
+                },
+                "required": [
+                  "object_ids"
+                ]
+              }
+            ]
+          }
+        }
+      ],
       "properties": {
         "baseline_set_id": {
           "anyOf": [
@@ -34,6 +178,17 @@
         "freshness": {
           "$ref": "#/$defs/Freshness",
           "default": "CURRENT"
+        },
+        "gate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GateKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "input_revision": {
           "anyOf": [
@@ -115,6 +270,15 @@
       "title": "Freshness",
       "type": "string"
     },
+    "GateKind": {
+      "description": "The two issue gates (MASTER invariant 10). They are evaluated separately and never averaged.",
+      "enum": [
+        "ENGINEERING_COMPLIANCE",
+        "PACKAGE_COMPLETENESS"
+      ],
+      "title": "GateKind",
+      "type": "string"
+    },
     "NativeBinding": {
       "additionalProperties": false,
       "properties": {
@@ -176,6 +340,17 @@
       "title": "Outcome",
       "type": "string"
     },
+    "RollbackStatus": {
+      "description": "p.36 `rollbackStatus`: whether a failed transaction group was undone (never publish half a circuit, p.37).",
+      "enum": [
+        "NOT_NEEDED",
+        "COMPLETED",
+        "FAILED",
+        "UNKNOWN"
+      ],
+      "title": "RollbackStatus",
+      "type": "string"
+    },
     "Verification": {
       "enum": [
         "VERIFIED",
@@ -189,6 +364,245 @@
   "$id": "schemas/contracts/v1/BimCommandResult.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "APPLIED"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "allOf": [
+          {
+            "properties": {
+              "after_revision": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            },
+            "required": [
+              "after_revision"
+            ]
+          },
+          {
+            "properties": {
+              "evidence_refs": {
+                "minItems": 1,
+                "minLength": 1,
+                "not": {
+                  "type": "null"
+                }
+              }
+            },
+            "required": [
+              "evidence_refs"
+            ]
+          },
+          {
+            "properties": {
+              "changed_object_ids": {
+                "minItems": 1,
+                "minLength": 1,
+                "not": {
+                  "type": "null"
+                }
+              }
+            },
+            "required": [
+              "changed_object_ids"
+            ]
+          },
+          {
+            "properties": {
+              "validation_findings": {
+                "items": {
+                  "not": {
+                    "properties": {
+                      "outcome": {
+                        "enum": [
+                          "FAIL",
+                          "BLOCKED"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "outcome"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "rollback_status": {
+                "const": "NOT_NEEDED"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "DRY_RUN_OK"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "allOf": [
+          {
+            "properties": {
+              "validation_findings": {
+                "items": {
+                  "not": {
+                    "properties": {
+                      "outcome": {
+                        "enum": [
+                          "FAIL",
+                          "BLOCKED"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "outcome"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "rollback_status": {
+                "const": "NOT_NEEDED"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "REJECTED"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "allOf": [
+          {
+            "properties": {
+              "validation_findings": {
+                "minItems": 1,
+                "minLength": 1,
+                "not": {
+                  "type": "null"
+                }
+              }
+            },
+            "required": [
+              "validation_findings"
+            ]
+          },
+          {
+            "properties": {
+              "after_revision": {
+                "type": "null"
+              }
+            }
+          },
+          {
+            "properties": {
+              "rollback_status": {
+                "const": "NOT_NEEDED"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "ROLLED_BACK"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "allOf": [
+          {
+            "properties": {
+              "evidence_refs": {
+                "minItems": 1,
+                "minLength": 1,
+                "not": {
+                  "type": "null"
+                }
+              }
+            },
+            "required": [
+              "evidence_refs"
+            ]
+          },
+          {
+            "properties": {
+              "rollback_status": {
+                "const": "COMPLETED"
+              }
+            },
+            "required": [
+              "rollback_status"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "OUTCOME_UNKNOWN"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "rollback_status": {
+            "enum": [
+              "FAILED",
+              "UNKNOWN"
+            ]
+          }
+        },
+        "required": [
+          "rollback_status"
+        ]
+      }
+    }
+  ],
   "properties": {
     "after_revision": {
       "anyOf": [
@@ -203,6 +617,7 @@
       "title": "After Revision"
     },
     "before_revision": {
+      "minLength": 1,
       "title": "Before Revision",
       "type": "string"
     },
@@ -214,6 +629,7 @@
       "type": "array"
     },
     "command_id": {
+      "minLength": 1,
       "title": "Command Id",
       "type": "string"
     },
@@ -230,6 +646,10 @@
       },
       "title": "Native Bindings",
       "type": "array"
+    },
+    "rollback_status": {
+      "$ref": "#/$defs/RollbackStatus",
+      "default": "NOT_NEEDED"
     },
     "status": {
       "$ref": "#/$defs/CommandStatus"

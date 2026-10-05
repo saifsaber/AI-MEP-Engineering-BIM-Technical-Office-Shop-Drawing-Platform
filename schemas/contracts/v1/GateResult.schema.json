@@ -1,7 +1,20 @@
 {
   "$defs": {
     "GateBlocker": {
+      "additionalProperties": false,
       "properties": {
+        "approval_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Approval Id"
+        },
         "check_id": {
           "anyOf": [
             {
@@ -11,6 +24,7 @@
               "type": "null"
             }
           ],
+          "default": null,
           "title": "Check Id"
         },
         "reason": {
@@ -19,16 +33,29 @@
         }
       },
       "required": [
-        "check_id",
         "reason"
       ],
       "title": "GateBlocker",
       "type": "object"
+    },
+    "GateKind": {
+      "description": "The two issue gates (MASTER invariant 10). They are evaluated separately and never averaged.",
+      "enum": [
+        "ENGINEERING_COMPLIANCE",
+        "PACKAGE_COMPLETENESS"
+      ],
+      "title": "GateKind",
+      "type": "string"
     }
   },
   "$id": "schemas/contracts/v1/GateResult.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
   "properties": {
+    "baseline_set_id": {
+      "title": "Baseline Set Id",
+      "type": "string"
+    },
     "blockers": {
       "items": {
         "$ref": "#/$defs/GateBlocker"
@@ -36,12 +63,28 @@
       "title": "Blockers",
       "type": "array"
     },
+    "gate": {
+      "$ref": "#/$defs/GateKind"
+    },
+    "input_snapshot_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Input Snapshot Hash",
+      "type": "string"
+    },
     "passed": {
       "title": "Passed",
       "type": "boolean"
+    },
+    "revision_id": {
+      "title": "Revision Id",
+      "type": "string"
     }
   },
   "required": [
+    "gate",
+    "revision_id",
+    "baseline_set_id",
+    "input_snapshot_hash",
     "passed",
     "blockers"
   ],

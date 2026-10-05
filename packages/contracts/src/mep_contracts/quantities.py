@@ -3,14 +3,22 @@
 Design choice (ADR-0007): a closed unit table instead of a general units library. Watts, volt-amperes and vars are
 different dimensions here, so they never convert into each other silently. Length and voltage also carry a *basis*
 (route vs conductor loop, line-to-line vs line-to-neutral), because the same number means different things.
-Unknown units, non-finite values and a missing basis are rejected; missing is never zero.
+Unknown units, non-finite values and a missing basis are rejected; missing is never zero. Numbers must be real numbers
+(a string such as "10" or a boolean is rejected, review C-06). Magnitudes that are physically never negative (areas,
+cross-sections, apparent power, route and conductor-loop lengths, rated or connected active power, ...) are rejected
+when negative; that is a physical invariant, not an engineering limit (review C-13).
 """
 from __future__ import annotations
 
 import math
 from enum import Enum
 
-from pydantic import BaseModel, ConfigDict, model_validator
+import re
+from typing import Annotated, Literal
+
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, Strict, WithJsonSchema, model_validator
+
+from ._schema import Schema
 
 
 class UnitError(ValueError):
@@ -61,7 +69,7 @@ UNITS: dict[str, tuple[Dimension, float]] = {
     "mA": (Dimension.CURRENT, 1e-3),
     "kA": (Dimension.CURRENT, 1e3),
     "ohm": (Dimension.IMPEDANCE, 1.0),
-    "mohm": (Dimension.IMPEDANCE, 1e-3),
+    "mOhm": (Dimension.IMPEDANCE, 1e-3),  # milliohm
     "ohm/m": (Dimension.IMPEDANCE_PER_LENGTH, 1.0),
     "ohm/km": (Dimension.IMPEDANCE_PER_LENGTH, 1e-3),
     "lx": (Dimension.ILLUMINANCE, 1.0),
@@ -104,19 +112,56 @@ BASES: dict[Dimension, frozenset[str]] = {
 }
 
 
+# Physically non-negative magnitudes: always, or only for some bases (a modeled elevation may be negative).
+NON_NEGATIVE_DIMENSIONS: frozenset[Dimension] = frozenset({
+    Dimension.AREA, Dimension.CROSS_SECTION, Dimension.APPARENT_POWER, Dimension.ILLUMINANCE,
+    Dimension.LUMINOUS_FLUX, Dimension.COLOR_TEMPERATURE, Dimension.FREQUENCY})
+NON_NEGATIVE_BASES: dict[Dimension, frozenset[str]] = {
+    Dimension.LENGTH: frozenset({"route", "conductor_loop", "design_allowance"}),
+    Dimension.ACTIVE_POWER: frozenset({"rated", "connected"}),
+}
+
+UnitSymbol = Literal[tuple(UNITS)]  # type: ignore[valid-type]
+Basis = Literal[tuple(sorted(frozenset().union(*BASES.values())))]  # type: ignore[valid-type]
+
+
+def units_of(*dims: Dimension) -> list[str]:
+    return [u for u, (d, _) in UNITS.items() if d in dims]
+
+
+def _quantity_schema(schema: Schema, _model: type) -> None:
+    """Publish the per-unit basis rule and the non-negative magnitudes in the JSON Schema (review C-05)."""
+    out = []
+    for dim in Dimension:
+        units = units_of(dim)
+        if not units:
+            continue
+        allowed = BASES.get(dim)
+        then = ({"required": ["basis"], "properties": {"basis": {"enum": sorted(allowed)}}} if allowed
+                else {"properties": {"basis": {"type": "null"}}})
+        out.append({"if": {"properties": {"unit": {"enum": units}}}, "then": then})
+        if dim in NON_NEGATIVE_DIMENSIONS:
+            out.append({"if": {"properties": {"unit": {"enum": units}}},
+                        "then": {"properties": {"value": {"minimum": 0}}}})
+        if dim in NON_NEGATIVE_BASES:
+            out.append({"if": {"properties": {"unit": {"enum": units},
+                                              "basis": {"enum": sorted(NON_NEGATIVE_BASES[dim])}},
+                               "required": ["basis"]},
+                        "then": {"properties": {"value": {"minimum": 0}}}})
+    schema.setdefault("allOf", []).extend(out)
+
+
 class Quantity(BaseModel):
     """`Quantity(value, unit, basis)`. Immutable; compare and convert only within one dimension and basis."""
 
-    model_config = ConfigDict(frozen=True, extra="forbid")
+    model_config = ConfigDict(frozen=True, extra="forbid", json_schema_extra=_quantity_schema)
 
-    value: float
-    unit: str
-    basis: str | None = None
+    value: float = Field(strict=True)
+    unit: UnitSymbol
+    basis: Basis | None = None
 
     @model_validator(mode="after")
     def _validate(self) -> "Quantity":
-        if self.unit not in UNITS:
-            raise UnitError(f"unknown unit '{self.unit}'; allowed: {sorted(UNITS)}")
         if not math.isfinite(self.value):
             raise UnitError("value must be finite (missing is not zero; omit the quantity instead)")
         dim = UNITS[self.unit][0]
@@ -128,6 +173,8 @@ class Quantity(BaseModel):
                 raise UnitError(f"basis '{self.basis}' not allowed for {dim.value}; use one of {sorted(allowed)}")
         elif self.basis is not None:
             raise UnitError(f"{dim.value} takes no basis")
+        if self.value < 0 and (dim in NON_NEGATIVE_DIMENSIONS or self.basis in NON_NEGATIVE_BASES.get(dim, ())):
+            raise UnitError(f"{dim.value} ({self.basis or 'any basis'}) cannot be negative")
         return self
 
     @property
@@ -165,7 +212,32 @@ class Quantity(BaseModel):
         return math.isclose(self.si_value(), other.si_value(), rel_tol=rel, abs_tol=abs_tol)
 
 
-def require_dimension(q: Quantity | None, dim: Dimension, field: str) -> None:
-    """Validator helper: a field that holds a quantity of one specific dimension."""
-    if q is not None and q.dimension is not dim:
-        raise UnitError(f"{field} must be {dim.value}, got {q.dimension.value} ({q.unit})")
+def require_dimension(q: Quantity | None, dim: Dimension | tuple[Dimension, ...], field: str) -> None:
+    """Validator helper: a field that holds a quantity of one specific dimension (or one of several)."""
+    dims = dim if isinstance(dim, tuple) else (dim,)
+    if q is not None and q.dimension not in dims:
+        want = " or ".join(d.value for d in dims)
+        raise UnitError(f"{field} must be {want}, got {q.dimension.value} ({q.unit})")
+
+
+def dimension_field(*dims: Dimension, required: bool = False):
+    """A Quantity field restricted to some dimensions; the restriction is published in the JSON Schema too.
+    Pair it with `require_dimension` in a validator for Python callers."""
+    extra = {"properties": {"unit": {"enum": units_of(*dims)}}}
+    if required:
+        return Field(json_schema_extra=extra)
+    return Field(default=None, json_schema_extra=extra)
+
+
+NUMERIC_TEXT = r"^\s*[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?\s*$"
+
+
+def _not_numeric(v: str) -> str:
+    if re.match(NUMERIC_TEXT, v):
+        raise ValueError(f"'{v}' looks like a number: send a Quantity with unit and basis")
+    return v
+
+
+# Free text where a quantity could be smuggled in as a string ("40"): a number written as text is rejected (C-06).
+NonNumericText = Annotated[str, Strict(), AfterValidator(_not_numeric),
+                           WithJsonSchema({"type": "string", "not": {"pattern": NUMERIC_TEXT}})]

@@ -88,3 +88,32 @@ def test_quantities_are_immutable():
     v = q(230, "V", "line_to_neutral")
     with pytest.raises(ValidationError):
         v.value = 240  # type: ignore[misc]
+
+
+@pytest.mark.parametrize("value", ["10", True, False, None, [10]])
+def test_value_must_be_a_real_number_not_text_or_boolean(value):
+    with pytest.raises(ValidationError):
+        q(value, "W", "rated")
+    assert Quantity.model_validate_json('{"value": 10, "unit": "W", "basis": "rated"}').value == 10.0
+
+
+@pytest.mark.parametrize("value, unit, basis", [
+    (-1, "m", "route"), (-1, "m", "conductor_loop"), (-0.5, "m", "design_allowance"),
+    (-100, "W", "rated"), (-100, "W", "connected"), (-1, "VA", "measured"), (-1, "mm2", None), (-3, "m2", None),
+    (-1, "lx", None), (-1, "lm", None), (-1, "K", None), (-50, "Hz", None)])
+def test_physically_non_negative_magnitudes_are_rejected_when_negative(value, unit, basis):
+    with pytest.raises(ValidationError):
+        q(value, unit, basis)
+
+
+def test_signs_stay_allowed_where_the_basis_defines_one():
+    assert q(-2.5, "m", "modeled").value == -2.5  # e.g. a basement elevation
+    assert q(-300, "var", "measured").value == -300  # reactive power sign convention
+    assert q(-5, "W", "measured").value == -5  # measured export
+    assert q(0, "m", "route").value == 0
+
+
+def test_milliohm_symbol_is_unambiguous():
+    assert q(15, "mOhm").to("ohm").value == pytest.approx(0.015)
+    with pytest.raises(ValidationError):
+        q(15, "mohm")
