@@ -28,6 +28,17 @@ export type Job = {
   message?: string | null
 }
 
+export type Artifact = {
+  artifact_id: string
+  file_format: string
+  file_name: string
+  sha256: string
+  size_bytes: number
+  package_id: string
+  snapshot_id: string
+  draft: boolean
+}
+
 export type ReviewItem = {
   code: string
   severity: 'info' | 'warning' | 'error' | 'blocker'
@@ -86,6 +97,29 @@ export const api = {
   },
   listReview(projectId: string) {
     return request<ReviewItem[]>(`/projects/${encodeURIComponent(projectId)}/review`)
+  },
+  listArtifacts(projectId: string) {
+    return request<Artifact[]>(`/projects/${encodeURIComponent(projectId)}/artifacts`)
+  },
+  async downloadArtifact(projectId: string, artifactId: string) {
+    const response = await fetch(
+      `${BASE}/projects/${encodeURIComponent(projectId)}/artifacts/${encodeURIComponent(artifactId)}/download`,
+      { headers: tenantHeaders({ Accept: 'application/octet-stream' }) },
+    )
+    if (!response.ok) {
+      let message = 'Artifact download failed'
+      let code = 'ARTIFACT_DOWNLOAD_FAILED'
+      try {
+        const body = await response.json()
+        const detail = typeof body.detail === 'object' && body.detail ? body.detail : body
+        message = detail.message || message
+        code = detail.code || code
+      } catch {
+        // keep generic download error
+      }
+      throw { status: response.status, code, message } satisfies ApiError
+    }
+    return response.blob()
   },
   createProject(input: { name: string; stage: Project['stage'] }) {
     return request<Project>('/projects', { method: 'POST', body: JSON.stringify(input) })
