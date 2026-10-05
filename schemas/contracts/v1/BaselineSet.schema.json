@@ -41,7 +41,8 @@
     },
     "authority_profile_id": {
       "title": "Authority Profile Id",
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "baseline_set_id": {
       "minLength": 1,
@@ -50,11 +51,13 @@
     },
     "bim_standard_id": {
       "title": "Bim Standard Id",
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "code_snapshot_id": {
       "title": "Code Snapshot Id",
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "hashes": {
       "additionalProperties": {
@@ -91,11 +94,13 @@
     },
     "template_set_id": {
       "title": "Template Set Id",
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     },
     "workflow_version": {
       "title": "Workflow Version",
-      "type": "string"
+      "type": "string",
+      "minLength": 1
     }
   },
   "required": [
