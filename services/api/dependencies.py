@@ -6,6 +6,7 @@ from typing import Annotated
 
 from fastapi import Header, HTTPException, status
 
+from services.api.artifacts import ArtifactIndex
 from services.api.config import ApiConfig
 from services.api.persistence import Store
 
@@ -18,6 +19,11 @@ def get_config() -> ApiConfig:
 @lru_cache(maxsize=1)
 def get_store() -> Store:
     return Store(get_config().database_path)
+
+
+@lru_cache(maxsize=1)
+def get_artifact_index() -> ArtifactIndex:
+    return ArtifactIndex(get_config().artifact_root)
 
 
 def require_tenant_id(
