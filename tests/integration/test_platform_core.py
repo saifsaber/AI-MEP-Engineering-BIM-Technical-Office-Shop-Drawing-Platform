@@ -91,7 +91,7 @@ class PlatformCoreTests(unittest.TestCase):
             ).fetchall()
         self.assertEqual(
             [row["migration_id"] for row in rows],
-            ["0001_speculative_core.sql", "0002_job_attempts.sql"],
+            ["0001_speculative_core.sql", "0002_job_attempts.sql", "0003_workflow_trace.sql"],
         )
 
     def test_revision_scope_and_parent_rule(self):
