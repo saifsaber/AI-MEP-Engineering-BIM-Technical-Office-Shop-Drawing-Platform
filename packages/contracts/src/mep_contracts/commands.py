@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .checks import Check, Outcome, Verification
 from .objects import NativeBinding, Point3
-from .quantities import Quantity
+from .quantities import Dimension, Quantity, require_dimension
 
 
 class BimOperation(str, Enum):
@@ -68,7 +68,12 @@ class CircuitInfo(BaseModel):
 
     circuit_id: str
     voltage: Quantity
-    phases: int
+    phases: int = Field(ge=1, le=3)
+
+    @model_validator(mode="after")
+    def _electrical(self) -> "CircuitInfo":
+        require_dimension(self.voltage, Dimension.VOLTAGE, "circuit.voltage")
+        return self
 
 
 class FamilyInfo(BaseModel):
@@ -77,8 +82,13 @@ class FamilyInfo(BaseModel):
     family_version_id: str
     type_ids: list[str]
     connector_voltage: Quantity | None = None
-    connector_phases: int | None = None
+    connector_phases: int | None = Field(default=None, ge=1, le=3)
     approved: bool = False
+
+    @model_validator(mode="after")
+    def _connector(self) -> "FamilyInfo":
+        require_dimension(self.connector_voltage, Dimension.VOLTAGE, "family.connector_voltage")
+        return self
 
 
 class ModelContext(BaseModel):
