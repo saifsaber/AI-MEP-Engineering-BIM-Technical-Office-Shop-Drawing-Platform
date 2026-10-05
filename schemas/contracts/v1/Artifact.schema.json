@@ -44,7 +44,8 @@
     "manifest_id": {
       "anyOf": [
         {
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
         {
           "type": "null"
@@ -76,6 +77,20 @@
         "type": "string"
       },
       "title": "Source Object Ids",
+      "type": "array"
+    },
+    "qa_check_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Qa Check Ids",
+      "type": "array"
+    },
+    "approval_refs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Approval Refs",
       "type": "array"
     }
   },

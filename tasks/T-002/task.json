@@ -33,6 +33,7 @@
     "Check envelope serialization/aggregation tests"
   ],
   "evidence": [
+    "reports/reviews/T-002.md",
     "handoffs/T-002.md",
     "packages/contracts/tests/test_checks.py",
     "packages/contracts/tests/test_commands.py",
@@ -43,5 +44,5 @@
   ],
   "risk": "medium",
   "lease_expires_at": null,
-  "next_action": "Independent review of the contracts (reports/reviews/T-002.md); then T-003/T-005/T-006/T-007 and E-002 can start"
+  "next_action": "Non-author independent re-review of T2-R01..R04 rework on chatgpt/review-t002-t011; verify only if contracts CI and repo-check are green"
 }

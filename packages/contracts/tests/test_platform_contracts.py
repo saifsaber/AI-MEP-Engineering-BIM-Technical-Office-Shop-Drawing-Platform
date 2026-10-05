@@ -96,6 +96,9 @@ def test_baseline_approval_needs_all_hashes_and_demo_is_never_professional():
                        non_regulatory_demo=True)
     assert not demo.professional_use_allowed
     with pytest.raises(ValidationError):
+        BaselineSet(**{**base, "code_snapshot_id": ""}, hashes=hashes,
+                    status=BaselineStatus.APPROVED, approved_by="eng", approved_at=T0)
+    with pytest.raises(ValidationError):
         ok.status = BaselineStatus.DRAFT  # approved baselines are immutable
 
 
@@ -105,8 +108,14 @@ def test_load_never_assumes_a_power_factor():
     with pytest.raises(ValidationError):
         Load(**common)
     Load(**common, power_factor=0.9)
+    Load(**common, power_factor=0.5, apparent_power=Quantity(value=20, unit="kVA", basis="connected"))
     with pytest.raises(ValidationError):
         Load(**common, apparent_power=Quantity(value=9, unit="kVA", basis="connected"))  # P > S is impossible
+    with pytest.raises(ValidationError):
+        Load(**common, apparent_power=Quantity(value=20, unit="kVA", basis="demand"))  # basis conflict
+    with pytest.raises(ValidationError):
+        Load(**common, power_factor=0.9,
+             apparent_power=Quantity(value=20, unit="kVA", basis="connected"))  # 10/20 != 0.9
     with pytest.raises(ValidationError):
         Load(**{**common, "active_power": Quantity(value=10, unit="kVA", basis="connected")}, power_factor=0.9)
 
@@ -125,3 +134,10 @@ def test_revision_space_job_artifact_rules():
     a = Artifact(artifact_id="art", project_id="p", revision_id="r1", kind="panel_schedule", file_format="XLSX",
                  sha256=H, size_bytes=1024)
     assert a.draft is True
+    with pytest.raises(ValidationError):
+        Artifact(artifact_id="issued-bad", project_id="p", revision_id="r1", kind="panel_schedule",
+                 file_format="XLSX", sha256=H, size_bytes=1024, draft=False)
+    issued = Artifact(artifact_id="issued-ok", project_id="p", revision_id="r1", kind="panel_schedule",
+                      file_format="XLSX", sha256=H, size_bytes=1024, draft=False, manifest_id="manifest-r1",
+                      qa_check_ids=["qa-current-1"], approval_refs=["approval-1"])
+    assert not issued.draft and issued.manifest_id == "manifest-r1"

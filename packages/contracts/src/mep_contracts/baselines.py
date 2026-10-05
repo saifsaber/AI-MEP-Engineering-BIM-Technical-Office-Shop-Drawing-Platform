@@ -21,11 +21,11 @@ class BaselineSet(BaseModel):
 
     baseline_set_id: str = Field(min_length=1)
     project_id: str = Field(min_length=1)
-    code_snapshot_id: str
-    authority_profile_id: str
-    template_set_id: str
-    bim_standard_id: str
-    workflow_version: str
+    code_snapshot_id: str = Field(min_length=1)
+    authority_profile_id: str = Field(min_length=1)
+    template_set_id: str = Field(min_length=1)
+    bim_standard_id: str = Field(min_length=1)
+    workflow_version: str = Field(min_length=1)
     hashes: dict[str, str] = Field(default_factory=dict)
     status: BaselineStatus = BaselineStatus.DRAFT
     approved_by: str | None = None

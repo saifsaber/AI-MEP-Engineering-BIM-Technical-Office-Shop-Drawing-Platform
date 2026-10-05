@@ -8,9 +8,9 @@ canonical engineering model, with AI as a bounded assistant inside versioned wor
 
 ## Status
 
-**Milestone M0 (architecture & governance): bootstrap in review.** The repository currently holds the source plan,
-requirements, decisions, roles, tasks and state. **No application code exists yet**, and nothing is verified. See
-[CURRENT_FOCUS.md](CURRENT_FOCUS.md) and [ROADMAP.md](ROADMAP.md).
+**Milestone M0 (architecture & governance): active.** Governance/bootstrap and repository-security work are verified;
+shared contracts are in independent re-review after targeted hardening. **No web application, backend service or
+engineering calculation engine exists yet.** See [CURRENT_FOCUS.md](CURRENT_FOCUS.md) and [ROADMAP.md](ROADMAP.md).
 
 ## Start here
 

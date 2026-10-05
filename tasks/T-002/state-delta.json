@@ -1,10 +1,13 @@
 {
-  "delta_id": "delta-T-002-01",
+  "delta_id": "delta-T-002-02",
   "task_id": "T-002",
-  "base_state_version": 7,
-  "transition": "ready -> in_progress -> in_review",
+  "base_state_version": 10,
+  "transition": "in_review -> changes_requested (T2-R01..R04) -> rework applied -> in_review",
   "evidence": [
-    "handoffs/T-002.md"
+    "reports/reviews/T-002.md",
+    "handoffs/T-002.md",
+    "packages/contracts/tests/test_platform_contracts.py",
+    "packages/contracts/tests/test_commands.py"
   ],
-  "created_at": "2026-10-05T16:03:24Z"
+  "created_at": "2026-10-05T16:42:41Z"
 }

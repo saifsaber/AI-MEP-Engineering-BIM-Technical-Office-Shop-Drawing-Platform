@@ -52,3 +52,14 @@ Exact versions: `packages/contracts/requirements-dev.lock`.
 ## Consequences
 Downstream tasks (T-003…T-009) import these models or validate against the published schemas. Changing a contract
 goes through the Architect/integrator and this compatibility check (AGENTS.md rule 3).
+
+## Independent-review hardening (T2-R01..R04)
+
+The first independent review tightened four unsafe representable states without adding engineering limits:
+- active/apparent power facts must share a basis, and a supplied power factor must agree with P/S;
+- electrical model-context voltage quantities and phase counts are validated at the boundary;
+- a non-draft artifact must carry manifest, QA-check and authorised-approval references;
+- baseline component identities and workflow version cannot be empty.
+
+The workflow layer remains responsible for proving QA freshness and approval authority; the contract only prevents an
+issued/non-draft artifact from existing with no evidence references at all.

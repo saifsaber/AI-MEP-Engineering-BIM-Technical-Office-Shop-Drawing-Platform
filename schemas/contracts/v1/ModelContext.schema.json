@@ -9,7 +9,9 @@
         },
         "phases": {
           "title": "Phases",
-          "type": "integer"
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
         },
         "voltage": {
           "$ref": "#/$defs/Quantity"
@@ -34,7 +36,9 @@
         "connector_phases": {
           "anyOf": [
             {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3
             },
             {
               "type": "null"
