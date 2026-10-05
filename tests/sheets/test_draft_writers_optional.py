@@ -31,7 +31,7 @@ class DraftWriterIntegrationTests(unittest.TestCase):
             dxf = ezdxf.readfile(root / "draft-plan.dxf")
             texts = [entity.dxf.text for entity in dxf.modelspace().query("TEXT")]
             self.assertTrue(any("DRAFT / NOT FOR ISSUE" in text for text in texts))
-            self.assertEqual(dxf.header.get("$CUSTOMPROPERTY"), snap.snapshot_id)
+            self.assertTrue(any(snap.snapshot_id in text for text in texts))
 
             self.assertTrue((root / "draft-summary.pdf").read_bytes().startswith(b"%PDF-"))
             with ZipFile(root / "draft-schedule.xlsx") as archive:
