@@ -14,6 +14,7 @@ All notable changes to this repository. Behaviour changes link their requirement
 
 ### Pending
 - Three small patches to vendored skills (blocked by the session permission check).
+- `dynblock.dll` audited (low risk, see `docs/skills/audits/dynblock-dll.md`); restoring it was blocked by the session permission check.
 
 ## 2026-10-05 — Skills catalog and DWG paths
 
