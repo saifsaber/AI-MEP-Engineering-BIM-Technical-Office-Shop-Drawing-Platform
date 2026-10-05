@@ -16,6 +16,11 @@ export function App() {
   const [baseline, setBaseline] = useState<BaselineSummary | null>(null)
   const [jobs, setJobs] = useState<Job[]>([])
   const [review, setReview] = useState<ReviewItem[]>([])
+  const [capabilityErrors, setCapabilityErrors] = useState<Record<'baseline' | 'jobs' | 'review', ApiError | null>>({
+    baseline: null,
+    jobs: null,
+    review: null,
+  })
   const [state, setState] = useState<LoadState>('idle')
   const [error, setError] = useState<ApiError | null>(null)
 
@@ -28,23 +33,33 @@ export function App() {
     setActiveProjectId(projectId)
     setState('loading')
     setError(null)
+    setCapabilityErrors({ baseline: null, jobs: null, review: null })
+
     try {
-      const [nextProject, nextBaseline, nextJobs, nextReview] = await Promise.all([
-        api.getProject(projectId),
+      const nextProject = await api.getProject(projectId)
+      setProject(nextProject)
+
+      const [baselineResult, jobsResult, reviewResult] = await Promise.allSettled([
         api.getBaseline(projectId),
         api.listJobs(projectId),
         api.listReview(projectId),
       ])
-      setProject(nextProject)
-      setBaseline(nextBaseline)
-      setJobs(nextJobs)
-      setReview(nextReview)
+
+      setBaseline(baselineResult.status === 'fulfilled' ? baselineResult.value : null)
+      setJobs(jobsResult.status === 'fulfilled' ? jobsResult.value : [])
+      setReview(reviewResult.status === 'fulfilled' ? reviewResult.value : [])
+      setCapabilityErrors({
+        baseline: baselineResult.status === 'rejected' ? baselineResult.reason as ApiError : null,
+        jobs: jobsResult.status === 'rejected' ? jobsResult.reason as ApiError : null,
+        review: reviewResult.status === 'rejected' ? reviewResult.reason as ApiError : null,
+      })
       setState('ready')
     } catch (e) {
       setProject(null)
       setBaseline(null)
       setJobs([])
       setReview([])
+      setCapabilityErrors({ baseline: null, jobs: null, review: null })
       setError(e as ApiError)
       setState('error')
     }
@@ -57,7 +72,8 @@ export function App() {
   }
 
   const blockers = useMemo(() => review.filter((item) => item.severity === 'blocker' || item.severity === 'error'), [review])
-  const gateStatus = blockers.length ? 'blocked' : 'ready'
+  const gateUnknown = Boolean(capabilityErrors.baseline || capabilityErrors.review || !baseline)
+  const gateStatus = blockers.length || gateUnknown ? 'blocked' : 'ready'
 
   return (
     <div className="app-shell">
@@ -120,13 +136,13 @@ export function App() {
                 <Metric
                   title={t(locale, 'baseline')}
                   value={baseline?.status ?? 'UNKNOWN'}
-                  meta={baseline?.non_regulatory_demo ? t(locale, 'nonRegDemo') : baseline?.baseline_set_id ?? '—'}
-                  tone={baseline?.status === 'APPROVED' && !baseline.non_regulatory_demo ? 'good' : 'warn'}
+                  meta={capabilityErrors.baseline ? `Unavailable · ${capabilityErrors.baseline.code}` : baseline?.non_regulatory_demo ? t(locale, 'nonRegDemo') : baseline?.baseline_set_id ?? '—'}
+                  tone={baseline?.status === 'APPROVED' && !baseline.non_regulatory_demo && !capabilityErrors.baseline ? 'good' : 'warn'}
                 />
                 <Metric
                   title={t(locale, 'review')}
                   value={gateStatus === 'ready' ? t(locale, 'ready') : t(locale, 'blocked')}
-                  meta={`${blockers.length} blocking findings`}
+                  meta={capabilityErrors.review ? `Review unavailable · ${capabilityErrors.review.code}` : `${blockers.length} blocking findings`}
                   tone={gateStatus === 'ready' ? 'good' : 'bad'}
                 />
               </section>
@@ -134,12 +150,12 @@ export function App() {
               <section className="workspace-grid">
                 <article className="panel">
                   <PanelHeader icon={<SquareActivity />} title={t(locale, 'imports')} />
-                  <JobList jobs={jobs} locale={locale} projectId={project.project_id} onRefresh={() => loadProject(project.project_id)} />
+                  <JobList jobs={jobs} error={capabilityErrors.jobs} locale={locale} projectId={project.project_id} onRefresh={() => loadProject(project.project_id)} />
                 </article>
 
                 <article className="panel">
                   <PanelHeader icon={<ShieldCheck />} title={t(locale, 'review')} />
-                  <ReviewList review={review} locale={locale} />
+                  <ReviewList review={review} error={capabilityErrors.review} locale={locale} />
                 </article>
               </section>
 
@@ -192,7 +208,8 @@ function ErrorPanel({ locale, error, retry }: { locale: Locale; error: ApiError 
   )
 }
 
-function JobList({ jobs, locale, projectId, onRefresh }: { jobs: Job[]; locale: Locale; projectId: string; onRefresh: () => void }) {
+function JobList({ jobs, error, locale, projectId, onRefresh }: { jobs: Job[]; error: ApiError | null; locale: Locale; projectId: string; onRefresh: () => void }) {
+  if (error) return <CapabilityError error={error} />
   if (!jobs.length) return <p className="muted">{t(locale, 'noJobs')}</p>
   return (
     <div className="stack-list">
@@ -224,7 +241,8 @@ function JobList({ jobs, locale, projectId, onRefresh }: { jobs: Job[]; locale: 
   )
 }
 
-function ReviewList({ review, locale }: { review: ReviewItem[]; locale: Locale }) {
+function ReviewList({ review, error, locale }: { review: ReviewItem[]; error: ApiError | null; locale: Locale }) {
+  if (error) return <CapabilityError error={error} />
   if (!review.length) return <p className="muted">{t(locale, 'noReview')}</p>
   return (
     <div className="stack-list">
@@ -243,8 +261,19 @@ function ReviewList({ review, locale }: { review: ReviewItem[]; locale: Locale }
   )
 }
 
-function StatusIcon({ status }: { status: Job['status'] }) {
-  if (status === 'SUCCEEDED') return <CheckCircle2 className="status-good" />
+function CapabilityError({ error }: { error: ApiError }) {
+  return (
+    <div className="capability-error" role="status">
+      <AlertTriangle />
+      <div>
+        <strong>Capability unavailable</strong>
+        <span>{error.code}: {error.message}</span>
+      </div>
+    </div>
+  )
+}
+
+function StatusIcon({ status }: { status: Job['status'] }) {  if (status === 'SUCCEEDED') return <CheckCircle2 className="status-good" />
   if (status === 'FAILED' || status === 'BLOCKED') return <XCircle className="status-bad" />
   return <LoaderCircle className={status === 'RUNNING' ? 'spin' : ''} />
 }
