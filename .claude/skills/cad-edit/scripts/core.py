@@ -63,16 +63,30 @@ def check_path(p, what):
     if len(os.path.abspath(p)) > MAXPATH:
         sys.exit(f"{what} path is {len(os.path.abspath(p))} chars; AutoCAD fails past ~260. Copy it somewhere short (e.g. {WORK}).")
 
+SECURELOAD_MARKER = "CADEDIT-SECURELOAD"
+
 def build_scr(lines, save=False):
-    # Project patch (T-011, S-03): SECURELOAD is stored in the user's AutoCAD profile, so remember the previous value
-    # and restore it at the end of the job instead of leaving the protection switched off.
+    # Project patch (T-011, S-03/S-10): SECURELOAD is stored in the user's AutoCAD profile, so remember the previous
+    # value and restore it at the end of the job, using the same command-line mechanism that set it, then print a
+    # marker with the value now in effect so run_core can tell whether the restore ran. Untested on a licensed host.
     body = ['(setq cadedit-prev-secureload (getvar "SECURELOAD"))',
             "SECURELOAD", "0", "FILEDIA 0", "CMDECHO 0", f'(load "{win(LIB)}")']
     body += lines
-    body.append('(if cadedit-prev-secureload (setvar "SECURELOAD" cadedit-prev-secureload))')
+    body.append('(if cadedit-prev-secureload (command "SECURELOAD" cadedit-prev-secureload))')
+    body.append(f'(progn (princ (strcat "\\n{SECURELOAD_MARKER} " (itoa (getvar "SECURELOAD")))) (princ))')
     if save:
         body.append("QSAVE")
     return "\r\n".join(body) + "\r\n"
+
+def secureload_warning(out):
+    """None if the restore marker shows a non-zero SECURELOAD, otherwise a warning for the user."""
+    m = re.search(rf"{SECURELOAD_MARKER} (\d+)", out)
+    if m and m.group(1) != "0":
+        return None
+    if m:
+        return "WARN: SECURELOAD is 0 after the job (it was 0 before, or the restore failed). Check it in AutoCAD."
+    return ("WARN: SECURELOAD restore not confirmed (the job stopped early or a command consumed the restore line). "
+            "Set SECURELOAD back in AutoCAD (default 1).")
 
 def run_core(dwg, scr_text, readonly=False, timeout=600, tag="job"):
     timeout = TIMEOUT_OVERRIDE or timeout
@@ -99,9 +113,14 @@ def run_core(dwg, scr_text, readonly=False, timeout=600, tag="job"):
         # kill only the console this call started (and its children), never other AutoCAD processes
         subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)], capture_output=True)
         sweep_side_files(cwd, plog0)
-        sys.exit(f"accoreconsole timed out after {timeout}s (killed). Check the script for a prompt that waits for input.")
+        sys.exit(f"accoreconsole timed out after {timeout}s (killed). Check the script for a prompt that waits for input. "
+                 "SECURELOAD was not restored: set it back in AutoCAD (default 1).")
     sweep_side_files(cwd, plog0)
     out = (so + se).decode("utf-8", "replace").replace("\x00", "")
+    if SECURELOAD_MARKER in scr_text:
+        w = secureload_warning(out)
+        if w:
+            print(w)
     return out, time.time() - t0, scr
 
 def sweep_side_files(cwd, plog0):

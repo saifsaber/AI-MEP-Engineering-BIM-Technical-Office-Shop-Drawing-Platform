@@ -13,7 +13,8 @@
     "docs/integrations/",
     "docs/adr/ADR-0006-third-party-skills-and-reuse-first.md",
     "scripts/repo_check.py",
-    ".gitignore"
+    ".gitignore",
+    ".github/workflows/repo-check.yml"
   ],
   "base_commit": "d90b2a1",
   "dependencies": [],
@@ -31,5 +32,5 @@
   ],
   "risk": "medium",
   "lease_expires_at": null,
-  "next_action": "Re-review of S-01..S-08 and R-15/R-17 fixes; S-04 scope of G-04 awaits Saif"
+  "next_action": "Reviewer confirms the S-09 fix (shallow-clone handling + fetch-depth 0, depth-1 run recorded); S-10 stays open until tested on an AutoCAD host"
 }

@@ -5,6 +5,8 @@
   "licence": "MIT",
   "priority": 2,
   "approved_by": "Saif (chat, 2026-10-05)",
-  "removed_or_changed": [],
+  "removed_or_changed": [
+    "Not committed: 'PowerWorld/IEEE 39 bus.pwd' is excluded by the upstream nested .gitignore (*.pwd), so it is not in this repository; fetch it from upstream at the pinned commit if a PowerWorld case needs it. tests/data/powerworld/ACTIVSg200.pwd is tracked (the upstream .gitignore re-includes it). (T-011 S-12)"
+  ],
   "vetting_notes": "MCP servers for grid-analysis tools. Network use found: localhost port checks for a local dashboard only. Commercial tools it wraps need their own licences."
 }

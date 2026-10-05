@@ -8,10 +8,13 @@ Validates the operational memory described in docs/source-plan (plan v2.0, pp. 7
   * PROJECT_STATE.json agrees with the task files, ADRs and the PERMISSIONS grant log
   * the source PDF matches its recorded SHA-256
   * required governance files exist and relative Markdown links are not broken
-  * no obvious secrets are committed
-  * vendored third-party skills carry a licence and PROVENANCE.json, and contain no Claude settings, active MCP
-    configs, unaudited prebuilt binaries (hash must match an audited_binaries entry), or files over 10 MB
-    (25 MB for reference PDFs)
+  * task base commits exist (needs full git history; skipped with a warning in a shallow or non-git checkout)
+  * no obvious secrets are committed (scans files git would commit; every file when git is unavailable)
+  * vendored third-party skills carry a licence and PROVENANCE.json, and contain no Claude settings, instruction
+    files (any case), active MCP configs, symlinks, unaudited prebuilt binaries (by suffix or magic bytes; the hash
+    must match an audited_binaries entry), risky frontmatter (allowed-tools Bash/network/"*", hooks,
+    permissionMode), or files over 10 MB (25 MB for reference PDFs)
+  * our own .claude settings, agents and commands, and any root .mcp.json, do not widen permissions
 
 Usage:
   python3 scripts/repo_check.py            # check, exit 1 on any failure
@@ -40,10 +43,15 @@ SOURCE_PDF = "docs/source-plan/AI-MEP-Platform-Master-Plan-AR-v2.pdf"
 # covers it too; our own Markdown link check skips it (upstream docs use their own layout).
 VENDORED_DIRS = ("third_party", ".claude/skills")
 VENDOR_ROOT = "third_party/skills"
-FORBIDDEN_VENDORED_NAMES = {".mcp.json", "CLAUDE.md", "CLAUDE.local.md", "AGENTS.md", "hooks.json"}
+# Compared case-insensitively: case-insensitive file systems load claude.md as CLAUDE.md.
+FORBIDDEN_VENDORED_NAMES = {".mcp.json", "claude.md", "claude.local.md", "agents.md", "hooks.json"}
 # Binaries/archives/bytecode are unreviewable as text: allowed only with a matching audited_binaries hash.
+# They are recognised by suffix and by magic bytes (a binary without a suffix is still a binary).
 AUDIT_REQUIRED_SUFFIXES = {".exe", ".dll", ".so", ".dylib", ".pyc", ".pyo", ".whl", ".jar", ".zip", ".gz", ".tgz", ".7z"}
+BINARY_MAGIC = (b"MZ", b"\x7fELF", b"\xfe\xed\xfa\xce", b"\xfe\xed\xfa\xcf", b"\xce\xfa\xed\xfe", b"\xcf\xfa\xed\xfe",
+                b"\xca\xfe\xba\xbe", b"PK\x03\x04", b"\x1f\x8b", b"7z\xbc\xaf")
 RISKY_SKILL_TOOLS = {"Bash", "WebFetch", "WebSearch", "Write", "Edit", "MultiEdit", "NotebookEdit"}
+RISKY_ALLOW = re.compile(r"^\s*(\*|Bash|WebFetch|WebSearch|mcp__)")
 BINARY_SUFFIXES = {".pdf", ".png", ".jpg", ".jpeg", ".gif", ".dll", ".exe", ".zip", ".pwd"}
 STARTED_STATUSES = {"ready", "in_progress", "in_review", "changes_requested", "verified"}
 ACTIVE_OR_DONE_STATUSES = {"in_progress", "in_review", "changes_requested", "verified"}
@@ -58,10 +66,16 @@ SECRET_PATTERNS = [
 ]
 
 errors: list[str] = []
+warnings: list[str] = []
 
 
 def fail(msg: str) -> None:
     errors.append(msg)
+
+
+def warn(msg: str) -> None:
+    if msg not in warnings:
+        warnings.append(msg)
 
 
 def load_json(rel: str):
@@ -170,6 +184,10 @@ def check_requirements_and_tasks() -> tuple[dict, dict]:
                     fail(f"task {tid}: status {status} requires tasks/{tid}/{name}")
             if task["base_commit"] is None:
                 fail(f"task {tid}: status {status} requires base_commit")
+            elif git_history() != "full":
+                where = "shallow clone" if git_history() == "shallow" else "not a git checkout"
+                warn(f"base_commit existence not checked ({where}); it needs full history "
+                     "(CI checks out with fetch-depth: 0)")
             elif not git_commit_exists(task["base_commit"]):
                 fail(f"task {tid}: base_commit {task['base_commit']} is not a commit in this repository")
         if status == "verified":
@@ -202,13 +220,43 @@ def check_requirements_and_tasks() -> tuple[dict, dict]:
     return reqs, tasks
 
 
-def git_commit_exists(ref: str) -> bool:
+def git(*args: str) -> subprocess.CompletedProcess | None:
     try:
-        res = subprocess.run(["git", "-C", str(ROOT), "cat-file", "-e", f"{ref}^{{commit}}"],
-                             capture_output=True, timeout=20)
+        return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, timeout=20)
     except (OSError, subprocess.SubprocessError):
-        return True  # git unavailable: cannot check, do not fail
-    return res.returncode == 0
+        return None  # git unavailable
+
+
+_history: str | None = None
+
+
+def git_history() -> str:
+    """'full', 'shallow' (e.g. CI's default depth-1 checkout) or 'none' (git missing, or ROOT is not the checkout
+    root, e.g. an extracted archive). Base commits can only be proven missing with full history."""
+    global _history
+    if _history is None:
+        res = git("rev-parse", "--show-toplevel", "--is-shallow-repository")
+        lines = res.stdout.decode().split() if res and res.returncode == 0 else []
+        if len(lines) != 2 or Path(lines[0]).resolve() != ROOT:
+            _history = "none"
+        else:
+            _history = "shallow" if lines[1] == "true" else "full"
+    return _history
+
+
+def git_commit_exists(ref: str) -> bool:
+    res = git("cat-file", "-e", f"{ref}^{{commit}}")
+    return res is not None and res.returncode == 0
+
+
+def repo_files() -> list[Path]:
+    """Files that can be committed: tracked plus untracked-but-not-ignored (so a local .venv or .env is skipped).
+    Without git, every file under ROOT except .git."""
+    res = git("ls-files", "-z", "--cached", "--others", "--exclude-standard")
+    if res is not None and res.returncode == 0 and git_history() != "none":
+        paths = {ROOT / p for p in res.stdout.decode("utf-8", "replace").split("\0") if p}
+        return sorted(p for p in paths if p.is_file())
+    return sorted(p for p in ROOT.rglob("*") if ".git" not in p.relative_to(ROOT).parts and p.is_file())
 
 
 def registry_roles() -> set[str]:
@@ -302,9 +350,9 @@ def is_vendored(path: Path) -> bool:
     return any(rel == d or rel.startswith(d + "/") for d in VENDORED_DIRS)
 
 
-def check_markdown_links() -> None:
-    for md in ROOT.rglob("*.md"):
-        if ".git" in md.parts or is_vendored(md):
+def check_markdown_links(files: list[Path]) -> None:
+    for md in files:
+        if md.suffix != ".md" or is_vendored(md):
             continue
         for target in LINK.findall(md.read_text(encoding="utf-8")):
             if re.match(r"^[a-z]+:", target):
@@ -313,9 +361,9 @@ def check_markdown_links() -> None:
                 fail(f"{md.relative_to(ROOT)}: broken link -> {target}")
 
 
-def check_secrets() -> None:
-    for path in ROOT.rglob("*"):
-        if ".git" in path.parts or not path.is_file() or path.suffix.lower() in BINARY_SUFFIXES:
+def check_secrets(files: list[Path]) -> None:
+    for path in files:
+        if path.suffix.lower() in BINARY_SUFFIXES:
             continue
         try:
             text = path.read_text(encoding="utf-8")
@@ -360,13 +408,16 @@ def check_vendored() -> None:
         if not base.is_dir():
             continue
         for path in base.rglob("*"):
+            rel = path.relative_to(ROOT)
+            if path.is_symlink():
+                fail(f"{rel}: symlink in vendored content (copy the file, or remove it)")
+                continue
             if not path.is_file():
                 continue
-            rel = path.relative_to(ROOT)
-            if path.name in FORBIDDEN_VENDORED_NAMES:
+            if path.name.lower() in FORBIDDEN_VENDORED_NAMES:
                 fail(f"{rel}: '{path.name}' would be loaded as instructions/config; rename it (e.g. *.upstream.md, *.example)")
             suffix = path.suffix.lower()
-            if suffix in AUDIT_REQUIRED_SUFFIXES:
+            if suffix in AUDIT_REQUIRED_SUFFIXES or has_binary_magic(path):
                 digest = hashlib.sha256(path.read_bytes()).hexdigest()
                 if digest not in audited:
                     fail(f"{rel}: binary/archive/bytecode without a matching audited_binaries entry (sha256 {digest})")
@@ -374,37 +425,75 @@ def check_vendored() -> None:
             if is_settings and (path.parent.name == ".claude" or d == ".claude/skills"
                                 or path.parent.parent == root):
                 fail(f"{rel}: vendored Claude/plugin settings file is not allowed (rename to *.example)")
-            if path.name == "SKILL.md":
-                risky = skill_risky_tools(path)
-                if risky and (d == ".claude/skills" or str(rel) not in recorded_risks):
-                    fail(f"{rel}: allowed-tools pre-approves {sorted(risky)}")
+            if path.name == "SKILL.md" and (d == ".claude/skills" or str(rel) not in recorded_risks):
+                for problem in frontmatter_problems(path, "allowed-tools"):
+                    fail(f"{rel}: {problem}")
             limit = MAX_REFERENCE_PDF_BYTES if path.suffix.lower() == ".pdf" else MAX_FILE_BYTES
             if path.stat().st_size > limit:
                 fail(f"{rel}: larger than {limit // (1024 * 1024)} MB")
 
 
-def skill_risky_tools(path: Path) -> set[str]:
-    """Tools pre-approved in a SKILL.md frontmatter `allowed-tools` field that bypass permission prompts."""
+def has_binary_magic(path: Path) -> bool:
+    try:
+        with path.open("rb") as f:
+            head = f.read(4)
+    except OSError:
+        return False
+    return any(head.startswith(m) for m in BINARY_MAGIC)
+
+
+def frontmatter_problems(path: Path, tools_key: str) -> list[str]:
+    """Frontmatter fields of an auto-loaded skill, command or agent that widen what it may do without a prompt:
+    risky pre-approved tools (or "*"), hooks, or a permission mode."""
     text = path.read_text(encoding="utf-8", errors="replace")
-    if not text.startswith("---"):
-        return set()
-    front = text.split("---", 2)[1] if text.count("---") >= 2 else ""
-    m = re.search(r"^allowed-tools:(.*?)(?=^\S|\Z)", front, re.M | re.S)
-    if not m:
-        return set()
-    names = set(re.findall(r"[A-Za-z]+", m.group(1)))
-    return names & RISKY_SKILL_TOOLS
+    if not text.startswith("---") or text.count("---") < 2:
+        return []
+    front = text.split("---", 2)[1]
+    problems = []
+    m = re.search(rf"^{tools_key}:(.*?)(?=^\S|\Z)", front, re.M | re.S)
+    if m:
+        risky = set(re.findall(r"[A-Za-z]+", m.group(1))) & RISKY_SKILL_TOOLS
+        if "*" in re.sub(r"\([^)]*\)", "", m.group(1)):  # a bare "*" (all tools), not a glob such as Read(docs/**)
+            risky.add("*")
+        if risky:
+            verb = "pre-approves" if tools_key == "allowed-tools" else "grants"
+            problems.append(f"{tools_key} {verb} {sorted(risky)}")
+    for key in ("hooks", "permissionMode"):
+        if re.search(rf"^{key}\s*:", front, re.M):
+            problems.append(f"frontmatter sets '{key}'")
+    return problems
 
 
 def check_project_settings() -> None:
-    """Our own auto-loaded Claude settings may never disable permission prompts."""
+    """Our own auto-loaded Claude config may never disable permission prompts, run hooks, pre-approve shell/network
+    tools or activate MCP servers; such changes go through PERMISSIONS.md."""
+    if (ROOT / ".mcp.json").exists():
+        fail(".mcp.json: an active project MCP config needs an owner grant in PERMISSIONS.md")
     for name in ("settings.json", "settings.local.json"):
         path = ROOT / ".claude" / name
-        if path.is_file():
-            text = path.read_text(encoding="utf-8")
-            for bad in ("bypassPermissions", "dontAsk", "Bash(*)", '"Bash"'):
-                if bad in text:
-                    fail(f".claude/{name}: contains '{bad}'; permission changes go through PERMISSIONS.md")
+        if not path.is_file():
+            continue
+        text = path.read_text(encoding="utf-8")
+        for bad in ("bypassPermissions", "dontAsk", "Bash(*)", '"Bash"'):
+            if bad in text:
+                fail(f".claude/{name}: contains '{bad}'; permission changes go through PERMISSIONS.md")
+        try:
+            data = json.loads(text)
+        except json.JSONDecodeError as exc:
+            fail(f".claude/{name}: not valid JSON ({exc})")
+            continue
+        perms = data.get("permissions") or {}
+        risky = [a for a in perms.get("allow") or [] if isinstance(a, str) and RISKY_ALLOW.match(a)]
+        if risky:
+            fail(f".claude/{name}: permissions.allow pre-approves {risky}")
+        for key in ("hooks", "enableAllProjectMcpServers", "enabledMcpjsonServers", "apiKeyHelper"):
+            if data.get(key):
+                fail(f".claude/{name}: sets '{key}'")
+    for sub, tools_key in (("agents", "tools"), ("commands", "allowed-tools")):
+        base = ROOT / ".claude" / sub
+        for path in sorted(base.rglob("*.md")) if base.is_dir() else []:
+            for problem in frontmatter_problems(path, tools_key):
+                fail(f"{path.relative_to(ROOT)}: {problem}")
 
 
 def check_state_deltas(state: dict | None) -> None:
@@ -455,11 +544,14 @@ def main() -> int:
     check_state(tasks)
     if "--render" in sys.argv:
         render_coverage(reqs)
-    check_markdown_links()
-    check_secrets()
+    files = repo_files()
+    check_markdown_links(files)
+    check_secrets(files)
     check_vendored()
     check_project_settings()
     check_state_deltas(load_json("PROJECT_STATE.json"))
+    for w in warnings:
+        print(f"repo_check: warning: {w}")
     if errors:
         print(f"repo_check: {len(errors)} problem(s)")
         for e in errors:
