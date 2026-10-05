@@ -16,7 +16,8 @@ Status: **speculative implementation only**. T-009 remains `planned` until T-008
 - XLSX schedule with visible DRAFT / NOT FOR ISSUE header;
 - SHA-256 and byte size for every artifact;
 - pinned writer dependency proposal and reuse-first notes;
-- pure manifest tests plus optional writer integration/reopen tests.
+- versioned template semantic-vs-visual change detection: visual-only keeps the calculation run; semantic change requires a new run;
+- pure manifest/template tests plus optional writer integration/reopen tests.
 
 ## Honesty boundary
 The writer dependencies are intentionally **not installed** in this branch. Therefore:
@@ -32,4 +33,5 @@ This task produces draft artifacts only. It does not satisfy the T-002 non-draft
 3. run writer integration/reopen tests;
 4. bind the snapshot to verified T-002/T-008 objects/results;
 5. confirm counts and snapshot IDs across all files;
-6. independent documentation/QA review before T-009 verification.
+6. preserve template semantic hashes in the final package context so semantic migrations cannot reuse stale calculation runs;
+7. independent documentation/QA review before T-009 verification.
