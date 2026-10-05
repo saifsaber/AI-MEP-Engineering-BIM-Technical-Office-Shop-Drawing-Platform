@@ -20,7 +20,7 @@ verified until T-003 is verified.
 - Reuse-first research notes in `docs/product/T004_REUSE_NOTES.md`.
 
 ## Important honesty boundary
-The UI can compile only after the free OSS dependencies in `apps/web/package.json` are installed/pinned under the project dependency policy.
+The UI can compile only after the free OSS dependencies in `apps/web/package.json` are installed; their requested versions are pinned exactly in the manifest under the project dependency policy.
 No dependency install was performed in this speculative branch, so Playwright/build are **not claimed PASS** yet.
 
 T-004 acceptance still requires:
