@@ -20,7 +20,6 @@ All remain speculative until their dependency/review gates are satisfied.
 ## Added by T-010 preflight
 
 - `tests/e2e/test_speculative_vertical_slice.py`
-- `tests/e2e/spec_api_server.py`
 - `tests/e2e/browser_smoke.py`
 - `tests/e2e/README.md`
 - `reports/preflight/T010_REUSE_FIRST.md`
@@ -28,7 +27,7 @@ All remain speculative until their dependency/review gates are satisfied.
 
 ## Test status
 
-The vertical/unit/browser commands are documented in `tests/e2e/README.md`.
+The vertical/unit/browser commands are documented in `tests/e2e/README.md`. The browser path now uses the real speculative T-003 FastAPI candidate rather than a test-only API bridge.
 Do not infer PASS from source review. The current authoring container could not clone this private repository, so local integrated execution
 was not available there. Existing GitHub repo-check/contracts workflows are separate governance/contract evidence, not T-010 E2E evidence.
 
