@@ -1,0 +1,10 @@
+# Speculative T-003 local API dependencies. Not installed by this branch.
+# Licences reviewed from upstream repositories on 2026-10-05:
+# fastapi 0.142.2 - MIT
+# uvicorn 0.54.0 - BSD-3-Clause
+# python-multipart 0.0.32 - Apache-2.0
+# httpx 0.28.1 - BSD-3-Clause (test client)
+fastapi==0.142.2
+uvicorn==0.54.0
+python-multipart==0.0.32
+httpx==0.28.1
