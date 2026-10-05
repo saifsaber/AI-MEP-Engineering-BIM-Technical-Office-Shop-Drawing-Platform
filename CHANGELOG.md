@@ -2,6 +2,16 @@
 
 All notable changes to this repository. Behaviour changes link their requirement IDs.
 
+## 2026-10-05 — Skills catalog and DWG paths
+
+### Added
+- `docs/skills/SKILLS_CATALOG.md`: 13 GitHub skill sources vetted (licence, hooks, settings, scripts, network,
+  injection, hidden Unicode), ranked into priorities 1–3 plus not-copyable sources.
+- `docs/integrations/DWG_PATHS.md`: which tools can read vs really edit DWG; input for D-04/E-009.
+
+### Not done
+- Copying the skills into the repository was blocked by the session permission check; it waits for Saif's approval.
+
 ## 2026-10-05 — M0 bootstrap (T-001 / E-001, in review)
 
 ### Added

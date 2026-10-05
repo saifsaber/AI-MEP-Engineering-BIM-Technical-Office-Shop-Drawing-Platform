@@ -36,8 +36,14 @@ Record every grant with its scope. Never store secret values here.
 |---|---|---|---|
 | 2026-10-05 | Saif (chat) | Download the v2.0 Master Plan PDF from Google Drive into this repository | Session request "download the pdf" |
 | 2026-10-05 | Saif (chat) | Read the whole plan and set up the repository with requirements, decision records, status log and first-stage tasks (T-001) on branch `claude/wizardly-wright-8akva3` | Session reply "yes" |
+| 2026-10-05 | Saif (chat) | Keep all useful skills found on GitHub in the repository, prioritised, removing only truly dangerous parts (blocked by the session permission check; see Pending) | Session message about keeping all skills |
 | 2026-10-05 | Saif (chat) | Look for skills/plugins that could help the project (suggestions only; installation is Saif's action) | Session request "use any skill on GitHub could help you with this project" |
 
 ## Pending approvals
+
+- **Vendoring third-party agent skills** (requested by Saif in chat, 2026-10-05): the session's automatic permission
+  check blocked copying external code into the repository as "untrusted code integration". The import waits until
+  Saif allows it in the session's permission settings. What would be imported, and why, is in
+  [docs/skills/SKILLS_CATALOG.md](docs/skills/SKILLS_CATALOG.md).
 
 See [docs/decisions/OWNER_DECISIONS.md](docs/decisions/OWNER_DECISIONS.md) (D-01..D-08). None has been granted yet.
