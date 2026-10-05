@@ -2,6 +2,13 @@
 
 All notable changes to this repository. Behaviour changes link their requirement IDs.
 
+## 2026-10-05 — T-011 verified; T-002 review returned changes_requested
+
+- T-011 `verified` by the second re-review at `fa0cb32`. S-10 stays open until tested on an AutoCAD host; S-14/S-15
+  (low) go to a follow-up task. CI is green for both workflows.
+- T-002 review (`reports/reviews/T-002.md`): C-01..C-15, two high (circuit check fails open; split copies loads,
+  approvals and As-Built status). No invented engineering limits were found.
+
 ## 2026-10-05 — T-011 re-review fixes (S-09..S-12)
 
 - `repo_check.py` no longer fails in CI's shallow clone: base commits are checked only with full history (warning

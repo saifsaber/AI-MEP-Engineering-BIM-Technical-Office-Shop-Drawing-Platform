@@ -25,7 +25,7 @@
   "dependencies": [
     "T-001"
   ],
-  "status": "in_review",
+  "status": "changes_requested",
   "acceptance_tests": [
     "JSON Schema + compatibility tests",
     "objectId round-trip test",
@@ -43,5 +43,5 @@
   ],
   "risk": "medium",
   "lease_expires_at": null,
-  "next_action": "Independent review of the contracts (reports/reviews/T-002.md); then T-003/T-005/T-006/T-007 and E-002 can start"
+  "next_action": "Fix review findings C-01..C-15 (reports/reviews/T-002.md); C-01/C-02 high block verification"
 }

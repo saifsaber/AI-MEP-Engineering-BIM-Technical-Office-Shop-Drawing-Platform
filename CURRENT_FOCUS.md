@@ -1,6 +1,6 @@
 # CURRENT_FOCUS
 
-View of [PROJECT_STATE.json](PROJECT_STATE.json) (state_version 9, 2026-10-05). Do not edit by hand once the
+View of [PROJECT_STATE.json](PROJECT_STATE.json) (state_version 11, 2026-10-05). Do not edit by hand once the
 aggregator exists.
 
 **Milestone:** M0 · architecture & governance.
@@ -8,14 +8,15 @@ aggregator exists.
 **Done**
 - T-001 / E-001 · `verified`: the plan imported into repository governance
   ([review and re-review](reports/reviews/T-001.md), [handoff](handoffs/T-001.md)).
+- T-011 · `verified`: vetted third-party skills, reuse-first method, vendored-content checks
+  ([reviews](reports/reviews/T-011.md), [handoff](handoffs/T-011.md)). Open: S-10 (`cad-edit` SECURELOAD restore is
+  untested on a licensed AutoCAD host, so do not use it on real drawings yet) and the low follow-ups S-14/S-15.
 
 **Active**
-- T-002 · `in_review`: shared contracts in `packages/contracts` and `schemas/contracts/v1`
-  ([handoff](handoffs/T-002.md), [ADR-0007](docs/adr/ADR-0007-contracts-and-units.md)). Waiting for the independent review.
-- T-011 · `in_review`: the security re-review accepted S-01..S-08 and asked for S-09 (the base-commit check failed
-  in CI's shallow clone). S-09..S-12 are fixed and 30 policy probes pass one by one; waiting for the reviewer to
-  confirm. S-10 (SECURELOAD restore) stays untested until an AutoCAD host is available
-  ([review](reports/reviews/T-011.md), [handoff](handoffs/T-011.md)). Package installs follow grant G-07.
+- T-002 · `changes_requested`: the independent review ([report](reports/reviews/T-002.md)) found C-01..C-15. The two
+  high ones block verification: the circuit check fails open for `AssignCircuit`, and `split` copies loads, approvals
+  and As-Built status. Rework in progress ([handoff](handoffs/T-002.md),
+  [ADR-0007](docs/adr/ADR-0007-contracts-and-units.md)).
 
 **Blocked, and why**
 - T-003, T-005, T-006 and T-007 wait for T-002 to be verified (p.97). T-004 waits for T-002 and cannot be verified

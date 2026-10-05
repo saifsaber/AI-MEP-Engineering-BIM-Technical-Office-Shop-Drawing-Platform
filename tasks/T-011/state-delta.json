@@ -1,12 +1,10 @@
 {
-  "delta_id": "delta-T-011-03",
+  "delta_id": "delta-T-011-04",
   "task_id": "T-011",
-  "base_state_version": 8,
-  "transition": "in_review -> changes_requested (re-review S-09) -> rework applied -> in_review",
+  "base_state_version": 9,
+  "transition": "in_review -> verified (second re-review at fa0cb32)",
   "evidence": [
-    "reports/reviews/T-011.md",
-    "handoffs/T-011.md",
-    "scripts/repo_check_probes.py"
+    "reports/reviews/T-011.md"
   ],
-  "created_at": "2026-10-05T16:22:37Z"
+  "created_at": "2026-10-05T21:17:32Z"
 }

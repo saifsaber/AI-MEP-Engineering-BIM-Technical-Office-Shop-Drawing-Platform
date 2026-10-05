@@ -1,6 +1,6 @@
 {
   "task_id": "T-011",
-  "updated_at": "2026-10-05T16:22:37Z",
+  "updated_at": "2026-10-05T21:17:32Z",
   "changed_files": [
     "third_party/skills/",
     ".claude/skills/",
@@ -13,5 +13,5 @@
     ".gitignore"
   ],
   "running_operations": [],
-  "safe_reentry_point": "Re-review fixes (S-09..S-12) and probe tool committed; next: reviewer confirms S-09"
+  "safe_reentry_point": "Verified by the second re-review at fa0cb32; nothing running"
 }

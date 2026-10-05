@@ -1,17 +1,17 @@
 {
   "schema_version": "2.0",
   "plan_version": "2.0",
-  "state_version": 9,
-  "current_phase": "M0: T-002 shared contracts in review; T-011 S-09 fix awaiting reviewer confirmation",
+  "state_version": 11,
+  "current_phase": "M0: T-002 shared contracts in rework after review (C-01..C-15)",
   "current_milestone": "M0",
   "integration_commit": null,
   "completed_tasks": [
     "E-001",
-    "T-001"
+    "T-001",
+    "T-011"
   ],
   "active_tasks": [
-    "T-002",
-    "T-011"
+    "T-002"
   ],
   "blocked_tasks": [],
   "dependencies": {
@@ -82,12 +82,13 @@
   },
   "last_agent": "PROJECT ORCHESTRATOR AGENT",
   "last_verified": {
-    "commit": "5b80862",
+    "commit": "fa0cb32",
     "commands": [
-      "python3 scripts/repo_check.py --render"
+      "python3 scripts/repo_check.py",
+      "python3 -B scripts/repo_check_probes.py"
     ],
     "evidence_paths": [
-      "reports/reviews/T-001.md"
+      "reports/reviews/T-011.md"
     ]
   },
   "decisions": [
@@ -109,15 +110,16 @@
     "G-07"
   ],
   "known_issues": [
-    "T-011: S-09 fixed (awaiting reviewer confirmation); S-10 SECURELOAD restore untested without an AutoCAD host",
-    "Owner decisions D-01..D-08 pending; production capabilities stay blocked, synthetic DEMO_NON_REGULATORY work may proceed",
-    "Contracts exist (T-002, in review); no services, UI or engines yet"
+    "T-002 changes_requested: C-01 (circuit check fails open) and C-02 (split copies loads/approvals/As-Built) are high",
+    "T-011 limit: S-10 SECURELOAD restore untested on a licensed AutoCAD host; cad-edit not for real drawings until tested",
+    "T-011 follow-up: S-14/S-15 low checker hardening (frontmatter BOM/quoted keys, more settings keys, MSI/WASM magic, UTF-16 secrets)",
+    "Owner decisions D-01..D-08 pending; production capabilities stay blocked, synthetic DEMO_NON_REGULATORY work may proceed"
   ],
   "next_tasks": [
-    "Independent review of T-002",
-    "Reviewer confirms T-011 S-09 fix, then T-011 verified",
+    "T-002 rework (C-01..C-15), then re-review",
     "Then T-003, T-005, T-006, T-007 and E-002 (after T-002 verified)",
-    "Owner decisions D-01, D-02, D-07"
+    "Follow-up task for S-14/S-15",
+    "Owner decisions D-01, D-02, D-04, D-07"
   ],
   "important_notes": [
     "Source PDF sha256 f8b768c83a9ba6510096b9710a12ec1db65c265e3228ab75cda067c2f39b2e2e is pinned",
@@ -133,7 +135,9 @@
     "delta-E-001-02",
     "delta-T-011-02",
     "delta-T-002-01",
-    "delta-T-011-03"
+    "delta-T-011-03",
+    "delta-T-011-04",
+    "delta-T-002-02"
   ],
-  "updated_at": "2026-10-05T16:22:37Z"
+  "updated_at": "2026-10-05T21:17:32Z"
 }

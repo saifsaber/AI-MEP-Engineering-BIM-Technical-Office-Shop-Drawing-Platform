@@ -1,6 +1,6 @@
 {
   "task_id": "T-002",
-  "updated_at": "2026-10-05T16:15:19Z",
+  "updated_at": "2026-10-05T21:17:32Z",
   "changed_files": [
     "packages/contracts/",
     "schemas/contracts/",
@@ -10,5 +10,5 @@
     "AGENTS.md"
   ],
   "running_operations": [],
-  "safe_reentry_point": "Contracts, 20 schemas, 70 tests, mutation check, ADR-0007, CI and handoff committed; next: independent review"
+  "safe_reentry_point": "Review at fa0cb32 returned changes_requested (C-01..C-15); rework not started"
 }
