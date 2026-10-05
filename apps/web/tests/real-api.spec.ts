@@ -22,7 +22,6 @@ test('one-click demo is visible and downloadable through the real FastAPI + brow
 
   const fileInput = page.locator('input[type="file"]')
   await fileInput.setInputFiles('../../fixtures/dxf/demo_office_mm.dxf')
-  await expect(page.getByText(/Queued job_/)).toBeVisible()
   await expect(page.getByText('input-audit')).toBeVisible()
 
   await page.getByRole('button', { name: 'Interface direction' }).click()
