@@ -14,6 +14,7 @@ from workers.workflow_engine import (
     WorkflowError,
     WorkflowRegistry,
     WorkflowStep,
+    execute_step,
     validate_workflow,
 )
 
@@ -81,6 +82,26 @@ class WorkflowEngineTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(WorkflowError, "CLASS_A_AI_FORBIDDEN"):
             validate_workflow(bad, TOOLS)
+
+    def test_known_schedule_and_voltage_drop_steps_never_invoke_ai(self):
+        local_tools = {
+            "schedule": ToolSpec("schedule", False, echo),
+            "voltage-drop": ToolSpec("voltage-drop", False, echo),
+        }
+        schedule = WorkflowStep("schedule", ExecutionClass.A, "schedule", (), "STOP")
+        voltage_drop = WorkflowStep("vd", ExecutionClass.A, "voltage-drop", (), "STOP")
+        schedule_result = execute_step(schedule, local_tools, {"rows": 4})
+        vd_result = execute_step(voltage_drop, local_tools, {"route_m": 12.0})
+        self.assertFalse(schedule_result.ai_invoked)
+        self.assertFalse(vd_result.ai_invoked)
+
+    def test_human_class_requires_explicit_approval_before_execution(self):
+        local_tools = {"approval-action": ToolSpec("approval-action", False, echo)}
+        step = WorkflowStep("issue", ExecutionClass.D, "approval-action", (), "STOP")
+        with self.assertRaisesRegex(WorkflowError, "HUMAN_APPROVAL_REQUIRED"):
+            execute_step(step, local_tools, {"package": "draft"})
+        approved = execute_step(step, local_tools, {"package": "draft"}, human_approved=True)
+        self.assertFalse(approved.ai_invoked)
 
     def test_workflow_version_is_immutable(self):
         registry = WorkflowRegistry()
