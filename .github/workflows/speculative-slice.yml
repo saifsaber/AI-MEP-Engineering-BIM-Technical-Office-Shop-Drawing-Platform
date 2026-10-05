@@ -75,6 +75,7 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       MEP_API_DB_PATH: /tmp/mep-browser-e2e.sqlite
+      MEP_ARTIFACT_ROOT: /tmp/mep-browser-artifacts
       MEP_API_CORS_ORIGINS: http://127.0.0.1:5173
       VITE_API_BASE_URL: http://127.0.0.1:8000
       VITE_TENANT_ID: tenant-demo
@@ -86,8 +87,24 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Install pinned local API dependencies
-        run: python -m pip install -r services/api/requirements-api.lock
+      - name: Install pinned local API and publishing dependencies
+        run: |
+          python -m pip install -r services/api/requirements-api.lock
+          python -m pip install -r services/publishing/requirements-draft.lock
+      - name: Run one-click demo twice and prove idempotent reuse
+        run: |
+          PYTHONPATH=. python scripts/speculative_one_click_demo.py             --db "$MEP_API_DB_PATH"             --artifact-root "$MEP_ARTIFACT_ROOT"             --tenant tenant-demo             --project project-demo-e2e > /tmp/demo-first.json
+          PYTHONPATH=. python scripts/speculative_one_click_demo.py             --db "$MEP_API_DB_PATH"             --artifact-root "$MEP_ARTIFACT_ROOT"             --tenant tenant-demo             --project project-demo-e2e > /tmp/demo-second.json
+          python - <<'PY'
+          import json
+          first=json.load(open('/tmp/demo-first.json'))
+          second=json.load(open('/tmp/demo-second.json'))
+          assert first['status'] == 'SUCCEEDED', first
+          assert second['status'] == 'REUSED', second
+          assert first['job_id'] == second['job_id']
+          assert len(first['artifacts']) == len(second['artifacts']) == 3
+          assert {a['artifact_id'] for a in first['artifacts']} == {a['artifact_id'] for a in second['artifacts']}
+          PY
       - name: Start speculative FastAPI boundary
         run: |
           python -m uvicorn services.api.app:app --host 127.0.0.1 --port 8000 > /tmp/mep-api.log 2>&1 &
