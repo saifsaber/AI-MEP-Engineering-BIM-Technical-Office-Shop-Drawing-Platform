@@ -1,0 +1,32 @@
+{
+  "id": "T-009",
+  "objective": "Draft outputs (DXF/PDF/XLSX) linked to model IDs + package manifest",
+  "requirement_ids": [
+    "REQ-C09",
+    "REQ-C17",
+    "REQ-C18",
+    "REQ-C32",
+    "REQ-005"
+  ],
+  "owner": "SHEET / DOCUMENTATION AGENT + BOQ / SCHEDULE AGENT",
+  "owned_paths": [
+    "engines/sheets/",
+    "engines/quantities/",
+    "services/publishing/",
+    "tests/sheets/"
+  ],
+  "base_commit": null,
+  "dependencies": [
+    "T-008"
+  ],
+  "status": "planned",
+  "acceptance_tests": [
+    "Counts and snapshot IDs agree across files",
+    "Files reopen",
+    "Draft watermark"
+  ],
+  "evidence": [],
+  "risk": "medium",
+  "lease_expires_at": null,
+  "next_action": "After T-008"
+}

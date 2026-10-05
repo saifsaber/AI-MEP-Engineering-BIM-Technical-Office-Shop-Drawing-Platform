@@ -1,0 +1,27 @@
+{
+  "id": "E-008",
+  "objective": "One-click demo + restart/cancel/retry tests",
+  "requirement_ids": [
+    "REQ-001",
+    "REQ-008"
+  ],
+  "owner": "TEST / EVAL AGENT",
+  "owned_paths": [
+    "tests/e2e/",
+    "scripts/"
+  ],
+  "base_commit": null,
+  "dependencies": [
+    "E-003",
+    "E-004",
+    "E-007"
+  ],
+  "status": "planned",
+  "acceptance_tests": [
+    "No duplicate results; output visible/downloadable from UI"
+  ],
+  "evidence": [],
+  "risk": "medium",
+  "lease_expires_at": null,
+  "next_action": "Child of T-010"
+}

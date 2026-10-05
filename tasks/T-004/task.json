@@ -1,0 +1,29 @@
+{
+  "id": "T-004",
+  "objective": "UI: project + stage + baseline + upload + progress + review screens on real APIs",
+  "requirement_ids": [
+    "REQ-C32",
+    "REQ-001"
+  ],
+  "owner": "PRODUCT / UX AGENT + FRONTEND AGENT",
+  "owned_paths": [
+    "apps/web/",
+    "tests/ui/",
+    "docs/product/"
+  ],
+  "base_commit": null,
+  "dependencies": [
+    "T-002"
+  ],
+  "status": "planned",
+  "acceptance_tests": [
+    "Real API calls, no hardcoded results",
+    "Empty/loading/blocked/failed/stale states",
+    "Arabic RTL + English identifiers",
+    "Playwright E2E"
+  ],
+  "evidence": [],
+  "risk": "medium",
+  "lease_expires_at": null,
+  "next_action": "After T-002; integrates with T-003"
+}

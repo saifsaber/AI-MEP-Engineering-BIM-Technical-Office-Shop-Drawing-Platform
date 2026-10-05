@@ -1,0 +1,27 @@
+{
+  "id": "E-005",
+  "objective": "Synthetic office DXF import + geometry preview",
+  "requirement_ids": [
+    "REQ-002"
+  ],
+  "owner": "CAD / DWG ENGINE AGENT",
+  "owned_paths": [
+    "fixtures/dxf/",
+    "engines/input/",
+    "adapters/dxf/"
+  ],
+  "base_commit": null,
+  "dependencies": [
+    "E-002"
+  ],
+  "status": "planned",
+  "acceptance_tests": [
+    "Scale confirmation",
+    "Rooms with IDs",
+    "Invalid input -> clear report"
+  ],
+  "evidence": [],
+  "risk": "medium",
+  "lease_expires_at": null,
+  "next_action": "Child of T-005"
+}

@@ -1,0 +1,23 @@
+name: repo-check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  governance:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate governance, schemas, links, source hash and secrets
+        run: python3 scripts/repo_check.py
+      - name: Coverage table is up to date
+        run: |
+          python3 scripts/repo_check.py --render
+          git diff --exit-code requirements/COVERAGE.md

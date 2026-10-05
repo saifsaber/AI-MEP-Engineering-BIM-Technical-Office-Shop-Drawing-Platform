@@ -1,0 +1,38 @@
+{
+  "id": "T-006",
+  "objective": "Codes/Authority: demo DEMO_NON_REGULATORY pack, jurisdiction/profile/template contracts, source backlog, two-gate schema tests",
+  "requirement_ids": [
+    "REQ-C10",
+    "REQ-C11",
+    "REQ-C12",
+    "REQ-C13",
+    "REQ-C14",
+    "REQ-C15",
+    "REQ-C16",
+    "REQ-C17",
+    "REQ-C18"
+  ],
+  "owner": "CODES / JURISDICTION AGENT + AUTHORITY SUBMISSION AGENT",
+  "owned_paths": [
+    "rules/",
+    "jurisdictions/",
+    "authorities/",
+    "engines/rules/",
+    "schemas/rules/"
+  ],
+  "base_commit": null,
+  "dependencies": [
+    "T-001"
+  ],
+  "status": "planned",
+  "acceptance_tests": [
+    "Unknown context blocks professional mode",
+    "Fake clause -> CODE_VERIFICATION_REQUIRED",
+    "Approved baseline immutable",
+    "Engineering vs package gates separate"
+  ],
+  "evidence": [],
+  "risk": "medium",
+  "lease_expires_at": null,
+  "next_action": "Can start after T-001 verified; real packs blocked on D-01"
+}

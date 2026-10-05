@@ -1,0 +1,879 @@
+{
+  "schema_version": "Requirements.v1",
+  "source": "docs/source-plan/AI-MEP-Platform-Master-Plan-AR-v2.pdf",
+  "plan_version": "2.0",
+  "note": "Coverage map of the plan, not a claim of implementation. 'verified' needs real evidence on an integration commit.",
+  "requirements": [
+    {
+      "id": "REQ-C01",
+      "group": "consolidated",
+      "title": "Complete product definition; no disconnected design/shop/BIM/calc parts",
+      "source_pages": [
+        9,
+        10,
+        108
+      ],
+      "milestones": [
+        "M0",
+        "M1",
+        "M6"
+      ],
+      "tasks": [
+        "T-001",
+        "T-002",
+        "T-010"
+      ],
+      "acceptance": "One canonical object visible in UI, calc, CAD and BIM binding with the same objectId (core acceptance gate p.32).",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C02",
+      "group": "consolidated",
+      "title": "Formats and BIM as first-class from M0 (DWG/DXF/RVT/RFA/IFC/NWC/NWD/PDF/XLSX/CSV/DWF)",
+      "source_pages": [
+        32,
+        33,
+        34
+      ],
+      "milestones": [
+        "M0",
+        "M4",
+        "M5",
+        "M7"
+      ],
+      "tasks": [
+        "T-002",
+        "T-005",
+        "T-007",
+        "E-009"
+      ],
+      "acceptance": "FormatCapability matrix per format/direction/host version; no active import/export button before its gate passes.",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C03",
+      "group": "consolidated",
+      "title": "Project stages and stage-dependent behaviour (Concept ... As-Built)",
+      "source_pages": [
+        17,
+        44,
+        65
+      ],
+      "milestones": [
+        "M0",
+        "M1",
+        "M7"
+      ],
+      "tasks": [
+        "T-002",
+        "T-003"
+      ],
+      "acceptance": "StagePolicy enforced; projectStage and fileFormat separate fields; issuing a shop package without a computed route is rejected.",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C04",
+      "group": "consolidated",
+      "title": "Two branches: Design Engineering + Technical Office/BIM/Shop on one foundation",
+      "source_pages": [
+        10,
+        40,
+        59,
+        60
+      ],
+      "milestones": [
+        "M0",
+        "M4",
+        "M5",
+        "M7"
+      ],
+      "tasks": [
+        "T-002",
+        "T-007"
+      ],
+      "acceptance": "Both branches write change sets through domain services to the same versioned snapshot.",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C05",
+      "group": "consolidated",
+      "title": "Deterministic BIM/Revit engine (intent -> validated command -> transaction -> readback)",
+      "source_pages": [
+        28,
+        36,
+        37
+      ],
+      "milestones": [
+        "M0",
+        "M4"
+      ],
+      "tasks": [
+        "T-002",
+        "T-007"
+      ],
+      "acceptance": "Contract test: valid command passes; deleted host, unknown unit, incompatible circuit fail; dry run leaves file hash unchanged.",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C06",
+      "group": "consolidated",
+      "title": "Family intelligence and content management",
+      "source_pages": [
+        38,
+        81
+      ],
+      "milestones": [
+        "M0",
+        "M4",
+        "M7"
+      ],
+      "tasks": [
+        "T-007"
+      ],
+      "acceptance": "GUID mismatch with same name, type/instance binding error, voltage mismatch and unsupported version are rejected.",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C07",
+      "group": "consolidated",
+      "title": "Design-to-Shop calculation continuity (actual route drives length and recalculation)",
+      "source_pages": [
+        39,
+        101
+      ],
+      "milestones": [
+        "M3",
+        "M4",
+        "M5"
+      ],
+      "tasks": [
+        "T-008"
+      ],
+      "acceptance": "Changing only route length re-runs calc, updates BOQ/schedules without new circuit, blocks issue while stale.",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C08",
+      "group": "consolidated",
+      "title": "Engineering object lifecycle (stable objectId, facets, split/merge lineage)",
+      "source_pages": [
+        25,
+        26
+      ],
+      "milestones": [
+        "M0",
+        "M1"
+      ],
+      "tasks": [
+        "T-002",
+        "T-003"
+      ],
+      "acceptance": "Identity persists across stages and model reloads; expectedRevision prevents lost updates.",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C09",
+      "group": "consolidated",
+      "title": "Revision management and change propagation",
+      "source_pages": [
+        28,
+        42
+      ],
+      "milestones": [
+        "M1",
+        "M5"
+      ],
+      "tasks": [
+        "T-002",
+        "T-009"
+      ],
+      "acceptance": "Wall change, room delete, link move, no-op revision and user conflict tests; counts computed from unique affected IDs.",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C10",
+      "group": "consolidated",
+      "title": "Jurisdiction, codes and engineering standards core context",
+      "source_pages": [
+        46,
+        55
+      ],
+      "milestones": [
+        "M0",
+        "M1",
+        "M6"
+      ],
+      "tasks": [
+        "T-006"
+      ],
+      "acceptance": "Professional calculation without approved baseline fails with a clear message; agents consume the unified context via contract tests.",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C11",
+      "group": "consolidated",
+      "title": "Requirement hierarchy and requirement types; no last-wins precedence",
+      "source_pages": [
+        29,
+        47
+      ],
+      "milestones": [
+        "M0",
+        "M6"
+      ],
+      "tasks": [
+        "T-006"
+      ],
+      "acceptance": "Synthetic client-vs-authority conflict blocks and escalates; two compatible conditions apply together.",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C12",
+      "group": "consolidated",
+      "title": "Code versions and immutable code baselines",
+      "source_pages": [
+        25,
+        48
+      ],
+      "milestones": [
+        "M0",
+        "M6"
+      ],
+      "tasks": [
+        "T-006"
+      ],
+      "acceptance": "Replaying a historical project recovers the same baseline; editing an approved baseline is rejected.",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C13",
+      "group": "consolidated",
+      "title": "Rule traceability and compliance matrices",
+      "source_pages": [
+        50,
+        69
+      ],
+      "milestones": [
+        "M3",
+        "M6"
+      ],
+      "tasks": [
+        "T-006",
+        "T-008"
+      ],
+      "acceptance": "Unit tests distinguish unknown data, measured failure and not-applicable; matrix never averages failures away.",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C14",
+      "group": "consolidated",
+      "title": "Anti-hallucination policy: CODE VERIFICATION REQUIRED",
+      "source_pages": [
+        29,
+        49
+      ],
+      "milestones": [
+        "M0",
+        "M1",
+        "M6"
+      ],
+      "tasks": [
+        "T-006"
+      ],
+      "acceptance": "Seeded fake clause and unverified source produce CODE_VERIFICATION_REQUIRED and block affected publishing.",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C15",
+      "group": "consolidated",
+      "title": "Global architecture, deep regional rollout (KSA, then UAE, Egypt, ...)",
+      "source_pages": [
+        51,
+        95
+      ],
+      "milestones": [
+        "M0",
+        "M6",
+        "M8"
+      ],
+      "tasks": [
+        "T-006"
+      ],
+      "acceptance": "Unsupported jurisdiction allows file upload but blocks professional claims; no hidden fallback to another country.",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C16",
+      "group": "consolidated",
+      "title": "Authority / utility / civil-defence submission requirements engine",
+      "source_pages": [
+        52,
+        65
+      ],
+      "milestones": [
+        "M0",
+        "M6"
+      ],
+      "tasks": [
+        "T-006"
+      ],
+      "acceptance": "One project with utility and civil-defence packages; completing one does not make the other READY.",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C17",
+      "group": "consolidated",
+      "title": "Submission Template Engine with template versions and migration",
+      "source_pages": [
+        53,
+        101
+      ],
+      "milestones": [
+        "M5",
+        "M6"
+      ],
+      "tasks": [
+        "T-006",
+        "T-009"
+      ],
+      "acceptance": "Visual template edit keeps calculationRunId; semantic change creates a new run.",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C18",
+      "group": "consolidated",
+      "title": "Engineering compliance vs authority package completeness (two gates)",
+      "source_pages": [
+        29,
+        54
+      ],
+      "milestones": [
+        "M6"
+      ],
+      "tasks": [
+        "T-006",
+        "T-009"
+      ],
+      "acceptance": "Engineering PASS but missing form stays blocked regardless of % completeness; no submission without receipt.",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C19",
+      "group": "consolidated",
+      "title": "31 build roles with full role contracts",
+      "source_pages": [
+        77,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89
+      ],
+      "milestones": [
+        "M0"
+      ],
+      "tasks": [
+        "T-001"
+      ],
+      "acceptance": "docs/roles/ROLE_REGISTRY.md lists all 31 roles with the inherited 12-field contract.",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C20",
+      "group": "consolidated",
+      "title": "Context and token efficiency (CONTEXT_INDEX, task packets)",
+      "source_pages": [
+        78,
+        90
+      ],
+      "milestones": [
+        "M0"
+      ],
+      "tasks": [
+        "T-001"
+      ],
+      "acceptance": "Every role has a CONTEXT_INDEX entry; task packets list context_refs and the security summary.",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C21",
+      "group": "consolidated",
+      "title": "Vendor-neutral project continuity (resume from repo, not chat)",
+      "source_pages": [
+        92,
+        93
+      ],
+      "milestones": [
+        "M0"
+      ],
+      "tasks": [
+        "T-001",
+        "T-010"
+      ],
+      "acceptance": "A fresh agent resumes a task from repository state with verified commands (REQ-011).",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C22",
+      "group": "consolidated",
+      "title": "Executable, versioned Workflow Engine",
+      "source_pages": [
+        29,
+        63,
+        64,
+        65
+      ],
+      "milestones": [
+        "M0",
+        "M1"
+      ],
+      "tasks": [
+        "T-002",
+        "T-003"
+      ],
+      "acceptance": "Workflow validator rejects cycles, missing tools and missing failure paths; running runs keep their version.",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C23",
+      "group": "consolidated",
+      "title": "Execution classes A/B/C/D per atomic step",
+      "source_pages": [
+        66,
+        72
+      ],
+      "milestones": [
+        "M1",
+        "M2"
+      ],
+      "tasks": [
+        "T-003"
+      ],
+      "acceptance": "Instrumentation proves known schedule and VD suite never call AI; unsafe proposal rejected.",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C24",
+      "group": "consolidated",
+      "title": "Workflow Recorder / Process Intelligence and Engineering Decision Ledger",
+      "source_pages": [
+        68,
+        69
+      ],
+      "milestones": [
+        "M1"
+      ],
+      "tasks": [
+        "T-003"
+      ],
+      "acceptance": "Append-only traces with refs and hashes; selecting an element reaches intent, rule, run and decision.",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C25",
+      "group": "consolidated",
+      "title": "AI-to-rule promotion (never automatic)",
+      "source_pages": [
+        70,
+        101
+      ],
+      "milestones": [
+        "M8"
+      ],
+      "tasks": [],
+      "acceptance": "Repeated accepted pattern that fails holdout is rejected; no production pack update.",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C26",
+      "group": "consolidated",
+      "title": "Workflow Knowledge Base",
+      "source_pages": [
+        71,
+        78
+      ],
+      "milestones": [
+        "M1",
+        "M8"
+      ],
+      "tasks": [],
+      "acceptance": "KnowledgeEntry schema with status lifecycle; revocation produces an impact report.",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C27",
+      "group": "consolidated",
+      "title": "AI cost / token governance",
+      "source_pages": [
+        72,
+        102
+      ],
+      "milestones": [
+        "M1",
+        "M6"
+      ],
+      "tasks": [
+        "T-003"
+      ],
+      "acceptance": "Usage records per invocation, disjoint denominators, budgets and hard caps.",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C28",
+      "group": "consolidated",
+      "title": "All 36 core modules registered with boundaries",
+      "source_pages": [
+        20,
+        21,
+        22,
+        23
+      ],
+      "milestones": [
+        "M0"
+      ],
+      "tasks": [
+        "T-001",
+        "T-002"
+      ],
+      "acceptance": "docs/architecture/MODULES.md lists 36 modules with owner paths and contracts.",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C29",
+      "group": "consolidated",
+      "title": "Software + engines dependency-gated build order",
+      "source_pages": [
+        94,
+        95,
+        96,
+        97
+      ],
+      "milestones": [
+        "M0"
+      ],
+      "tasks": [
+        "T-001"
+      ],
+      "acceptance": "ROADMAP.md encodes M0-M11 gates; tasks only become ready when dependencies are verified.",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C30",
+      "group": "consolidated",
+      "title": "Master Build Prompt integrated (all 10 parts)",
+      "source_pages": [
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118
+      ],
+      "milestones": [
+        "M0"
+      ],
+      "tasks": [
+        "T-001"
+      ],
+      "acceptance": "MASTER.md and AGENTS.md carry the prompt's invariants; repo_check enforces the governance files exist.",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C31",
+      "group": "consolidated",
+      "title": "Repository as operational memory",
+      "source_pages": [
+        73,
+        74,
+        78
+      ],
+      "milestones": [
+        "M0"
+      ],
+      "tasks": [
+        "T-001"
+      ],
+      "acceptance": "Governance files, state, tasks, handoffs and ADRs exist and are validated by scripts/repo_check.py.",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C32",
+      "group": "consolidated",
+      "title": "Final end-state user flow and outputs",
+      "source_pages": [
+        13,
+        44,
+        54,
+        61
+      ],
+      "milestones": [
+        "M2",
+        "M6",
+        "M7"
+      ],
+      "tasks": [
+        "T-004",
+        "T-009",
+        "T-010"
+      ],
+      "acceptance": "End-to-end journey from create project to issued package and As-Built evidence.",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-C33",
+      "group": "consolidated",
+      "title": "Comprehensive zero-to-end handoff",
+      "source_pages": [
+        2,
+        108,
+        125
+      ],
+      "milestones": [
+        "M0"
+      ],
+      "tasks": [
+        "T-001"
+      ],
+      "acceptance": "Final delivery list tracked in ROADMAP release gate; every handoff is resumable.",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-001",
+      "group": "traceability",
+      "title": "Usable application",
+      "source_pages": [
+        99
+      ],
+      "milestones": [
+        "M1",
+        "M2"
+      ],
+      "tasks": [
+        "T-004",
+        "T-010",
+        "E-004",
+        "E-008"
+      ],
+      "acceptance": "E2E create/import/edit/review/export after restart",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-002",
+      "group": "traceability",
+      "title": "Correct units/model",
+      "source_pages": [
+        99
+      ],
+      "milestones": [
+        "M2"
+      ],
+      "tasks": [
+        "T-005",
+        "E-005"
+      ],
+      "acceptance": "mm/m/feet fixtures and nested transforms; unknown scale blocked",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-003",
+      "group": "traceability",
+      "title": "Engineering calculations",
+      "source_pages": [
+        99
+      ],
+      "milestones": [
+        "M3",
+        "M4"
+      ],
+      "tasks": [
+        "T-008",
+        "E-006"
+      ],
+      "acceptance": "Independent golden numbers + boundary/negative tests",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-004",
+      "group": "traceability",
+      "title": "Native CAD",
+      "source_pages": [
+        99
+      ],
+      "milestones": [
+        "M5"
+      ],
+      "tasks": [
+        "E-009"
+      ],
+      "acceptance": "Open/edit/plot in declared AutoCAD version; loss report",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-005",
+      "group": "traceability",
+      "title": "Consistent deliverables",
+      "source_pages": [
+        99
+      ],
+      "milestones": [
+        "M2",
+        "M6"
+      ],
+      "tasks": [
+        "T-009",
+        "E-007"
+      ],
+      "acceptance": "Manifest, IDs and counts match across plans/schedules/reports",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-006",
+      "group": "traceability",
+      "title": "Safe issue workflow",
+      "source_pages": [
+        99
+      ],
+      "milestones": [
+        "M6"
+      ],
+      "tasks": [],
+      "acceptance": "Unapproved/stale/blocked revision cannot be issued",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-007",
+      "group": "traceability",
+      "title": "AI containment",
+      "source_pages": [
+        99
+      ],
+      "milestones": [
+        "M4",
+        "M6"
+      ],
+      "tasks": [],
+      "acceptance": "Injection, invalid schema and unauthorized tool calls denied",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-008",
+      "group": "traceability",
+      "title": "Resilient jobs",
+      "source_pages": [
+        99
+      ],
+      "milestones": [
+        "M1",
+        "M6"
+      ],
+      "tasks": [
+        "T-003",
+        "E-008"
+      ],
+      "acceptance": "Kill/restart/retry/cancel; no duplicate paid job submission",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-009",
+      "group": "traceability",
+      "title": "Tenant isolation",
+      "source_pages": [
+        99
+      ],
+      "milestones": [
+        "M6"
+      ],
+      "tasks": [
+        "T-003"
+      ],
+      "acceptance": "Cross-project/tenant auth tests for API/storage/RAG/cache",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-010",
+      "group": "traceability",
+      "title": "CAD/BIM revisions",
+      "source_pages": [
+        99
+      ],
+      "milestones": [
+        "M4",
+        "M7"
+      ],
+      "tasks": [],
+      "acceptance": "IDs preserved; conflicts shown; stale propagation correct",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-011",
+      "group": "traceability",
+      "title": "Agent handoff",
+      "source_pages": [
+        99
+      ],
+      "milestones": [
+        "M0"
+      ],
+      "tasks": [
+        "T-001",
+        "T-010"
+      ],
+      "acceptance": "Fresh agent resumes task from repo with verified state",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-012",
+      "group": "traceability",
+      "title": "Deployment/recovery",
+      "source_pages": [
+        99
+      ],
+      "milestones": [
+        "M6"
+      ],
+      "tasks": [],
+      "acceptance": "Staging install, backup restore, rollback drill",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-013",
+      "group": "traceability",
+      "title": "Advanced electrical",
+      "source_pages": [
+        99
+      ],
+      "milestones": [
+        "M8"
+      ],
+      "tasks": [],
+      "acceptance": "Per-system capability gate and expert sign-off",
+      "status": "planned"
+    },
+    {
+      "id": "REQ-014",
+      "group": "traceability",
+      "title": "Complete MEP scope",
+      "source_pages": [
+        99
+      ],
+      "milestones": [
+        "M9",
+        "M10",
+        "M11"
+      ],
+      "tasks": [],
+      "acceptance": "Per-discipline calculations/UI/export/coordination acceptance",
+      "status": "planned"
+    }
+  ]
+}

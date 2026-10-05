@@ -1,0 +1,27 @@
+{
+  "id": "E-002",
+  "objective": "Contracts: Project/Revision/Space/Load/Job/Artifact",
+  "requirement_ids": [
+    "REQ-C08"
+  ],
+  "owner": "SOFTWARE ARCHITECT AGENT",
+  "owned_paths": [
+    "schemas/core/",
+    "schemas/building/",
+    "schemas/electrical/"
+  ],
+  "base_commit": null,
+  "dependencies": [
+    "E-001",
+    "T-002"
+  ],
+  "status": "planned",
+  "acceptance_tests": [
+    "Schema tests",
+    "units/revision conflict state"
+  ],
+  "evidence": [],
+  "risk": "medium",
+  "lease_expires_at": null,
+  "next_action": "Child of T-002"
+}

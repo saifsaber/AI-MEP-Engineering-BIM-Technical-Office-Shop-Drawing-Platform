@@ -1,0 +1,25 @@
+{
+  "id": "E-009",
+  "objective": "DWG sample + licence/runtime proposal (feasibility spike)",
+  "requirement_ids": [
+    "REQ-C02",
+    "REQ-004"
+  ],
+  "owner": "CAD / DWG ENGINE AGENT",
+  "owned_paths": [
+    "docs/integrations/",
+    "reports/spikes/"
+  ],
+  "base_commit": null,
+  "dependencies": [
+    "E-001"
+  ],
+  "status": "planned",
+  "acceptance_tests": [
+    "Native round-trip evidence OR named blocker + alternative"
+  ],
+  "evidence": [],
+  "risk": "high",
+  "lease_expires_at": null,
+  "next_action": "Needs D-04 decision before any licensed tooling"
+}

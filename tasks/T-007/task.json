@@ -1,0 +1,31 @@
+{
+  "id": "T-007",
+  "objective": "BIM/Family: content manifest, intent/command validator, real-host spike (separate from fake unit tests)",
+  "requirement_ids": [
+    "REQ-C02",
+    "REQ-C04",
+    "REQ-C05",
+    "REQ-C06"
+  ],
+  "owner": "BIM / REVIT ENGINE AGENT + REVIT FAMILY / CONTENT AGENT",
+  "owned_paths": [
+    "engines/bim/",
+    "adapters/revit/",
+    "domain/content/",
+    "schemas/families/",
+    "tests/revit/"
+  ],
+  "base_commit": null,
+  "dependencies": [
+    "T-002"
+  ],
+  "status": "planned",
+  "acceptance_tests": [
+    "Command validator: 1 valid + 3 invalid cases",
+    "Place/readback/rollback on licensed host OR explicit BLOCKED gate"
+  ],
+  "evidence": [],
+  "risk": "high",
+  "lease_expires_at": null,
+  "next_action": "Native part blocked on D-04 (Revit host/licence); validator can proceed after T-002"
+}

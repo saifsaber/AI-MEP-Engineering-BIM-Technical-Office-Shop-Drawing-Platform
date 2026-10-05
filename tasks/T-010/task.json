@@ -1,0 +1,37 @@
+{
+  "id": "T-010",
+  "objective": "End-to-end browser demo + crash/retry + handoff to another role; integration gate",
+  "requirement_ids": [
+    "REQ-C01",
+    "REQ-C21",
+    "REQ-C32",
+    "REQ-001",
+    "REQ-011"
+  ],
+  "owner": "TEST / EVAL AGENT + INDEPENDENT REVIEW AGENT + PROJECT ORCHESTRATOR AGENT",
+  "owned_paths": [
+    "tests/e2e/",
+    "reports/",
+    "handoffs/"
+  ],
+  "base_commit": null,
+  "dependencies": [
+    "T-003",
+    "T-004",
+    "T-005",
+    "T-006",
+    "T-007",
+    "T-008",
+    "T-009"
+  ],
+  "status": "planned",
+  "acceptance_tests": [
+    "UI -> real engine -> outputs",
+    "State acceptance tied to actual commit",
+    "Fresh agent resumes from repo"
+  ],
+  "evidence": [],
+  "risk": "medium",
+  "lease_expires_at": null,
+  "next_action": "Integration gate for the first cycle"
+}

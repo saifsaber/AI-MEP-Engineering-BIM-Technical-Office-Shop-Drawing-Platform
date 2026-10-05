@@ -1,0 +1,24 @@
+{
+  "id": "E-001",
+  "objective": "Import plan: REQ IDs, state, permissions, ADRs (electrical journey view of T-001)",
+  "requirement_ids": [
+    "REQ-C29",
+    "REQ-011"
+  ],
+  "owner": "PROJECT ORCHESTRATOR AGENT",
+  "owned_paths": [
+    "requirements/",
+    "tasks/"
+  ],
+  "base_commit": null,
+  "dependencies": [],
+  "status": "in_review",
+  "acceptance_tests": [
+    "Each requirement has milestone/owner/test",
+    "Blockers visible"
+  ],
+  "evidence": [],
+  "risk": "low",
+  "lease_expires_at": null,
+  "next_action": "Reviewed together with T-001"
+}

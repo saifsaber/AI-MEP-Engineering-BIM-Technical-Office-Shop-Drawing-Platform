@@ -1,0 +1,31 @@
+{
+  "id": "T-005",
+  "objective": "Synthetic office DXF + reference spaces/transforms; input audit and loss report",
+  "requirement_ids": [
+    "REQ-C02",
+    "REQ-002"
+  ],
+  "owner": "CAD / DWG ENGINE AGENT + GEOMETRY / BUILDING UNDERSTANDING AGENT",
+  "owned_paths": [
+    "fixtures/dxf/",
+    "engines/input/",
+    "engines/geometry/",
+    "adapters/dxf/",
+    "tests/cad/"
+  ],
+  "base_commit": null,
+  "dependencies": [
+    "T-002"
+  ],
+  "status": "planned",
+  "acceptance_tests": [
+    "Known-dimension scale confirmation",
+    "Unknown scale blocks calculation",
+    "No automatic false rooms",
+    "Entity counts supported/converted/rejected"
+  ],
+  "evidence": [],
+  "risk": "medium",
+  "lease_expires_at": null,
+  "next_action": "After T-002"
+}

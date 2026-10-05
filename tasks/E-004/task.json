@@ -1,0 +1,23 @@
+{
+  "id": "E-004",
+  "objective": "Dashboard/setup/upload/progress/error UI",
+  "requirement_ids": [
+    "REQ-001"
+  ],
+  "owner": "FRONTEND AGENT",
+  "owned_paths": [
+    "apps/web/"
+  ],
+  "base_commit": null,
+  "dependencies": [
+    "E-002"
+  ],
+  "status": "planned",
+  "acceptance_tests": [
+    "Browser flow against real API; no hardcoded results"
+  ],
+  "evidence": [],
+  "risk": "medium",
+  "lease_expires_at": null,
+  "next_action": "Child of T-004"
+}

@@ -1,0 +1,49 @@
+{
+  "id": "T-001",
+  "objective": "Convert the v2.0 PDF into repository governance: REQ-C01..C33 coverage, ADRs, state, context index, role registry, permissions",
+  "requirement_ids": [
+    "REQ-C19",
+    "REQ-C20",
+    "REQ-C21",
+    "REQ-C28",
+    "REQ-C29",
+    "REQ-C30",
+    "REQ-C31",
+    "REQ-C33",
+    "REQ-011"
+  ],
+  "owner": "PROJECT ORCHESTRATOR AGENT + SOFTWARE ARCHITECT AGENT",
+  "owned_paths": [
+    "MASTER.md",
+    "README.md",
+    "AGENTS.md",
+    "PERMISSIONS.md",
+    "TASK_PROTOCOL.md",
+    "CONTEXT_INDEX.md",
+    "CURRENT_FOCUS.md",
+    "CHANGELOG.md",
+    "ROADMAP.md",
+    "PROJECT_STATE.json",
+    "requirements/",
+    "tasks/",
+    "handoffs/",
+    "docs/",
+    "security/",
+    "schemas/core/",
+    "scripts/repo_check.py",
+    ".github/workflows/repo-check.yml"
+  ],
+  "base_commit": null,
+  "dependencies": [],
+  "status": "in_review",
+  "acceptance_tests": [
+    "python3 scripts/repo_check.py passes",
+    "Every REQ-C01..C33 present with source pages",
+    "31 roles and 36 modules documented",
+    "Independent review recorded in reports/reviews/"
+  ],
+  "evidence": [],
+  "risk": "low",
+  "lease_expires_at": null,
+  "next_action": "Independent review of the governance bootstrap; owner decisions D-01..D-08"
+}

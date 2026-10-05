@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/core/task.schema.json",
+  "title": "Task file (tasks/<id>/task.json)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "objective", "requirement_ids", "owner", "owned_paths", "base_commit", "dependencies",
+               "status", "acceptance_tests", "evidence", "risk", "lease_expires_at", "next_action"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[A-Z]+-[0-9]{3}$"},
+    "objective": {"type": "string"},
+    "requirement_ids": {"type": "array", "items": {"type": "string"}},
+    "owner": {"type": "string"},
+    "owned_paths": {"type": "array", "items": {"type": "string"}},
+    "base_commit": {"type": ["string", "null"]},
+    "dependencies": {"type": "array", "items": {"type": "string"}},
+    "status": {"type": "string", "enum": ["planned", "ready", "in_progress", "in_review", "changes_requested", "verified", "blocked"]},
+    "acceptance_tests": {"type": "array", "items": {"type": "string"}},
+    "evidence": {"type": "array", "items": {"type": "string"}},
+    "risk": {"type": "string", "enum": ["low", "medium", "high", "critical"]},
+    "lease_expires_at": {"type": ["string", "null"]},
+    "next_action": {"type": "string"}
+  }
+}

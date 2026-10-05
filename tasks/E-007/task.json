@@ -1,0 +1,24 @@
+{
+  "id": "E-007",
+  "objective": "Draft DXF/PDF/XLSX from one snapshot",
+  "requirement_ids": [
+    "REQ-005"
+  ],
+  "owner": "SHEET / DOCUMENTATION AGENT",
+  "owned_paths": [
+    "engines/sheets/",
+    "engines/quantities/"
+  ],
+  "base_commit": null,
+  "dependencies": [
+    "E-006"
+  ],
+  "status": "planned",
+  "acceptance_tests": [
+    "Files open; tags/rows counts match"
+  ],
+  "evidence": [],
+  "risk": "medium",
+  "lease_expires_at": null,
+  "next_action": "Child of T-009"
+}

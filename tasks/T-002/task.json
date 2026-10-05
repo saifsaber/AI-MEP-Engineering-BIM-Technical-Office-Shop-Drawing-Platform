@@ -1,0 +1,37 @@
+{
+  "id": "T-002",
+  "objective": "Shared contracts: object/stage/quantity/connector/baseline/command/trace/check schemas with compatibility, identity and unit tests",
+  "requirement_ids": [
+    "REQ-C01",
+    "REQ-C02",
+    "REQ-C03",
+    "REQ-C05",
+    "REQ-C08",
+    "REQ-C09",
+    "REQ-C22",
+    "REQ-C28"
+  ],
+  "owner": "SOFTWARE ARCHITECT AGENT + INDEPENDENT REVIEW AGENT",
+  "owned_paths": [
+    "schemas/core/",
+    "schemas/building/",
+    "schemas/electrical/",
+    "packages/contracts/",
+    "docs/architecture/"
+  ],
+  "base_commit": null,
+  "dependencies": [
+    "T-001"
+  ],
+  "status": "planned",
+  "acceptance_tests": [
+    "JSON Schema + compatibility tests",
+    "objectId round-trip test",
+    "Quantity(value,unit,basis) unit tests",
+    "Check envelope serialization/aggregation tests"
+  ],
+  "evidence": [],
+  "risk": "medium",
+  "lease_expires_at": null,
+  "next_action": "Wait for T-001 verified; then draft EngineeringObject + Check envelope schemas"
+}

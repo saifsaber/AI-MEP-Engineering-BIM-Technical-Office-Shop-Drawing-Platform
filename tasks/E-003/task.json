@@ -1,0 +1,25 @@
+{
+  "id": "E-003",
+  "objective": "Persistence + migration + project endpoints",
+  "requirement_ids": [
+    "REQ-001",
+    "REQ-008"
+  ],
+  "owner": "BACKEND PLATFORM AGENT",
+  "owned_paths": [
+    "services/api/",
+    "db/migrations/"
+  ],
+  "base_commit": null,
+  "dependencies": [
+    "E-002"
+  ],
+  "status": "planned",
+  "acceptance_tests": [
+    "Create project, restart service, project still there"
+  ],
+  "evidence": [],
+  "risk": "medium",
+  "lease_expires_at": null,
+  "next_action": "Child of T-003"
+}

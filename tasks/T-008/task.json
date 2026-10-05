@@ -1,0 +1,31 @@
+{
+  "id": "T-008",
+  "objective": "Fixture load/circuit/panel + independent sample calculation (CALC-DEMO-001)",
+  "requirement_ids": [
+    "REQ-C07",
+    "REQ-C13",
+    "REQ-003"
+  ],
+  "owner": "CALCULATION ENGINE AGENT + DISTRIBUTION AGENT",
+  "owned_paths": [
+    "engines/calculations/",
+    "engines/design/distribution/",
+    "specs/calculations/",
+    "tests/calculations/"
+  ],
+  "base_commit": null,
+  "dependencies": [
+    "T-002",
+    "T-005"
+  ],
+  "status": "planned",
+  "acceptance_tests": [
+    "CALC-DEMO-001 I=16.037507477 A, dV=1.048432210 V within 1e-6",
+    "No duplicate assignment",
+    "Missing input -> typed blocked result, never zero/NaN"
+  ],
+  "evidence": [],
+  "risk": "medium",
+  "lease_expires_at": null,
+  "next_action": "After T-002/T-005"
+}

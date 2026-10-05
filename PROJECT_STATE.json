@@ -1,0 +1,37 @@
+{
+  "schema_version": "2.0",
+  "plan_version": "2.0",
+  "state_version": 1,
+  "current_phase": "M0 bootstrap: plan imported into repository governance",
+  "current_milestone": "M0",
+  "integration_commit": null,
+  "completed_tasks": [],
+  "active_tasks": ["T-001", "E-001"],
+  "blocked_tasks": [],
+  "dependencies": {
+    "T-002": ["T-001"], "T-003": ["T-002"], "T-004": ["T-002"], "T-005": ["T-002"],
+    "T-006": ["T-001"], "T-007": ["T-002"], "T-008": ["T-002", "T-005"], "T-009": ["T-008"],
+    "T-010": ["T-003", "T-004", "T-005", "T-006", "T-007", "T-008", "T-009"]
+  },
+  "last_agent": "PROJECT ORCHESTRATOR AGENT",
+  "last_verified": {
+    "commit": null,
+    "commands": ["python3 scripts/repo_check.py --render"],
+    "evidence_paths": ["handoffs/T-001.md"]
+  },
+  "decisions": ["ADR-0001", "ADR-0002", "ADR-0003", "ADR-0004", "ADR-0005"],
+  "approvals": [],
+  "known_issues": [
+    "T-001 and E-001 await independent review; no task is verified yet",
+    "Owner decisions D-01..D-08 pending; production capabilities stay blocked, synthetic DEMO_NON_REGULATORY work may proceed",
+    "No application code exists yet; M1+ capabilities are not implemented"
+  ],
+  "next_tasks": ["Independent review of T-001/E-001", "Owner decisions D-01..D-08", "T-002 shared contracts once T-001 is verified"],
+  "important_notes": [
+    "Source PDF sha256 f8b768c83a9ba6510096b9710a12ec1db65c265e3228ab75cda067c2f39b2e2e is pinned",
+    "ADRs are Proposed until the M0 exit review",
+    "integration_commit stays null until a reviewed integration commit exists"
+  ],
+  "applied_delta_ids": ["delta-T-001-01"],
+  "updated_at": "2026-10-05T12:00:00Z"
+}

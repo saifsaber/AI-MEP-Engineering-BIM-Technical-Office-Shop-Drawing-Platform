@@ -1,0 +1,23 @@
+{
+  "id": "E-010",
+  "objective": "Review slice, gaps and next tasks",
+  "requirement_ids": [
+    "REQ-011"
+  ],
+  "owner": "INDEPENDENT REVIEW AGENT",
+  "owned_paths": [
+    "reports/reviews/"
+  ],
+  "base_commit": null,
+  "dependencies": [
+    "E-008"
+  ],
+  "status": "planned",
+  "acceptance_tests": [
+    "No M2 close without evidence and spec review"
+  ],
+  "evidence": [],
+  "risk": "low",
+  "lease_expires_at": null,
+  "next_action": "Child of T-010"
+}

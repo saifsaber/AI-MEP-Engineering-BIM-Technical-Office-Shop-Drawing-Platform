@@ -1,0 +1,25 @@
+{
+  "id": "E-006",
+  "objective": "Load assignment + circuit/panel baseline",
+  "requirement_ids": [
+    "REQ-003"
+  ],
+  "owner": "CALCULATION ENGINE AGENT",
+  "owned_paths": [
+    "engines/calculations/",
+    "engines/design/distribution/"
+  ],
+  "base_commit": null,
+  "dependencies": [
+    "E-005"
+  ],
+  "status": "planned",
+  "acceptance_tests": [
+    "Independent expected totals",
+    "Duplicate assignment rejected"
+  ],
+  "evidence": [],
+  "risk": "medium",
+  "lease_expires_at": null,
+  "next_action": "Child of T-008"
+}

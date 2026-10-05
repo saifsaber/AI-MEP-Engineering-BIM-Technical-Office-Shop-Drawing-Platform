@@ -1,0 +1,35 @@
+{
+  "id": "T-003",
+  "objective": "Platform: auth/project/files/versions/storage/jobs/outbox persistence; workflow+trace skeleton",
+  "requirement_ids": [
+    "REQ-C03",
+    "REQ-C08",
+    "REQ-C22",
+    "REQ-C23",
+    "REQ-C24",
+    "REQ-C27",
+    "REQ-008",
+    "REQ-009"
+  ],
+  "owner": "BACKEND PLATFORM AGENT + SECURITY AGENT",
+  "owned_paths": [
+    "services/api/",
+    "db/migrations/",
+    "workers/",
+    "tests/integration/"
+  ],
+  "base_commit": null,
+  "dependencies": [
+    "T-002"
+  ],
+  "status": "planned",
+  "acceptance_tests": [
+    "Project survives service restart",
+    "Cross-tenant access denied",
+    "Job kill/retry/cancel without duplicates"
+  ],
+  "evidence": [],
+  "risk": "medium",
+  "lease_expires_at": null,
+  "next_action": "Blocked on T-002 contracts and D-03 hosting decision for production; local dev may proceed"
+}
