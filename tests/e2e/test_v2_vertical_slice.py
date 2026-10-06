@@ -22,6 +22,7 @@ from engines.design.distribution.assignment import DistributionAssignments
 from engines.geometry.normalize import GeometryBlocked, resolve_scale, space_candidates
 from engines.input.dxf_audit import audit
 from engines.rules.evaluator import Rule, engineering_checks
+from services.api.artifacts import ArtifactIndex
 from services.api.persistence import Store
 from services.publishing.draft_package import build_draft_package
 from services.publishing.model import DraftObject, DraftSnapshot
@@ -43,6 +44,13 @@ def result_quantity(result, name: str) -> Quantity:
         if item.name == name and item.quantity is not None:
             return item.quantity
     raise AssertionError(f"missing calculation result {name}")
+
+
+def result_check(result, name: str):
+    for item in result.results:
+        if item.name == name and item.check is not None:
+            return item.check
+    raise AssertionError(f"missing calculation check {name}")
 
 
 def reference_route_m() -> float:
@@ -81,12 +89,15 @@ class V2VerticalSliceTests(unittest.TestCase):
             route_m = reference_route_m()
             self.assertAlmostEqual(route_m, 12.0, delta=1e-12)
 
+            load_object_id = "obj-load-demo-001"
+            circuit_object_id = "obj-circuit-demo-001"
+
             # T-006: verified demo rules can pass numerically but remain DEMO_NON_REGULATORY context.
             demo_rules = load_demo_rules()
             checks = engineering_checks(
                 demo_rules[:2],
                 {"demo.target_a": 350, "demo.target_b": 8},
-                object_id="circuit-demo-001",
+                object_id=circuit_object_id,
                 revision_id=revision.revision_id,
                 baseline_set_id="baseline-demo-1",
             )
@@ -171,6 +182,10 @@ class V2VerticalSliceTests(unittest.TestCase):
             self.assertEqual(golden.status, RunStatus.COMPLETED)
             self.assertAlmostEqual(result_quantity(golden, "current").value, 16.037507477, delta=1e-6)
             self.assertAlmostEqual(result_quantity(golden, "voltage_drop").value, 1.048432210, delta=1e-6)
+            compliance = result_check(golden, "compliance")
+            self.assertEqual(compliance.outcome, Outcome.BLOCKED)
+            self.assertEqual(compliance.verification, Verification.UNVERIFIED)
+            self.assertEqual(compliance.reason_code, CODE_VERIFICATION_REQUIRED)
 
             impact = recalculate_route(
                 calc_case,
@@ -184,7 +199,7 @@ class V2VerticalSliceTests(unittest.TestCase):
             distribution = DistributionAssignments()
             canonical_load = Load(
                 load_id="load-demo-001",
-                object_id="obj-load-demo-001",
+                object_id=load_object_id,
                 active_power=Quantity(value=10_000.0, unit="W", basis="connected"),
                 power_factor=1.0,
                 apparent_power=Quantity(value=10_000.0, unit="VA", basis="connected"),
@@ -200,9 +215,9 @@ class V2VerticalSliceTests(unittest.TestCase):
                 project_id=project.project_id,
                 revision_id=revision.revision_id,
                 objects=(
-                    DraftObject("load-demo-001", "LOAD", "LD-01", 10_000.0, "W"),
+                    DraftObject(load_object_id, "LOAD", "LD-01", 10_000.0, "W"),
                     DraftObject(
-                        calc_case.circuit_id,
+                        circuit_object_id,
                         "CIRCUIT",
                         "C-01",
                         result_quantity(impact.result, "voltage_drop").value,
@@ -220,6 +235,19 @@ class V2VerticalSliceTests(unittest.TestCase):
             for record in package.artifacts:
                 self.assertEqual(set(record.artifact.source_object_ids), set(snapshot.object_ids))
                 self.assertTrue((package_root / record.relative_path).is_file())
+
+            # T-003 artifact reader consumes the exact T-009 manifest/files without a translation layer.
+            artifact_index = ArtifactIndex(root / "artifacts")
+            indexed = artifact_index.list("tenant-demo", project.project_id)
+            self.assertEqual(len(indexed), 3)
+            self.assertEqual(
+                {item.artifact.artifact_id for item in indexed},
+                {record.artifact.artifact_id for record in package.artifacts},
+            )
+            self.assertEqual(
+                {tuple(sorted(item.artifact.source_object_ids)) for item in indexed},
+                {tuple(sorted(snapshot.object_ids))},
+            )
 
             # T-003: one durable job identity survives explicit failure/retry and service restart.
             job_a = store.enqueue_job(
