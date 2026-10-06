@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from mep_contracts.commands import FamilyInfo
 from mep_contracts.connectors import Phases
-from mep_contracts.quantities import Dimension, Quantity, require_dimension
+from mep_contracts.quantities import Dimension, Quantity, dimension_field, require_dimension
 
 
 class FamilyContentManifest(BaseModel):
@@ -20,7 +20,7 @@ class FamilyContentManifest(BaseModel):
     supported_hosts: frozenset[str] = Field(min_length=1)
     type_ids: frozenset[str] = Field(min_length=1)
     parameter_bindings: dict[str, Literal["type", "instance"]] = Field(default_factory=dict)
-    connector_voltage: Quantity | None = None
+    connector_voltage: Quantity | None = dimension_field(Dimension.VOLTAGE)
     connector_phases: Phases | None = None
     content_hash: str = Field(pattern=r"^sha256:[0-9a-f]{64}$")
 
