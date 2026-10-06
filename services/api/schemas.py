@@ -1,71 +1,63 @@
-"""HTTP boundary schemas for the speculative T-003 API."""
+"""HTTP boundary schemas for T-003.
+
+Canonical domain payloads come directly from the T-002 contracts. These wrappers add
+HTTP-only metadata (head revision, retryability, file name) without redefining the
+engineering/platform models.
+"""
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
+
+from mep_contracts.core import Artifact, Job, Project, Revision
+from mep_contracts.stages import ProjectStage
 
 
-Stage = Literal["CONCEPT", "DESIGN", "BIM", "SHOP", "AUTHORITY", "AS_BUILT"]
-JobStatus = Literal["QUEUED", "RUNNING", "SUCCEEDED", "FAILED", "CANCELLED", "BLOCKED"]
+class _HttpModel(BaseModel):
+    model_config = ConfigDict(extra="forbid")
 
 
-class ErrorBody(BaseModel):
-    code: str
+class ApiError(_HttpModel):
+    code: str = Field(pattern=r"^[A-Z][A-Z0-9_]+$")
     message: str
+    details: list[dict[str, Any]] | None = None
 
 
-class ProjectCreate(BaseModel):
+class ProjectCreate(_HttpModel):
     name: str = Field(min_length=1, max_length=200)
-    stage: Stage
+    stage: ProjectStage
 
 
-class ProjectResponse(BaseModel):
-    project_id: str
-    name: str
-    stage: Stage
-    revision_id: str
+class ProjectView(_HttpModel):
+    project: Project
+    head_revision: Revision
 
 
-class RevisionCreate(BaseModel):
+class RevisionCreate(_HttpModel):
     expected_parent_revision_id: str = Field(min_length=1)
 
 
-class RevisionResponse(BaseModel):
-    revision_id: str
-    project_id: str
-    number: int
-    parent_revision_id: str | None
-
-
-class JobResponse(BaseModel):
-    job_id: str
-    kind: str
-    status: JobStatus
-    progress_percent: int | None = Field(default=None, ge=0, le=100)
-    attempt_count: int = Field(ge=0)
+class JobView(_HttpModel):
+    job: Job
     max_attempts: int = Field(ge=1)
+    retryable: bool
     last_error: str | None = None
-    message: str | None = None
 
 
-class ImportResponse(JobResponse):
+class ImportView(JobView):
     source_name: str
-    size_bytes: int
-    sha256: str
-
-
-class HealthResponse(BaseModel):
-    status: Literal["ok"]
-    mode: Literal["SPECULATIVE_LOCAL"]
-
-
-class ArtifactResponse(BaseModel):
-    artifact_id: str
-    file_format: str
-    file_name: str
-    sha256: str
     size_bytes: int = Field(ge=0)
+    sha256: str = Field(pattern=r"^sha256:[0-9a-f]{64}$")
+
+
+class ArtifactView(_HttpModel):
+    artifact: Artifact
+    file_name: str
     package_id: str
     snapshot_id: str
-    draft: bool
+
+
+class HealthResponse(_HttpModel):
+    status: Literal["ok"]
+    mode: Literal["SPECULATIVE_LOCAL"]
