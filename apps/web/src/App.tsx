@@ -40,6 +40,26 @@ export function App() {
     document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr'
   }, [locale])
 
+  async function refreshCapabilities(projectId: string) {
+    const [baselineResult, jobsResult, reviewResult, artifactsResult] = await Promise.allSettled([
+      api.getBaseline(projectId),
+      api.listJobs(projectId),
+      api.listReview(projectId),
+      api.listArtifacts(projectId),
+    ])
+
+    setBaseline(baselineResult.status === 'fulfilled' ? baselineResult.value : null)
+    setJobs(jobsResult.status === 'fulfilled' ? jobsResult.value : [])
+    setReview(reviewResult.status === 'fulfilled' ? reviewResult.value : [])
+    setArtifacts(artifactsResult.status === 'fulfilled' ? artifactsResult.value : [])
+    setCapabilityErrors({
+      baseline: baselineResult.status === 'rejected' ? baselineResult.reason as ApiError : null,
+      jobs: jobsResult.status === 'rejected' ? jobsResult.reason as ApiError : null,
+      review: reviewResult.status === 'rejected' ? reviewResult.reason as ApiError : null,
+      artifacts: artifactsResult.status === 'rejected' ? artifactsResult.reason as ApiError : null,
+    })
+  }
+
   async function loadProject(projectId: string) {
     setActiveProjectId(projectId)
     setState('loading')
@@ -49,24 +69,7 @@ export function App() {
     try {
       const nextProject = await api.getProject(projectId)
       setProjectView(nextProject)
-
-      const [baselineResult, jobsResult, reviewResult, artifactsResult] = await Promise.allSettled([
-        api.getBaseline(projectId),
-        api.listJobs(projectId),
-        api.listReview(projectId),
-        api.listArtifacts(projectId),
-      ])
-
-      setBaseline(baselineResult.status === 'fulfilled' ? baselineResult.value : null)
-      setJobs(jobsResult.status === 'fulfilled' ? jobsResult.value : [])
-      setReview(reviewResult.status === 'fulfilled' ? reviewResult.value : [])
-      setArtifacts(artifactsResult.status === 'fulfilled' ? artifactsResult.value : [])
-      setCapabilityErrors({
-        baseline: baselineResult.status === 'rejected' ? baselineResult.reason as ApiError : null,
-        jobs: jobsResult.status === 'rejected' ? jobsResult.reason as ApiError : null,
-        review: reviewResult.status === 'rejected' ? reviewResult.reason as ApiError : null,
-        artifacts: artifactsResult.status === 'rejected' ? artifactsResult.reason as ApiError : null,
-      })
+      await refreshCapabilities(projectId)
       setState('ready')
     } catch (caught) {
       setProjectView(null)
@@ -208,7 +211,7 @@ export function App() {
                     error={capabilityErrors.jobs}
                     locale={locale}
                     projectId={project.project_id}
-                    onRefresh={() => void loadProject(project.project_id)}
+                    onRefresh={() => void refreshCapabilities(project.project_id)}
                   />
                 </article>
 
@@ -223,7 +226,7 @@ export function App() {
                 <UploadControl
                   projectId={project.project_id}
                   locale={locale}
-                  onQueued={() => void loadProject(project.project_id)}
+                  onQueued={() => void refreshCapabilities(project.project_id)}
                 />
               </article>
 
