@@ -1,0 +1,5 @@
+{
+  "package_id": "FIRE-DEMO",
+  "non_regulatory_demo": true,
+  "required_artifacts": ["fire_matrix_demo", "device_schedule_demo"]
+}
