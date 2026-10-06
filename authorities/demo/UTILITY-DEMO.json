@@ -1,0 +1,5 @@
+{
+  "package_id": "UTILITY-DEMO",
+  "non_regulatory_demo": true,
+  "required_artifacts": ["single_line_demo", "load_schedule_demo"]
+}
