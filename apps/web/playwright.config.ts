@@ -10,6 +10,10 @@ export default defineConfig({
     command: 'npm run dev -- --host 127.0.0.1',
     url: 'http://127.0.0.1:5173',
     reuseExistingServer: true,
+    env: {
+      VITE_TENANT_ID: 'tenant-demo',
+      VITE_ACTOR_ID: 'actor-demo',
+    },
   },
   projects: [
     { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'] } },
