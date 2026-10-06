@@ -173,3 +173,34 @@ main { width: min(1500px, 100%); margin: 0 auto; padding: 28px clamp(18px, 4vw, 
 .capability-error span { margin-top: 3px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 
 .job-error { color: var(--bad) !important; }
+
+.status-outcome_unknown,
+.check-fail,
+.check-blocked {
+  color: var(--bad);
+  border-color: rgba(255,107,107,.45);
+}
+.check-pass,
+.check-not_applicable {
+  color: var(--good);
+  border-color: rgba(70,201,139,.45);
+}
+.check-not_evaluated {
+  color: var(--warn);
+  border-color: rgba(244,184,96,.45);
+}
+.progress-indeterminate {
+  width: 38% !important;
+  animation: progress-slide 1.2s ease-in-out infinite alternate;
+}
+@keyframes progress-slide {
+  from { transform: translateX(-10%); }
+  to { transform: translateX(170%); }
+}
+[dir="rtl"] .progress-indeterminate {
+  animation-name: progress-slide-rtl;
+}
+@keyframes progress-slide-rtl {
+  from { transform: translateX(10%); }
+  to { transform: translateX(-170%); }
+}
