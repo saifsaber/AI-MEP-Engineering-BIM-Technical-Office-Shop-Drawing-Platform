@@ -315,6 +315,7 @@ function JobList({ jobs, error, locale, projectId, onRefresh }: {
     <div className="stack-list">
       {jobs.map((view) => {
         const job = view.job
+        const statusLabel = job.status ?? 'UNKNOWN'
         return (
           <div className="list-row" key={job.job_id}>
             <StatusIcon status={job.status} />
@@ -329,7 +330,7 @@ function JobList({ jobs, error, locale, projectId, onRefresh }: {
                 </div>
               )}
             </div>
-            <span className={`pill status-${job.status.toLowerCase()}`}>{job.status}</span>
+            <span className={`pill status-${statusLabel.toLowerCase()}`}>{statusLabel}</span>
             {view.retryable && (
               <button
                 type="button"
