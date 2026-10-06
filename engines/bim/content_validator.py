@@ -1,52 +1,102 @@
-"""Deterministic content/BIM preflight. No native Revit calls occur here."""
+"""Deterministic content/BIM preflight for T-007.
+
+Native command validity remains owned by the canonical T-002 validate_command function.
+This module adds family-content concerns that are outside the BimCommand contract:
+supported Revit host version and declared type/instance parameter bindings.
+"""
 from __future__ import annotations
 
 from dataclasses import dataclass
+
+from mep_contracts.checks import Check, Outcome, Verification
+from mep_contracts.commands import (
+    BimCommand,
+    CircuitInfo,
+    ModelContext,
+    validate_command,
+)
 
 from domain.content.manifest import FamilyContentManifest
 
 
 @dataclass(frozen=True)
-class CircuitSnapshot:
-    voltage: float
-    unit: str
-    basis: str
-    phases: int
+class ParameterWriteIntent:
+    name: str
+    binding: str
 
 
-@dataclass(frozen=True)
-class Finding:
-    code: str
-    detail: str
+def _finding(command: BimCommand, code: str) -> Check:
+    return Check(
+        check_id=f"{command.command_id}:{code}",
+        object_ids=[command.object_id],
+        outcome=Outcome.BLOCKED,
+        verification=Verification.VERIFIED,
+        required_for_issue=False,
+        reason_code=code,
+        input_revision=command.expected_model_revision,
+    )
 
 
-def validate_content_request(request: dict[str, object], manifest: FamilyContentManifest,
-                             host_version: str, circuit: CircuitSnapshot | None) -> tuple[Finding, ...]:
-    out: list[Finding] = []
-    if request.get("family_version_id") != f"{manifest.content_id}@{manifest.version}":
-        out.append(Finding("CONTENT_VERSION_MISMATCH", "requested family version does not match manifest"))
+def validate_content_manifest(
+    command: BimCommand,
+    manifest: FamilyContentManifest,
+    *,
+    host_version: str,
+    parameter_writes: tuple[ParameterWriteIntent, ...] = (),
+) -> list[Check]:
+    findings: list[Check] = []
+    if command.family_version_id is not None and command.family_version_id != manifest.family_version_id:
+        findings.append(_finding(command, "CONTENT_VERSION_MISMATCH"))
     if not manifest.approved:
-        out.append(Finding("CONTENT_NOT_APPROVED", "content version is not approved"))
+        findings.append(_finding(command, "CONTENT_NOT_APPROVED"))
     if host_version not in manifest.supported_hosts:
-        out.append(Finding("HOST_VERSION_UNSUPPORTED", f"Revit host {host_version} is not in the manifest matrix"))
-    type_id = request.get("type_id")
-    if type_id not in manifest.type_ids:
-        out.append(Finding("TYPE_NOT_IN_FAMILY", f"type {type_id!r} is not in this content version"))
-    for write in request.get("parameter_writes", []) or []:
-        name = write.get("name")
-        binding = write.get("binding")
-        expected = manifest.parameter_bindings.get(name)
+        findings.append(_finding(command, "HOST_VERSION_UNSUPPORTED"))
+    if command.type_id is not None and command.type_id not in manifest.type_ids:
+        findings.append(_finding(command, "TYPE_NOT_IN_FAMILY"))
+
+    for write in parameter_writes:
+        expected = manifest.parameter_bindings.get(write.name)
         if expected is None:
-            out.append(Finding("PARAMETER_NOT_DECLARED", f"parameter {name!r} is not declared by the manifest"))
-        elif binding != expected:
-            out.append(Finding("PARAMETER_BINDING_MISMATCH", f"{name!r} requires {expected} binding"))
-    if circuit is not None:
-        conn = manifest.connector
-        if conn is None:
-            out.append(Finding("CONNECTOR_DATA_MISSING", "manifest has no electrical connector data"))
-        else:
-            same = (conn.unit == circuit.unit and conn.basis == circuit.basis and
-                    abs(conn.voltage - circuit.voltage) <= 1e-9 and conn.phases == circuit.phases)
-            if not same:
-                out.append(Finding("CIRCUIT_INCOMPATIBLE", "manifest connector and target circuit differ"))
-    return tuple(out)
+            findings.append(_finding(command, "PARAMETER_NOT_DECLARED"))
+        elif write.binding != expected:
+            findings.append(_finding(command, "PARAMETER_BINDING_MISMATCH"))
+    return findings
+
+
+def build_context(
+    *,
+    model_id: str,
+    model_revision: str,
+    manifest: FamilyContentManifest,
+    host_object_ids: set[str],
+    level_ids: set[str],
+    circuits: dict[str, CircuitInfo] | None = None,
+) -> ModelContext:
+    return ModelContext(
+        model_id=model_id,
+        model_revision=model_revision,
+        host_object_ids=host_object_ids,
+        level_ids=level_ids,
+        circuits=circuits or {},
+        families={manifest.family_version_id: manifest.to_family_info()},
+    )
+
+
+def validate_bim_intent(
+    command: BimCommand,
+    context: ModelContext,
+    manifest: FamilyContentManifest,
+    *,
+    host_version: str,
+    parameter_writes: tuple[ParameterWriteIntent, ...] = (),
+) -> list[Check]:
+    """One deterministic preflight: canonical command checks plus content-manifest checks."""
+    return [
+        *validate_command(command, context),
+        *validate_content_manifest(
+            command,
+            manifest,
+            host_version=host_version,
+            parameter_writes=parameter_writes,
+        ),
+    ]
