@@ -52,3 +52,26 @@ Status: research/adoption notes for speculative T-004 work. This does not grant 
 - Removed duplicated Artifact/Check/BaselineSet domain shapes.
 - Write calls require both tenant and actor identities, matching T-003 v2.
 - Missing baseline/review capabilities are shown as unavailable/blocked; the UI never invents a passing engineering state.
+
+
+## v2 contract-generation and security decisions
+
+### bcherny/json-schema-to-typescript
+- Version pinned for this candidate: `16.0.0`.
+- Licence: MIT.
+- Runtime: dev/build-only; it is not shipped as an application runtime dependency.
+- Node requirement from the upstream package: Node >= 22.19.0, so CI pins Node 22.19.0 rather than an unbounded latest runtime.
+- Adoption: all published `schemas/contracts/v1/*.schema.json` files are compiled before build/test. The web app imports generated domain types instead of maintaining a second handwritten Project/Revision/Job/Artifact/Check model.
+
+### Web dependency security gate
+- CI runs `npm audit --audit-level=high`; high/critical advisories fail the candidate.
+- The gate caught high-severity advisories affecting Vite 8.0.8:
+  - GHSA-v6wh-96g9-6wx3
+  - GHSA-fx2h-pf6j-xcff
+- Vite was upgraded to 8.3.3 per the audit remediation instead of suppressing the finding.
+
+### API capability behavior
+- T-003 v2 currently owns project/revision/job/import/artifact endpoints.
+- Baseline/review UI calls remain real capability calls, but T-004 does not invent substitute data when those endpoints are absent.
+- Missing baseline/review capability therefore keeps the project visible while the review/issue state fails closed.
+- Upload/retry/cancel use `X-Tenant-Id` and `X-Actor-Id`; post-action refresh happens in place so durable-job acknowledgement remains visible.
