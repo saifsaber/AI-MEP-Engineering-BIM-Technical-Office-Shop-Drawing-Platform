@@ -1,5 +1,4 @@
 BEGIN IMMEDIATE;
 
-ALTER TABLE jobs ADD COLUMN attempt_count INTEGER NOT NULL DEFAULT 0;
-ALTER TABLE jobs ADD COLUMN max_attempts INTEGER NOT NULL DEFAULT 3;
-ALTER TABLE jobs ADD COLUMN last_error TEXT;
+CREATE INDEX IF NOT EXISTS idx_jobs_claim
+ON jobs(status, lease_expires_at, project_id);
