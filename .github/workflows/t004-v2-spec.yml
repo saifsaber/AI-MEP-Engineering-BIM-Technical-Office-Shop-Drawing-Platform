@@ -24,6 +24,8 @@ jobs:
           cache-dependency-path: apps/web/package.json
       - name: Install pinned web dependencies
         run: npm install --no-audit --no-fund
+      - name: Audit web dependency tree
+        run: npm audit --audit-level=high
       - name: Generate TypeScript contracts and build
         run: npm run build
       - name: Install Chromium for Playwright
