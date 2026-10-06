@@ -1,0 +1,26 @@
+name: t009-v2-spec
+
+on:
+  push:
+    branches:
+      - chatgpt/v2-t009-publishing
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  draft-publishing:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install canonical contracts and pinned draft writers
+        run: |
+          python -m pip install pydantic==2.13.5
+          python -m pip install -r services/publishing/requirements-draft.lock
+      - name: Run T-009 v2 manifest, writer and template tests
+        run: |
+          PYTHONPATH=packages/contracts/src:. python -m unittest             tests.sheets.test_draft_manifest             tests.sheets.test_draft_writers_optional             tests.sheets.test_template_versioning -v
