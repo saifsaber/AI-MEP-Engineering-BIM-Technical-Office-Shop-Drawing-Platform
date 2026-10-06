@@ -1,163 +1,185 @@
+import type {
+  Artifact,
+  BaselineSet,
+  Check,
+  Job,
+  Project,
+  Revision,
+} from '../generated/contracts'
+
+export type { Artifact, BaselineSet, Check, Job, Project, Revision }
+
 export type ApiError = {
   status: number
   code: string
   message: string
+  details?: unknown[] | null
 }
 
-export type Project = {
-  project_id: string
-  name: string
-  stage: 'CONCEPT' | 'DESIGN' | 'BIM' | 'SHOP' | 'AUTHORITY' | 'AS_BUILT'
-  revision_id: string
+export type ProjectView = {
+  project: Project
+  head_revision: Revision
 }
 
-export type BaselineSummary = {
-  baseline_set_id: string
-  status: 'DRAFT' | 'APPROVED' | 'SUPERSEDED'
-  non_regulatory_demo: boolean
-}
-
-export type Job = {
-  job_id: string
-  kind: string
-  status: 'QUEUED' | 'RUNNING' | 'SUCCEEDED' | 'FAILED' | 'CANCELLED' | 'BLOCKED'
-  progress_percent?: number | null
-  attempt_count?: number
-  max_attempts?: number
+export type JobView = {
+  job: Job
+  max_attempts: number
+  retryable: boolean
   last_error?: string | null
-  message?: string | null
 }
 
-export type Artifact = {
-  artifact_id: string
-  file_format: string
-  file_name: string
-  sha256: string
+export type ImportView = JobView & {
+  source_name: string
   size_bytes: number
+  sha256: string
+}
+
+export type ArtifactView = {
+  artifact: Artifact
+  file_name: string
   package_id: string
   snapshot_id: string
-  draft: boolean
-}
-
-export type ReviewItem = {
-  code: string
-  severity: 'info' | 'warning' | 'error' | 'blocker'
-  title: string
-  detail: string
-  object_id?: string | null
 }
 
 const BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
 const TENANT_ID = (import.meta.env.VITE_TENANT_ID || '').trim()
+const ACTOR_ID = (import.meta.env.VITE_ACTOR_ID || '').trim()
 
-function tenantHeaders(extra?: HeadersInit): HeadersInit {
+function identityHeaders(write: boolean, extra?: HeadersInit): HeadersInit {
   if (!TENANT_ID) {
-    throw { status: 0, code: 'TENANT_CONFIG_MISSING', message: 'VITE_TENANT_ID is required for the local API' } satisfies ApiError
+    throw {
+      status: 0,
+      code: 'TENANT_CONFIG_MISSING',
+      message: 'VITE_TENANT_ID is required for the API client',
+    } satisfies ApiError
   }
-  return { 'X-Tenant-Id': TENANT_ID, ...(extra || {}) }
+  if (write && !ACTOR_ID) {
+    throw {
+      status: 0,
+      code: 'ACTOR_CONFIG_MISSING',
+      message: 'VITE_ACTOR_ID is required for write operations',
+    } satisfies ApiError
+  }
+  return {
+    'X-Tenant-Id': TENANT_ID,
+    ...(write ? { 'X-Actor-Id': ACTOR_ID } : {}),
+    ...(extra || {}),
+  }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${BASE}${path}`, {
-    ...init,
-    headers: tenantHeaders({
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-      ...(init?.headers || {}),
-    }),
+async function parseError(response: Response, fallback: string): Promise<ApiError> {
+  let message = fallback
+  let code = 'HTTP_ERROR'
+  let details: unknown[] | null | undefined
+  try {
+    const body = await response.json()
+    const detail = typeof body.detail === 'object' && body.detail ? body.detail : body
+    message = detail.message || (typeof body.detail === 'string' ? body.detail : '') || message
+    code = detail.code || body.code || code
+    details = detail.details || body.details
+  } catch {
+    // Keep the transport-level fallback for non-JSON responses.
+  }
+  return { status: response.status, code, message, details }
+}
+
+async function request<T>(
+  path: string,
+  init?: RequestInit,
+  options: { write?: boolean } = {},
+): Promise<T> {
+  const headers: HeadersInit = identityHeaders(Boolean(options.write), {
+    Accept: 'application/json',
+    ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
+    ...(init?.headers || {}),
   })
+  const response = await fetch(`${BASE}${path}`, { ...init, headers })
 
   if (!response.ok) {
-    let message = `Request failed with HTTP ${response.status}`
-    let code = 'HTTP_ERROR'
-    try {
-      const body = await response.json()
-      const detail = typeof body.detail === 'object' && body.detail ? body.detail : body
-      message = detail.message || (typeof body.detail === 'string' ? body.detail : '') || message
-      code = detail.code || body.code || code
-    } catch {
-      // preserve generic message when body is not JSON
-    }
-    throw { status: response.status, code, message } satisfies ApiError
+    throw await parseError(response, `Request failed with HTTP ${response.status}`)
   }
-
   if (response.status === 204) return undefined as T
   return response.json() as Promise<T>
 }
 
 export const api = {
   getProject(projectId: string) {
-    return request<Project>(`/projects/${encodeURIComponent(projectId)}`)
+    return request<ProjectView>(`/projects/${encodeURIComponent(projectId)}`)
   },
+
   getBaseline(projectId: string) {
-    return request<BaselineSummary>(`/projects/${encodeURIComponent(projectId)}/baseline`)
+    return request<BaselineSet>(`/projects/${encodeURIComponent(projectId)}/baseline`)
   },
+
   listJobs(projectId: string) {
-    return request<Job[]>(`/projects/${encodeURIComponent(projectId)}/jobs`)
+    return request<JobView[]>(`/projects/${encodeURIComponent(projectId)}/jobs`)
   },
+
   listReview(projectId: string) {
-    return request<ReviewItem[]>(`/projects/${encodeURIComponent(projectId)}/review`)
+    return request<Check[]>(`/projects/${encodeURIComponent(projectId)}/review`)
   },
+
   listArtifacts(projectId: string) {
-    return request<Artifact[]>(`/projects/${encodeURIComponent(projectId)}/artifacts`)
+    return request<ArtifactView[]>(`/projects/${encodeURIComponent(projectId)}/artifacts`)
   },
+
   async downloadArtifact(projectId: string, artifactId: string) {
     const response = await fetch(
       `${BASE}/projects/${encodeURIComponent(projectId)}/artifacts/${encodeURIComponent(artifactId)}/download`,
-      { headers: tenantHeaders({ Accept: 'application/octet-stream' }) },
+      { headers: identityHeaders(false, { Accept: 'application/octet-stream' }) },
     )
     if (!response.ok) {
-      let message = 'Artifact download failed'
-      let code = 'ARTIFACT_DOWNLOAD_FAILED'
-      try {
-        const body = await response.json()
-        const detail = typeof body.detail === 'object' && body.detail ? body.detail : body
-        message = detail.message || message
-        code = detail.code || code
-      } catch {
-        // keep generic download error
-      }
-      throw { status: response.status, code, message } satisfies ApiError
+      throw await parseError(response, 'Artifact download failed')
     }
     return response.blob()
   },
+
   createProject(input: { name: string; stage: Project['stage'] }) {
-    return request<Project>('/projects', { method: 'POST', body: JSON.stringify(input) })
+    return request<ProjectView>(
+      '/projects',
+      { method: 'POST', body: JSON.stringify(input) },
+      { write: true },
+    )
   },
+
   async uploadSource(projectId: string, file: File) {
     const form = new FormData()
     form.append('file', file)
     const bytes = await file.arrayBuffer()
     const digest = await crypto.subtle.digest('SHA-256', bytes)
-    const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')
+    const hex = Array.from(
+      new Uint8Array(digest),
+      (byte) => byte.toString(16).padStart(2, '0'),
+    ).join('')
     const idempotencyKey = `upload-${projectId}-${hex}`
+
     const response = await fetch(`${BASE}/projects/${encodeURIComponent(projectId)}/imports`, {
       method: 'POST',
       body: form,
-      headers: tenantHeaders({
+      headers: identityHeaders(true, {
         Accept: 'application/json',
         'Idempotency-Key': idempotencyKey,
       }),
     })
     if (!response.ok) {
-      let message = 'Upload failed'
-      let code = 'UPLOAD_FAILED'
-      try {
-        const body = await response.json()
-        const detail = typeof body.detail === 'object' && body.detail ? body.detail : body
-        message = detail.message || message
-        code = detail.code || code
-      } catch {
-        // keep generic upload error
-      }
-      throw { status: response.status, code, message } satisfies ApiError
+      throw await parseError(response, 'Upload failed')
     }
-    return response.json() as Promise<Job>
+    return response.json() as Promise<ImportView>
   },
+
   retryJob(projectId: string, jobId: string) {
-    return request<Job>(`/projects/${encodeURIComponent(projectId)}/jobs/${encodeURIComponent(jobId)}/retry`, { method: 'POST' })
+    return request<JobView>(
+      `/projects/${encodeURIComponent(projectId)}/jobs/${encodeURIComponent(jobId)}/retry`,
+      { method: 'POST' },
+      { write: true },
+    )
   },
+
   cancelJob(projectId: string, jobId: string) {
-    return request<Job>(`/projects/${encodeURIComponent(projectId)}/jobs/${encodeURIComponent(jobId)}/cancel`, { method: 'POST' })
+    return request<JobView>(
+      `/projects/${encodeURIComponent(projectId)}/jobs/${encodeURIComponent(jobId)}/cancel`,
+      { method: 'POST' },
+      { write: true },
+    )
   },
 }
