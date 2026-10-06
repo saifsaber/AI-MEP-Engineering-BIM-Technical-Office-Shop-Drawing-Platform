@@ -1,0 +1,7 @@
+{
+  "jurisdiction_id": "DEMO-LAB-01",
+  "display_name": "Fictional Demo Lab",
+  "non_regulatory_demo": true,
+  "professional_mode_allowed": false,
+  "rule_pack_id": "DEMO_NON_REGULATORY"
+}
