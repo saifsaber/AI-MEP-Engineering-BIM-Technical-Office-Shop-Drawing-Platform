@@ -20,6 +20,7 @@ class AuditIssue:
 class Audit:
     counts: dict[str, int]
     supported: dict[str, int]
+    converted: dict[str, int]
     rejected: dict[str, int]
     status: str
     issues: tuple[AuditIssue, ...]
@@ -28,6 +29,7 @@ class Audit:
 def audit(doc: DxfDocument) -> Audit:
     counts = Counter(e.kind for e in doc.entities)
     supported = {k: v for k, v in sorted(counts.items()) if k in SUPPORTED}
+    converted: dict[str, int] = {}
     rejected = {k: v for k, v in sorted(counts.items()) if k not in SUPPORTED}
     issues = tuple(
         AuditIssue(
@@ -40,6 +42,7 @@ def audit(doc: DxfDocument) -> Audit:
     return Audit(
         counts=dict(sorted(counts.items())),
         supported=supported,
+        converted=converted,
         rejected=rejected,
         status="WARN" if issues else "PASS",
         issues=issues,
