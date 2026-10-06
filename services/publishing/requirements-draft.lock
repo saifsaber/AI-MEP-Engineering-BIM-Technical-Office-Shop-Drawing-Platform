@@ -1,0 +1,8 @@
+# Speculative T-009 writer dependencies. Not installed by this branch.
+# Licences reviewed during reuse-first research:
+# ezdxf: MIT
+# XlsxWriter: BSD-2-Clause
+# reportlab: BSD
+ezdxf==1.4.4
+XlsxWriter==3.2.9
+reportlab==5.0.1
