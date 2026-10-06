@@ -177,6 +177,7 @@ def calculate_radial_3ph(
     run_id: str = "calc-run-demo-001",
     baseline_set_id: str | None = None,
     compliance_verified: bool = False,
+    revision_id: str = "rev-demo-1",
 ) -> EngineResult:
     """Calculate current and voltage drop; never invent a compliance threshold."""
     missing = tuple(name for name in _REQUIRED if getattr(case, name) is None)
@@ -247,7 +248,7 @@ def calculate_radial_3ph(
             required_for_issue=True,
             gate=GateKind.ENGINEERING_COMPLIANCE,
             baseline_set_id=baseline_set_id,
-            input_revision=run_id,
+            input_revision=revision_id,
             evidence_refs=[f"baseline:{baseline_set_id}"],
         )
     else:
@@ -260,7 +261,7 @@ def calculate_radial_3ph(
             gate=GateKind.ENGINEERING_COMPLIANCE,
             reason_code=CODE_VERIFICATION_REQUIRED,
             baseline_set_id=baseline_set_id,
-            input_revision=run_id,
+            input_revision=revision_id,
             evidence_refs=["DEMO_NON_REGULATORY:no_verified_limit"],
         )
 
