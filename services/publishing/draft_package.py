@@ -1,19 +1,21 @@
-"""Build three draft artifacts from one immutable in-memory snapshot."""
+"""Build three draft artifacts from one immutable snapshot."""
 from __future__ import annotations
 
 from pathlib import Path
 
+from mep_contracts.stages import FileFormat
+
 from engines.quantities.draft_schedule import write_xlsx
 from engines.sheets.draft_dxf import write_dxf
 from engines.sheets.draft_pdf import write_pdf
-from services.publishing.model import (
-    DraftPackageManifest,
-    DraftSnapshot,
-    record_artifact,
-)
+from services.publishing.model import DraftPackageManifest, DraftSnapshot, record_artifact
 
 
-def build_draft_package(snapshot: DraftSnapshot, output_dir: str | Path, package_id: str) -> DraftPackageManifest:
+def build_draft_package(
+    snapshot: DraftSnapshot,
+    output_dir: str | Path,
+    package_id: str,
+) -> DraftPackageManifest:
     root = Path(output_dir)
     root.mkdir(parents=True, exist_ok=True)
 
@@ -28,21 +30,24 @@ def build_draft_package(snapshot: DraftSnapshot, output_dir: str | Path, package
     artifacts = (
         record_artifact(
             artifact_id=f"{package_id}-dxf",
-            file_format="DXF",
+            kind="draft-plan",
+            file_format=FileFormat.DXF,
             file_path=dxf,
             relative_path=dxf.name,
             snapshot=snapshot,
         ),
         record_artifact(
             artifact_id=f"{package_id}-pdf",
-            file_format="PDF",
+            kind="draft-summary",
+            file_format=FileFormat.PDF,
             file_path=pdf,
             relative_path=pdf.name,
             snapshot=snapshot,
         ),
         record_artifact(
             artifact_id=f"{package_id}-xlsx",
-            file_format="XLSX",
+            kind="draft-schedule",
+            file_format=FileFormat.XLSX,
             file_path=xlsx,
             relative_path=xlsx.name,
             snapshot=snapshot,
