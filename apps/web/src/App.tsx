@@ -3,7 +3,16 @@ import {
   AlertTriangle, Boxes, CheckCircle2, CircleDashed, FileUp, Languages, LoaderCircle,
   RefreshCw, ShieldCheck, SquareActivity, XCircle,
 } from 'lucide-react'
-import { api, type ApiError, type Artifact, type BaselineSummary, type Job, type Project, type ReviewItem } from './lib/api'
+import {
+  api,
+  type ApiError,
+  type ArtifactView,
+  type BaselineSet,
+  type Check,
+  type Job,
+  type JobView,
+  type ProjectView,
+} from './lib/api'
 import { t, type Locale } from './lib/i18n'
 
 type LoadState = 'idle' | 'loading' | 'ready' | 'error'
@@ -12,11 +21,11 @@ export function App() {
   const [locale, setLocale] = useState<Locale>('en')
   const [projectInput, setProjectInput] = useState('')
   const [activeProjectId, setActiveProjectId] = useState('')
-  const [project, setProject] = useState<Project | null>(null)
-  const [baseline, setBaseline] = useState<BaselineSummary | null>(null)
-  const [jobs, setJobs] = useState<Job[]>([])
-  const [review, setReview] = useState<ReviewItem[]>([])
-  const [artifacts, setArtifacts] = useState<Artifact[]>([])
+  const [projectView, setProjectView] = useState<ProjectView | null>(null)
+  const [baseline, setBaseline] = useState<BaselineSet | null>(null)
+  const [jobs, setJobs] = useState<JobView[]>([])
+  const [review, setReview] = useState<Check[]>([])
+  const [artifacts, setArtifacts] = useState<ArtifactView[]>([])
   const [capabilityErrors, setCapabilityErrors] = useState<Record<'baseline' | 'jobs' | 'review' | 'artifacts', ApiError | null>>({
     baseline: null,
     jobs: null,
@@ -39,7 +48,7 @@ export function App() {
 
     try {
       const nextProject = await api.getProject(projectId)
-      setProject(nextProject)
+      setProjectView(nextProject)
 
       const [baselineResult, jobsResult, reviewResult, artifactsResult] = await Promise.allSettled([
         api.getBaseline(projectId),
@@ -59,27 +68,47 @@ export function App() {
         artifacts: artifactsResult.status === 'rejected' ? artifactsResult.reason as ApiError : null,
       })
       setState('ready')
-    } catch (e) {
-      setProject(null)
+    } catch (caught) {
+      setProjectView(null)
       setBaseline(null)
       setJobs([])
       setReview([])
       setArtifacts([])
       setCapabilityErrors({ baseline: null, jobs: null, review: null, artifacts: null })
-      setError(e as ApiError)
+      setError(caught as ApiError)
       setState('error')
     }
   }
 
-  function submit(e: FormEvent) {
-    e.preventDefault()
+  function submit(event: FormEvent) {
+    event.preventDefault()
     const value = projectInput.trim()
     if (value) void loadProject(value)
   }
 
-  const blockers = useMemo(() => review.filter((item) => item.severity === 'blocker' || item.severity === 'error'), [review])
-  const gateUnknown = Boolean(capabilityErrors.baseline || capabilityErrors.review || !baseline)
-  const gateStatus = blockers.length || gateUnknown ? 'blocked' : 'ready'
+  const blockers = useMemo(
+    () => review.filter((item) =>
+      item.outcome === 'FAIL'
+      || item.outcome === 'BLOCKED'
+      || item.outcome === 'NOT_EVALUATED'
+      || item.verification !== 'VERIFIED'
+      || item.freshness !== 'CURRENT'
+      || item.conflict === 'UNRESOLVED'
+    ),
+    [review],
+  )
+
+  const baselineProfessional = baseline?.status === 'APPROVED' && baseline.non_regulatory_demo === false
+  const gateUnknown = Boolean(
+    capabilityErrors.baseline
+    || capabilityErrors.review
+    || !baseline
+    || review.length === 0,
+  )
+  const gateReady = baselineProfessional && !gateUnknown && blockers.length === 0
+
+  const project = projectView?.project
+  const revision = projectView?.head_revision
 
   return (
     <div className="app-shell">
@@ -117,7 +146,7 @@ export function App() {
                 <input
                   id="project-id"
                   value={projectInput}
-                  onChange={(e) => setProjectInput(e.target.value)}
+                  onChange={(event) => setProjectInput(event.target.value)}
                   placeholder="project-demo"
                   autoComplete="off"
                 />
@@ -132,31 +161,55 @@ export function App() {
 
           {state === 'idle' && <EmptyPanel locale={locale} />}
           {state === 'loading' && <LoadingPanel locale={locale} />}
-          {state === 'error' && <ErrorPanel locale={locale} error={error} retry={() => activeProjectId && loadProject(activeProjectId)} />}
+          {state === 'error' && (
+            <ErrorPanel
+              locale={locale}
+              error={error}
+              retry={() => activeProjectId && void loadProject(activeProjectId)}
+            />
+          )}
 
-          {state === 'ready' && project && (
+          {state === 'ready' && project && revision && (
             <>
               <section className="summary-grid" aria-label="Project summary">
                 <Metric title={t(locale, 'project')} value={project.name} meta={project.project_id} />
-                <Metric title={t(locale, 'stage')} value={project.stage} meta={project.revision_id} />
+                <Metric title={t(locale, 'stage')} value={project.stage} meta={revision.revision_id} />
                 <Metric
                   title={t(locale, 'baseline')}
                   value={baseline?.status ?? 'UNKNOWN'}
-                  meta={capabilityErrors.baseline ? `Unavailable · ${capabilityErrors.baseline.code}` : baseline?.non_regulatory_demo ? t(locale, 'nonRegDemo') : baseline?.baseline_set_id ?? '—'}
-                  tone={baseline?.status === 'APPROVED' && !baseline.non_regulatory_demo && !capabilityErrors.baseline ? 'good' : 'warn'}
+                  meta={
+                    capabilityErrors.baseline
+                      ? `Unavailable · ${capabilityErrors.baseline.code}`
+                      : baseline?.non_regulatory_demo
+                        ? t(locale, 'nonRegDemo')
+                        : baseline?.baseline_set_id ?? '—'
+                  }
+                  tone={baselineProfessional && !capabilityErrors.baseline ? 'good' : 'warn'}
                 />
                 <Metric
                   title={t(locale, 'review')}
-                  value={gateStatus === 'ready' ? t(locale, 'ready') : t(locale, 'blocked')}
-                  meta={capabilityErrors.review ? `Review unavailable · ${capabilityErrors.review.code}` : `${blockers.length} blocking findings`}
-                  tone={gateStatus === 'ready' ? 'good' : 'bad'}
+                  value={gateReady ? t(locale, 'ready') : t(locale, 'blocked')}
+                  meta={
+                    capabilityErrors.review
+                      ? `Review unavailable · ${capabilityErrors.review.code}`
+                      : review.length === 0
+                        ? 'No required review checks available'
+                        : `${blockers.length} blocking checks`
+                  }
+                  tone={gateReady ? 'good' : 'bad'}
                 />
               </section>
 
               <section className="workspace-grid">
                 <article className="panel">
                   <PanelHeader icon={<SquareActivity />} title={t(locale, 'imports')} />
-                  <JobList jobs={jobs} error={capabilityErrors.jobs} locale={locale} projectId={project.project_id} onRefresh={() => loadProject(project.project_id)} />
+                  <JobList
+                    jobs={jobs}
+                    error={capabilityErrors.jobs}
+                    locale={locale}
+                    projectId={project.project_id}
+                    onRefresh={() => void loadProject(project.project_id)}
+                  />
                 </article>
 
                 <article className="panel">
@@ -167,12 +220,21 @@ export function App() {
 
               <article className="panel upload-panel">
                 <PanelHeader icon={<FileUp />} title={t(locale, 'upload')} />
-                <UploadControl projectId={project.project_id} locale={locale} onQueued={() => loadProject(project.project_id)} />
+                <UploadControl
+                  projectId={project.project_id}
+                  locale={locale}
+                  onQueued={() => void loadProject(project.project_id)}
+                />
               </article>
 
               <article className="panel upload-panel">
                 <PanelHeader icon={<Boxes />} title={t(locale, 'outputs')} />
-                <ArtifactList artifacts={artifacts} error={capabilityErrors.artifacts} locale={locale} projectId={project.project_id} />
+                <ArtifactList
+                  artifacts={artifacts}
+                  error={capabilityErrors.artifacts}
+                  locale={locale}
+                  projectId={project.project_id}
+                />
               </article>
             </>
           )}
@@ -186,7 +248,12 @@ function NavIcon({ label, icon, active = false }: { label: string; icon: React.R
   return <button type="button" className={`nav-icon ${active ? 'active' : ''}`} aria-label={label}>{icon}</button>
 }
 
-function Metric({ title, value, meta, tone = 'neutral' }: { title: string; value: string; meta: string; tone?: 'neutral' | 'good' | 'warn' | 'bad' }) {
+function Metric({ title, value, meta, tone = 'neutral' }: {
+  title: string
+  value: string
+  meta: string
+  tone?: 'neutral' | 'good' | 'warn' | 'bad'
+}) {
   return (
     <article className={`metric tone-${tone}`}>
       <span>{title}</span>
@@ -201,14 +268,29 @@ function PanelHeader({ icon, title }: { icon: React.ReactNode; title: string }) 
 }
 
 function EmptyPanel({ locale }: { locale: Locale }) {
-  return <section className="state-panel"><CircleDashed /><h2>{t(locale, 'noProject')}</h2><p>{t(locale, 'selectHint')}</p></section>
+  return (
+    <section className="state-panel">
+      <CircleDashed />
+      <h2>{t(locale, 'noProject')}</h2>
+      <p>{t(locale, 'selectHint')}</p>
+    </section>
+  )
 }
 
 function LoadingPanel({ locale }: { locale: Locale }) {
-  return <section className="state-panel" aria-live="polite"><LoaderCircle className="spin" /><h2>{t(locale, 'loading')}</h2></section>
+  return (
+    <section className="state-panel" aria-live="polite">
+      <LoaderCircle className="spin" />
+      <h2>{t(locale, 'loading')}</h2>
+    </section>
+  )
 }
 
-function ErrorPanel({ locale, error, retry }: { locale: Locale; error: ApiError | null; retry: () => void }) {
+function ErrorPanel({ locale, error, retry }: {
+  locale: Locale
+  error: ApiError | null
+  retry: () => void
+}) {
   return (
     <section className="state-panel error" role="alert">
       <AlertTriangle />
@@ -219,68 +301,92 @@ function ErrorPanel({ locale, error, retry }: { locale: Locale; error: ApiError 
   )
 }
 
-function JobList({ jobs, error, locale, projectId, onRefresh }: { jobs: Job[]; error: ApiError | null; locale: Locale; projectId: string; onRefresh: () => void }) {
+function JobList({ jobs, error, locale, projectId, onRefresh }: {
+  jobs: JobView[]
+  error: ApiError | null
+  locale: Locale
+  projectId: string
+  onRefresh: () => void
+}) {
   if (error) return <CapabilityError error={error} />
   if (!jobs.length) return <p className="muted">{t(locale, 'noJobs')}</p>
+
   return (
     <div className="stack-list">
-      {jobs.map((job) => (
-        <div className="list-row" key={job.job_id}>
-          <StatusIcon status={job.status} />
-          <div className="grow">
-            <strong>{job.kind}</strong>
-            <span>{job.job_id}</span>
-            {typeof job.attempt_count === 'number' && typeof job.max_attempts === 'number' && (
-              <span>{t(locale, 'attempts')}: {job.attempt_count}/{job.max_attempts}</span>
+      {jobs.map((view) => {
+        const job = view.job
+        return (
+          <div className="list-row" key={job.job_id}>
+            <StatusIcon status={job.status} />
+            <div className="grow">
+              <strong>{job.kind}</strong>
+              <span>{job.job_id}</span>
+              <span>{t(locale, 'attempts')}: {job.attempt}/{view.max_attempts}</span>
+              {view.last_error && <span className="job-error">{view.last_error}</span>}
+              {(job.status === 'QUEUED' || job.status === 'RUNNING') && (
+                <div className="progress" aria-label={job.status}>
+                  <span className="progress-indeterminate" />
+                </div>
+              )}
+            </div>
+            <span className={`pill status-${job.status.toLowerCase()}`}>{job.status}</span>
+            {view.retryable && (
+              <button
+                type="button"
+                className="ghost-button"
+                onClick={async () => {
+                  await api.retryJob(projectId, job.job_id)
+                  onRefresh()
+                }}
+              >
+                {t(locale, 'retryJob')}
+              </button>
             )}
-            {job.last_error && <span className="job-error">{job.last_error}</span>}
-            {typeof job.progress_percent === 'number' && (
-              <div className="progress" aria-label={`${job.progress_percent}%`}>
-                <span style={{ width: `${Math.max(0, Math.min(100, job.progress_percent))}%` }} />
-              </div>
+            {(job.status === 'QUEUED' || job.status === 'RUNNING') && (
+              <button
+                type="button"
+                className="ghost-button"
+                onClick={async () => {
+                  await api.cancelJob(projectId, job.job_id)
+                  onRefresh()
+                }}
+              >
+                {t(locale, 'cancel')}
+              </button>
             )}
           </div>
-          <span className={`pill status-${job.status.toLowerCase()}`}>{job.status}</span>
-          {job.status === 'FAILED' && (
-            <button
-              type="button"
-              className="ghost-button"
-              onClick={async () => { await api.retryJob(projectId, job.job_id); onRefresh() }}
-            >
-              {t(locale, 'retryJob')}
-            </button>
-          )}
-          {['QUEUED', 'RUNNING'].includes(job.status) && (
-            <button
-              type="button"
-              className="ghost-button"
-              onClick={async () => { await api.cancelJob(projectId, job.job_id); onRefresh() }}
-            >
-              {t(locale, 'cancel')}
-            </button>
-          )}
-        </div>
-      ))}
+        )
+      })}
     </div>
   )
 }
 
-function ReviewList({ review, error, locale }: { review: ReviewItem[]; error: ApiError | null; locale: Locale }) {
+function ReviewList({ review, error, locale }: {
+  review: Check[]
+  error: ApiError | null
+  locale: Locale
+}) {
   if (error) return <CapabilityError error={error} />
   if (!review.length) return <p className="muted">{t(locale, 'noReview')}</p>
+
   return (
     <div className="stack-list">
-      {review.map((item, index) => (
-        <div className="list-row review-row" key={`${item.code}-${item.object_id ?? index}`}>
-          {item.severity === 'blocker' || item.severity === 'error' ? <XCircle /> : <AlertTriangle />}
-          <div className="grow">
-            <strong>{item.title}</strong>
-            <span>{item.code}{item.object_id ? ` · ${item.object_id}` : ''}</span>
-            <p>{item.detail}</p>
+      {review.map((item) => {
+        const bad = item.outcome === 'FAIL' || item.outcome === 'BLOCKED'
+        return (
+          <div className="list-row review-row" key={item.check_id}>
+            {bad ? <XCircle /> : item.outcome === 'PASS' ? <CheckCircle2 /> : <AlertTriangle />}
+            <div className="grow">
+              <strong>{item.reason_code || item.check_id}</strong>
+              <span>{item.object_ids.join(', ') || 'No object IDs'}</span>
+              <p>
+                {item.outcome} · {item.verification} · {item.freshness} · {item.conflict}
+              </p>
+            </div>
+            <span className={`pill check-${item.outcome.toLowerCase()}`}>{item.outcome}</span>
           </div>
-          <span className={`pill severity-${item.severity}`}>{item.severity}</span>
-        </div>
-      ))}
+        )
+      })}
     </div>
   )
 }
@@ -297,12 +403,18 @@ function CapabilityError({ error }: { error: ApiError }) {
   )
 }
 
-function StatusIcon({ status }: { status: Job['status'] }) {  if (status === 'SUCCEEDED') return <CheckCircle2 className="status-good" />
-  if (status === 'FAILED' || status === 'BLOCKED') return <XCircle className="status-bad" />
+function StatusIcon({ status }: { status: Job['status'] }) {
+  if (status === 'SUCCEEDED') return <CheckCircle2 className="status-good" />
+  if (status === 'FAILED' || status === 'OUTCOME_UNKNOWN') return <XCircle className="status-bad" />
+  if (status === 'CANCELLED') return <XCircle />
   return <LoaderCircle className={status === 'RUNNING' ? 'spin' : ''} />
 }
 
-function UploadControl({ projectId, locale, onQueued }: { projectId: string; locale: Locale; onQueued: () => void }) {
+function UploadControl({ projectId, locale, onQueued }: {
+  projectId: string
+  locale: Locale
+  onQueued: () => void
+}) {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
 
@@ -311,12 +423,12 @@ function UploadControl({ projectId, locale, onQueued }: { projectId: string; loc
     setBusy(true)
     setMessage('')
     try {
-      const job = await api.uploadSource(projectId, file)
-      setMessage(`Queued ${job.job_id}`)
+      const result = await api.uploadSource(projectId, file)
+      setMessage(`Queued ${result.job.job_id}`)
       onQueued()
-    } catch (e) {
-      const err = e as ApiError
-      setMessage(`${err.code}: ${err.message}`)
+    } catch (caught) {
+      const apiError = caught as ApiError
+      setMessage(`${apiError.code}: ${apiError.message}`)
     } finally {
       setBusy(false)
     }
@@ -328,24 +440,33 @@ function UploadControl({ projectId, locale, onQueued }: { projectId: string; loc
       <label className="file-button">
         <FileUp />
         <span>{busy ? t(locale, 'loading') : t(locale, 'upload')}</span>
-        <input type="file" hidden disabled={busy} onChange={(e) => void onChange(e.target.files?.[0])} />
+        <input
+          type="file"
+          hidden
+          disabled={busy}
+          onChange={(event) => void onChange(event.target.files?.[0])}
+        />
       </label>
       <div aria-live="polite" className="muted">{message}</div>
     </div>
   )
 }
 
-
-function ArtifactList({ artifacts, error, locale, projectId }: { artifacts: Artifact[]; error: ApiError | null; locale: Locale; projectId: string }) {
+function ArtifactList({ artifacts, error, locale, projectId }: {
+  artifacts: ArtifactView[]
+  error: ApiError | null
+  locale: Locale
+  projectId: string
+}) {
   const [message, setMessage] = useState('')
 
   if (error) return <CapabilityError error={error} />
   if (!artifacts.length) return <p className="muted">{t(locale, 'noArtifacts')}</p>
 
-  async function download(item: Artifact) {
+  async function download(item: ArtifactView) {
     setMessage('')
     try {
-      const blob = await api.downloadArtifact(projectId, item.artifact_id)
+      const blob = await api.downloadArtifact(projectId, item.artifact.artifact_id)
       const url = URL.createObjectURL(blob)
       const anchor = document.createElement('a')
       anchor.href = url
@@ -355,27 +476,32 @@ function ArtifactList({ artifacts, error, locale, projectId }: { artifacts: Arti
       anchor.remove()
       URL.revokeObjectURL(url)
       setMessage(item.file_name)
-    } catch (e) {
-      const err = e as ApiError
-      setMessage(`${err.code}: ${err.message}`)
+    } catch (caught) {
+      const apiError = caught as ApiError
+      setMessage(`${apiError.code}: ${apiError.message}`)
     }
   }
 
   return (
     <div className="stack-list">
-      {artifacts.map((item) => (
-        <div className="list-row" key={item.artifact_id}>
-          <Boxes />
-          <div className="grow">
-            <strong>{item.file_name}</strong>
-            <span>{item.file_format} · {item.size_bytes} bytes · {item.draft ? 'DRAFT' : 'ISSUED'}</span>
-            <span>{item.snapshot_id}</span>
+      {artifacts.map((item) => {
+        const artifact = item.artifact
+        return (
+          <div className="list-row" key={artifact.artifact_id}>
+            <Boxes />
+            <div className="grow">
+              <strong>{item.file_name}</strong>
+              <span>
+                {artifact.file_format} · {artifact.size_bytes} bytes · {artifact.draft ? 'DRAFT' : 'ISSUED'}
+              </span>
+              <span>{item.snapshot_id}</span>
+            </div>
+            <button type="button" className="ghost-button" onClick={() => void download(item)}>
+              {t(locale, 'download')}
+            </button>
           </div>
-          <button type="button" className="ghost-button" onClick={() => void download(item)}>
-            {t(locale, 'download')}
-          </button>
-        </div>
-      ))}
+        )
+      })}
       <div aria-live="polite" className="muted">{message}</div>
     </div>
   )
