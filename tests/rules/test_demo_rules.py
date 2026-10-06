@@ -2,26 +2,42 @@ from __future__ import annotations
 
 import json
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 
-from engines.rules.baseline_registry import BaselineError, RulePackRegistry, snapshot_rule_pack
-from engines.rules.evaluator import (
+from mep_contracts.checks import (
+    Approval,
     CODE_VERIFICATION_REQUIRED,
-    PackageProfile,
-    Rule,
-    engineering_gate,
-    evaluate,
-    issue_decision,
-    package_gate,
+    Conflict,
+    GateKind,
+    Outcome,
+    Verification,
+    evaluate_gate,
 )
+
+from engines.rules.baseline_registry import BaselineError, RulePackRegistry, snapshot_rule_pack
+from engines.rules.evaluator import PackageProfile, Rule, engineering_checks, package_check
 from engines.rules.jurisdiction import JurisdictionProfile, JurisdictionRegistry
 
 ROOT = Path(__file__).resolve().parents[2]
+SNAPSHOT = "sha256:" + "a" * 64
 
 
-def load_rules():
+def load_rules() -> list[Rule]:
     raw = json.loads((ROOT / "rules/demo/DEMO_NON_REGULATORY.json").read_text())
-    return [Rule(**r) for r in raw["rules"]]
+    return [Rule(**rule) for rule in raw["rules"]]
+
+
+def approval(gate: GateKind) -> Approval:
+    return Approval(
+        approval_id=f"approval:{gate.value.lower()}",
+        gate=gate,
+        approved_by="demo-reviewer",
+        approved_at=datetime(2026, 10, 6, 8, 0, tzinfo=timezone.utc),
+        revision_id="rev-1",
+        baseline_set_id="baseline-demo-1",
+        input_snapshot_hash=SNAPSHOT,
+    )
 
 
 class DemoRuleTests(unittest.TestCase):
@@ -29,49 +45,123 @@ class DemoRuleTests(unittest.TestCase):
         raw = json.loads((ROOT / "rules/demo/DEMO_NON_REGULATORY.json").read_text())
         self.assertFalse(raw["professional_use_allowed"])
         self.assertIn("Fictional", raw["notice"])
+        self.assertEqual(raw["status"], "APPROVED")
 
-    def test_compatible_rules_can_pass(self):
-        rules = load_rules()[:2]
-        result = evaluate(rules, {"demo.target_a": 350, "demo.target_b": 8})
-        self.assertTrue(result.passed)
-        self.assertEqual(result.findings, ())
+    def test_compatible_rules_emit_one_canonical_engineering_pass_check(self):
+        checks = engineering_checks(
+            load_rules()[:2],
+            {"demo.target_a": 350, "demo.target_b": 8},
+            object_id="object-1",
+            revision_id="rev-1",
+            baseline_set_id="baseline-demo-1",
+        )
+        self.assertEqual(len(checks), 1)
+        check = checks[0]
+        self.assertEqual(check.outcome, Outcome.PASS)
+        self.assertEqual(check.verification, Verification.VERIFIED)
+        self.assertEqual(check.gate, GateKind.ENGINEERING_COMPLIANCE)
+        self.assertEqual(check.input_revision, "rev-1")
+        self.assertEqual(check.baseline_set_id, "baseline-demo-1")
 
-    def test_mandatory_conflict_blocks_instead_of_last_wins(self):
-        rules = load_rules()[2:4]
-        result = evaluate(rules, {"demo.conflict": 1000})
-        self.assertFalse(result.passed)
-        self.assertEqual([f.code for f in result.findings], ["REQUIREMENT_CONFLICT"])
-        self.assertIn("authority", result.findings[0].detail)
-        self.assertIn("client", result.findings[0].detail)
-        self.assertIn("manual resolution/waiver required", result.findings[0].detail)
+    def test_mandatory_client_authority_conflict_blocks_and_requires_review(self):
+        checks = engineering_checks(
+            load_rules()[2:4],
+            {"demo.conflict": 1000},
+            object_id="object-1",
+            revision_id="rev-1",
+            baseline_set_id="baseline-demo-1",
+        )
+        self.assertEqual(len(checks), 1)
+        check = checks[0]
+        self.assertEqual(check.outcome, Outcome.BLOCKED)
+        self.assertEqual(check.verification, Verification.REQUIRES_REVIEW)
+        self.assertEqual(check.conflict, Conflict.UNRESOLVED)
+        self.assertEqual(check.reason_code, "REQUIREMENT_CONFLICT")
+        self.assertIn("demo:client", check.evidence_refs)
+        self.assertIn("demo:authority", check.evidence_refs)
 
-    def test_unverified_fake_clause_requires_verification(self):
-        result = evaluate([load_rules()[4]], {"demo.fake": "X"})
-        self.assertFalse(result.passed)
-        self.assertEqual(result.findings[0].code, CODE_VERIFICATION_REQUIRED)
+    def test_unverified_fake_clause_maps_to_canonical_code_verification_block(self):
+        checks = engineering_checks(
+            [load_rules()[4]],
+            {"demo.fake": "X"},
+            object_id="object-1",
+            revision_id="rev-1",
+            baseline_set_id="baseline-demo-1",
+        )
+        check = checks[0]
+        self.assertEqual(check.outcome, Outcome.BLOCKED)
+        self.assertEqual(check.verification, Verification.UNVERIFIED)
+        self.assertEqual(check.reason_code, CODE_VERIFICATION_REQUIRED)
 
     def test_missing_is_not_zero(self):
-        result = evaluate([load_rules()[0]], {})
-        self.assertFalse(result.passed)
-        self.assertEqual(result.findings[0].code, "MISSING_INPUT")
+        checks = engineering_checks(
+            [load_rules()[0]],
+            {},
+            object_id="object-1",
+            revision_id="rev-1",
+            baseline_set_id="baseline-demo-1",
+        )
+        self.assertEqual(checks[0].outcome, Outcome.BLOCKED)
+        self.assertEqual(checks[0].reason_code, "MISSING_INPUT")
 
-    def test_authority_packages_are_independent(self):
+    def test_authority_packages_are_independent_canonical_checks(self):
         utility = json.loads((ROOT / "authorities/demo/UTILITY-DEMO.json").read_text())
         fire = json.loads((ROOT / "authorities/demo/FIRE-DEMO.json").read_text())
         artifacts = {"single_line_demo", "load_schedule_demo"}
-        ug = package_gate(PackageProfile(utility["package_id"], frozenset(utility["required_artifacts"])), artifacts)
-        fg = package_gate(PackageProfile(fire["package_id"], frozenset(fire["required_artifacts"])), artifacts)
-        self.assertTrue(ug.ready)
-        self.assertFalse(fg.ready)
-        self.assertEqual(set(fg.missing), {"fire_matrix_demo", "device_schedule_demo"})
 
-    def test_two_gates_never_average_away_a_missing_package(self):
-        engineering = engineering_gate(evaluate(load_rules()[:2], {"demo.target_a": 350, "demo.target_b": 8}))
-        package = package_gate(PackageProfile("PKG-DEMO", frozenset({"form-a", "form-b"})), {"form-a"})
-        decision = issue_decision(engineering, package)
-        self.assertTrue(decision.engineering_ready)
-        self.assertFalse(decision.package_ready)
-        self.assertFalse(decision.ready)
+        utility_check = package_check(
+            PackageProfile(utility["package_id"], frozenset(utility["required_artifacts"])),
+            artifacts,
+            revision_id="rev-1",
+            baseline_set_id="baseline-demo-1",
+        )
+        fire_check = package_check(
+            PackageProfile(fire["package_id"], frozenset(fire["required_artifacts"])),
+            artifacts,
+            revision_id="rev-1",
+            baseline_set_id="baseline-demo-1",
+        )
+
+        self.assertEqual(utility_check.outcome, Outcome.PASS)
+        self.assertEqual(fire_check.outcome, Outcome.BLOCKED)
+        self.assertEqual(utility_check.gate, GateKind.PACKAGE_COMPLETENESS)
+        self.assertEqual(fire_check.reason_code, "PACKAGE_INCOMPLETE")
+
+    def test_two_canonical_gates_never_average_each_other(self):
+        engineering = engineering_checks(
+            load_rules()[:2],
+            {"demo.target_a": 350, "demo.target_b": 8},
+            object_id="object-1",
+            revision_id="rev-1",
+            baseline_set_id="baseline-demo-1",
+        )
+        package = package_check(
+            PackageProfile("PKG-DEMO", frozenset({"form-a", "form-b"})),
+            {"form-a"},
+            revision_id="rev-1",
+            baseline_set_id="baseline-demo-1",
+        )
+
+        engineering_gate = evaluate_gate(
+            engineering + [package],
+            gate=GateKind.ENGINEERING_COMPLIANCE,
+            revision_id="rev-1",
+            baseline_set_id="baseline-demo-1",
+            input_snapshot_hash=SNAPSHOT,
+            approvals=[approval(GateKind.ENGINEERING_COMPLIANCE)],
+        )
+        package_gate = evaluate_gate(
+            engineering + [package],
+            gate=GateKind.PACKAGE_COMPLETENESS,
+            revision_id="rev-1",
+            baseline_set_id="baseline-demo-1",
+            input_snapshot_hash=SNAPSHOT,
+            approvals=[approval(GateKind.PACKAGE_COMPLETENESS)],
+        )
+
+        self.assertTrue(engineering_gate.passed)
+        self.assertFalse(package_gate.passed)
+        self.assertEqual(package_gate.blockers[0].reason, "OUTCOME_BLOCKED")
 
     def test_approved_demo_baseline_is_immutable_and_replayable(self):
         payload = json.loads((ROOT / "rules/demo/DEMO_NON_REGULATORY.json").read_text())
@@ -95,6 +185,7 @@ class DemoRuleTests(unittest.TestCase):
             payload["professional_mode_allowed"],
         )
         registry = JurisdictionRegistry((profile,))
+
         demo = registry.resolve("DEMO-LAB-01")
         self.assertTrue(demo.supported)
         self.assertEqual(demo.code, "NON_REGULATORY_DEMO_ONLY")
