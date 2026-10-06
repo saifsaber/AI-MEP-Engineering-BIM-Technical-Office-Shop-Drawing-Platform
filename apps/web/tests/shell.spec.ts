@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 const projectView = {
   project: {
@@ -86,17 +86,17 @@ function check(
   }
 }
 
-async function routeProjectCapabilities(page: Parameters<typeof test>[0] extends never ? never : any) {
-  await page.route('**/projects/demo/baseline', async (route: any) => {
+async function routeProjectCapabilities(page: Page) {
+  await page.route('**/projects/demo/baseline', async (route) => {
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(demoBaseline) })
   })
-  await page.route('**/projects/demo/jobs', async (route: any) => {
+  await page.route('**/projects/demo/jobs', async (route) => {
     await route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
   })
-  await page.route('**/projects/demo/review', async (route: any) => {
+  await page.route('**/projects/demo/review', async (route) => {
     await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([check('check-1')]) })
   })
-  await page.route('**/projects/demo/artifacts', async (route: any) => {
+  await page.route('**/projects/demo/artifacts', async (route) => {
     await route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
   })
 }
