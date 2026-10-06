@@ -1,0 +1,108 @@
+name: t010-diagnostics
+
+on:
+  push:
+    branches:
+      - chatgpt/v2-t010-integration
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  governance-diagnostic:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Capture governance diagnostics
+        shell: bash
+        run: |
+          set +e
+          rc=0
+          {
+            echo "## repo_check.py"
+            echo '~~~text'
+            python3 scripts/repo_check.py 2>&1
+            r1=$?
+            echo '~~~'
+            echo
+            echo "exit: $r1"
+            echo
+            echo "## repo_check_probes.py"
+            echo '~~~text'
+            python3 -B scripts/repo_check_probes.py 2>&1
+            r2=$?
+            echo '~~~'
+            echo
+            echo "exit: $r2"
+            echo
+            echo "## coverage render diff"
+            echo '~~~text'
+            python3 scripts/repo_check.py --render 2>&1
+            r3=$?
+            git diff -- requirements/COVERAGE.md
+            r4=$?
+            echo '~~~'
+            echo
+            echo "render exit: $r3; diff exit: $r4"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$r1" -ne 0 ] || [ "$r2" -ne 0 ] || [ "$r3" -ne 0 ] || [ "$r4" -ne 0 ]; then
+            exit 1
+          fi
+
+  contracts-diagnostic:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Capture contract diagnostics
+        shell: bash
+        run: |
+          set +e
+          rc=0
+          {
+            echo "## dependency install"
+            echo '~~~text'
+            python -m pip install --require-hashes -r packages/contracts/requirements-dev.lock 2>&1
+            r1=$?
+            echo '~~~'
+            echo "exit: $r1"
+            echo
+            echo "## dependency audit"
+            echo '~~~text'
+            python -B packages/contracts/tools/dependency_audit.py 2>&1
+            r2=$?
+            echo '~~~'
+            echo "exit: $r2"
+            echo
+            echo "## pytest"
+            echo '~~~text'
+            python -B -m pytest packages/contracts -q 2>&1
+            r3=$?
+            echo '~~~'
+            echo "exit: $r3"
+            echo
+            echo "## schema export check"
+            echo '~~~text'
+            PYTHONPATH=packages/contracts/src python -B -m mep_contracts.export --check 2>&1
+            r4=$?
+            echo '~~~'
+            echo "exit: $r4"
+            echo
+            echo "## mutation check"
+            echo '~~~text'
+            python -B packages/contracts/tools/mutation_check.py 2>&1
+            r5=$?
+            echo '~~~'
+            echo "exit: $r5"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$r1" -ne 0 ] || [ "$r2" -ne 0 ] || [ "$r3" -ne 0 ] || [ "$r4" -ne 0 ] || [ "$r5" -ne 0 ]; then
+            exit 1
+          fi
