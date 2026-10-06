@@ -1,0 +1,30 @@
+{
+  "name": "mep-platform-web",
+  "private": true,
+  "version": "0.1.0-spec",
+  "type": "module",
+  "scripts": {
+    "generate:contracts": "node ./scripts/generate-contracts.mjs",
+    "predev": "npm run generate:contracts",
+    "dev": "vite",
+    "build": "npm run generate:contracts && tsc -b && vite build",
+    "preview": "vite preview",
+    "pretest:e2e": "npm run generate:contracts",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "lucide-react": "1.8.0",
+    "react": "19.2.5",
+    "react-dom": "19.2.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.59.1",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "6.0.1",
+    "json-schema-to-typescript": "16.0.0",
+    "typescript": "6.0.3",
+    "vite": "8.3.3",
+    "@types/node": "22.15.3"
+  }
+}
