@@ -46,7 +46,7 @@ class ApiContractTests(unittest.TestCase):
         response = self.client.post(
             "/projects",
             headers=self.write_headers,
-            json={"name": name, "stage": "DESIGN"},
+            json={"name": name, "stage": "DETAILED_DESIGN"},
         )
         self.assertEqual(response.status_code, 201)
         return response.json()
@@ -83,7 +83,7 @@ class ApiContractTests(unittest.TestCase):
         missing_actor = self.client.post(
             "/projects",
             headers=self.read_headers,
-            json={"name": "No Actor", "stage": "DESIGN"},
+            json={"name": "No Actor", "stage": "DETAILED_DESIGN"},
         )
         self.assertEqual(missing_actor.status_code, 401)
         self.assertEqual(missing_actor.json()["code"], "ACTOR_REQUIRED")
@@ -91,7 +91,7 @@ class ApiContractTests(unittest.TestCase):
         extra = self.client.post(
             "/projects",
             headers=self.write_headers,
-            json={"name": "Extra", "stage": "DESIGN", "is_admin": True},
+            json={"name": "Extra", "stage": "DETAILED_DESIGN", "is_admin": True},
         )
         self.assertEqual(extra.status_code, 422)
         self.assertEqual(extra.json()["code"], "VALIDATION_ERROR")
