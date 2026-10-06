@@ -17,14 +17,7 @@ CREATE TABLE IF NOT EXISTS trace_records (
   tenant_id TEXT NOT NULL,
   project_id TEXT NOT NULL,
   run_id TEXT NOT NULL,
-  step_id TEXT NOT NULL,
-  attempt INTEGER NOT NULL,
-  execution_class TEXT NOT NULL,
-  ai_invoked INTEGER NOT NULL,
-  input_refs_json TEXT NOT NULL,
-  evidence_refs_json TEXT NOT NULL,
-  outcome TEXT NOT NULL,
-  correction_of TEXT,
+  record_json TEXT NOT NULL,
   created_at TEXT NOT NULL,
   FOREIGN KEY(run_id) REFERENCES workflow_runs(run_id)
 );
@@ -46,5 +39,8 @@ CREATE TABLE IF NOT EXISTS decision_ledger (
   FOREIGN KEY(run_id) REFERENCES workflow_runs(run_id)
 );
 
-CREATE INDEX IF NOT EXISTS idx_trace_project_run ON trace_records(tenant_id, project_id, run_id, trace_seq);
-CREATE INDEX IF NOT EXISTS idx_decision_object ON decision_ledger(tenant_id, project_id, object_id, decision_seq);
+CREATE INDEX IF NOT EXISTS idx_trace_project_run
+ON trace_records(tenant_id, project_id, run_id, trace_seq);
+
+CREATE INDEX IF NOT EXISTS idx_decision_object
+ON decision_ledger(tenant_id, project_id, object_id, decision_seq);
