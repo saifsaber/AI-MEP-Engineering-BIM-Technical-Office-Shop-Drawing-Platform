@@ -15,7 +15,13 @@ from mep_contracts.checks import (
     evaluate_gate,
 )
 
-from engines.rules.baseline_registry import BaselineError, RulePackRegistry, snapshot_rule_pack
+from engines.rules.baseline_registry import (
+    BaselineError,
+    BaselineSetRegistry,
+    RulePackRegistry,
+    build_demo_baseline,
+    snapshot_rule_pack,
+)
 from engines.rules.evaluator import PackageProfile, Rule, engineering_checks, package_check
 from engines.rules.jurisdiction import JurisdictionProfile, JurisdictionRegistry
 
@@ -166,15 +172,38 @@ class DemoRuleTests(unittest.TestCase):
     def test_approved_demo_baseline_is_immutable_and_replayable(self):
         payload = json.loads((ROOT / "rules/demo/DEMO_NON_REGULATORY.json").read_text())
         original = snapshot_rule_pack(payload)
-        registry = RulePackRegistry()
-        registry.register(original)
-        replayed = registry.replay(original.pack_id, original.version, original.content_hash)
+        pack_registry = RulePackRegistry()
+        pack_registry.register(original)
+        replayed = pack_registry.replay(original.pack_id, original.version, original.content_hash)
         self.assertEqual(replayed.content_hash, original.content_hash)
+
+        baseline = build_demo_baseline(
+            project_id="project-1",
+            baseline_set_id="baseline-demo-1",
+            rule_pack=original,
+            authority_profile_id="DEMO-LAB-01",
+            template_set_id="template-demo-1",
+            bim_standard_id="bim-demo-1",
+            workflow_version="workflow-demo-1",
+            approved_by="demo-reviewer",
+            approved_at=datetime(2026, 10, 6, 8, 0, tzinfo=timezone.utc),
+        )
+        self.assertTrue(baseline.non_regulatory_demo)
+        self.assertFalse(baseline.professional_use_allowed)
+        self.assertEqual(baseline.hashes["code_snapshot"], original.content_hash)
+
+        baseline_registry = BaselineSetRegistry()
+        baseline_registry.register(baseline)
+        self.assertEqual(baseline_registry.get("baseline-demo-1"), baseline)
+
+        changed_baseline = baseline.model_copy(update={"workflow_version": "workflow-demo-2"})
+        with self.assertRaisesRegex(BaselineError, "APPROVED_BASELINE_IMMUTABLE"):
+            baseline_registry.register(changed_baseline)
 
         changed = json.loads(json.dumps(payload))
         changed["rules"][0]["value"] = 999999
         with self.assertRaisesRegex(BaselineError, "APPROVED_BASELINE_IMMUTABLE"):
-            registry.register(snapshot_rule_pack(changed))
+            pack_registry.register(snapshot_rule_pack(changed))
 
     def test_unsupported_jurisdiction_has_no_hidden_fallback(self):
         payload = json.loads((ROOT / "jurisdictions/demo/DEMO-LAB-01.json").read_text())
