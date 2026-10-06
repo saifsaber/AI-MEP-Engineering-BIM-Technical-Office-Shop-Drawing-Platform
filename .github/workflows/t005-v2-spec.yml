@@ -1,0 +1,24 @@
+name: t005-v2-spec
+
+on:
+  push:
+    branches:
+      - chatgpt/v2-t005-dxf
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-dxf-geometry:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install canonical contract runtime
+        run: python -m pip install pydantic==2.13.5
+      - name: Run T-005 v2 CAD/geometry tests
+        run: |
+          PYTHONPATH=packages/contracts/src:. python -m unittest tests.cad.test_t005_spec -v
