@@ -164,7 +164,7 @@ class WorkflowPersistenceTests(unittest.TestCase):
             tenant_id="tenant-a",
             project_id="project-1",
             name="Demo",
-            stage="DESIGN",
+            stage="DETAILED_DESIGN",
             revision_id="rev-1",
             actor_id="actor-a",
             created_at=T0,
