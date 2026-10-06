@@ -1,0 +1,34 @@
+name: t004-v2-spec
+
+on:
+  push:
+    branches:
+      - chatgpt/v2-t004-web
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web-contract-ui:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.19.0"
+          cache: npm
+          cache-dependency-path: apps/web/package.json
+      - name: Install pinned web dependencies
+        run: npm install --no-audit --no-fund
+      - name: Audit web dependency tree
+        run: npm audit --audit-level=high
+      - name: Generate TypeScript contracts and build
+        run: npm run build
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Run desktop and mobile Playwright specs
+        run: npm run test:e2e
