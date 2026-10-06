@@ -11,8 +11,9 @@ export default defineConfig({
     url: 'http://127.0.0.1:5173',
     reuseExistingServer: true,
     env: {
-      VITE_TENANT_ID: 'tenant-demo',
-      VITE_ACTOR_ID: 'actor-demo',
+      VITE_API_BASE_URL: process.env.VITE_API_BASE_URL || '',
+      VITE_TENANT_ID: process.env.VITE_TENANT_ID || 'tenant-demo',
+      VITE_ACTOR_ID: process.env.VITE_ACTOR_ID || 'actor-demo',
     },
   },
   projects: [
