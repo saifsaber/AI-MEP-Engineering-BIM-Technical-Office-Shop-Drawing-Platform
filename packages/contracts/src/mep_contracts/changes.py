@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field, computed_field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .quantities import Quantity
 from .stages import ProjectStage
@@ -53,7 +53,6 @@ class ChangeSet(BaseModel):
             raise ValueError("target_revision_id must be a new revision, not the base")
         return self
 
-    @computed_field  # type: ignore[prop-decorator]
     @property
     def counts(self) -> dict[str, int | None]:
         """Unique counts. If the comparison failed, counts are unknown (None), never shown as zero."""

@@ -33,6 +33,8 @@ ParamValue = Quantity | NonNumericText | Annotated[bool, Strict()]
 _COMMAND_RULES = rules(
     rule(when("operation", "PlaceFixture"),
          present("family_version_id", "type_id", "host_object_id", "position", "level_id")),
+    rule({"not": when("operation", "PlaceFixture")},
+         {"allOf": [absent_or_null("family_version_id"), absent_or_null("type_id")]}),
     rule(when("operation", "AssignCircuit"), non_empty("circuit_id")),
     rule(when("operation", "DeleteElement"), non_empty("approval_refs")),
 )
@@ -71,6 +73,8 @@ class BimCommand(BaseModel):
                        if getattr(self, f) is None]
             if missing:
                 raise ValueError(f"PlaceFixture needs {missing}")
+        elif self.family_version_id is not None or self.type_id is not None:
+            raise ValueError("family_version_id and type_id are only valid for PlaceFixture")
         if self.operation is BimOperation.ASSIGN_CIRCUIT and not self.circuit_id:
             raise ValueError("AssignCircuit needs circuit_id")
         if self.operation is BimOperation.DELETE_ELEMENT and not self.approval_refs:
@@ -170,8 +174,8 @@ def validate_command(cmd: BimCommand, ctx: ModelContext) -> list[Check]:
         circuit = ctx.circuits.get(cmd.circuit_id)
         if circuit is None:
             findings.append(_finding(cmd, "CIRCUIT_NOT_FOUND", Outcome.BLOCKED))
-        # The connector that will be on the circuit: the new family's, or else the existing element's.
-        target = family if cmd.family_version_id is not None else element
+        # Existing-element operations cannot substitute an unrelated family connector.
+        target = family if cmd.operation is BimOperation.PLACE_FIXTURE else element
         if target is None or not target.connector_known:
             findings.append(_finding(cmd, "CONNECTOR_DATA_MISSING", Outcome.BLOCKED))
         elif circuit is not None and not same_nominal_supply(target.connector_voltage, target.connector_phases,

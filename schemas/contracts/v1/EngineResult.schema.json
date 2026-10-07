@@ -202,6 +202,19 @@
           "default": null,
           "title": "Input Revision"
         },
+        "input_snapshot_hash": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Input Snapshot Hash"
+        },
         "object_ids": {
           "items": {
             "type": "string"

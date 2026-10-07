@@ -16,10 +16,11 @@ T0 = datetime(2026, 10, 5, 12, 0, tzinfo=timezone.utc)
 
 def chk(outcome=Outcome.PASS, verification=Verification.VERIFIED, freshness=Freshness.CURRENT,
         conflict=Conflict.NONE, required=True, reason=None, evidence=("ev:1",), cid="c1", gate=ENG,
-        revision=REV, baseline=BASE, objects=("circuit-1",)):
+        revision=REV, baseline=BASE, snapshot=SNAP, objects=("circuit-1",)):
     return Check(check_id=cid, object_ids=list(objects), outcome=outcome, verification=verification,
                  freshness=freshness, conflict=conflict, required_for_issue=required, gate=gate, reason_code=reason,
-                 evidence_refs=list(evidence), input_revision=revision, baseline_set_id=baseline)
+                 evidence_refs=list(evidence), input_revision=revision, baseline_set_id=baseline,
+                 input_snapshot_hash=snapshot)
 
 
 def approval(gate=ENG, revision=REV, baseline=BASE, snapshot=SNAP, aid="appr-1"):
@@ -68,6 +69,22 @@ def test_checks_for_another_revision_or_baseline_block_the_gate():
     assert reasons(gate([chk(baseline=None)])) == {"BASELINE_MISMATCH"}
 
 
+def test_checks_must_match_the_approved_input_snapshot():
+    other = "sha256:" + "b" * 64
+    assert reasons(gate([chk()], approvals=[approval(snapshot=other)], snapshot=other)) == {
+        "INPUT_SNAPSHOT_MISMATCH"}
+    assert reasons(gate([chk(snapshot=None)])) == {"INPUT_SNAPSHOT_MISMATCH"}
+
+
+def test_required_check_evidence_cannot_be_mutated_after_validation():
+    check = chk()
+    with pytest.raises(TypeError):
+        check.object_ids.clear()
+    with pytest.raises(TypeError):
+        check.evidence_refs.append("different")
+    assert gate([check]).passed
+
+
 def test_approval_is_invalidated_when_inputs_baseline_or_revision_change():
     a = approval()
     assert a.invalidated_by(REV, BASE, SNAP) == []
@@ -76,7 +93,8 @@ def test_approval_is_invalidated_when_inputs_baseline_or_revision_change():
     assert a.invalidated_by("r8", BASE, SNAP) == ["REVISION_CHANGED"]
     # The gate re-evaluated on new inputs reports why the old approval no longer counts.
     result = gate([chk()], snapshot="sha256:" + "b" * 64)
-    assert not result.passed and reasons(result) == {"APPROVAL_INVALIDATED_INPUTS_CHANGED", "APPROVALS_MISSING"}
+    assert not result.passed and reasons(result) == {"APPROVAL_INVALIDATED_INPUTS_CHANGED", "APPROVALS_MISSING",
+                                                   "INPUT_SNAPSHOT_MISMATCH"}
     assert {b.approval_id for b in result.blockers} == {"appr-1", None}
     # An older approval does not block once a valid one exists.
     assert gate([chk()], approvals=[approval(revision="r6", aid="old"), approval()]).passed
