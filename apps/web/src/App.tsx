@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useMemo, useState } from 'react'
+import { FormEvent, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertTriangle, Boxes, CheckCircle2, CircleDashed, FileUp, Languages, LoaderCircle,
   RefreshCw, ShieldCheck, SquareActivity, XCircle,
@@ -34,19 +34,26 @@ export function App() {
   })
   const [state, setState] = useState<LoadState>('idle')
   const [error, setError] = useState<ApiError | null>(null)
+  const activeProjectRef = useRef('')
+  const projectGeneration = useRef(0)
+  const capabilitySequence = useRef(0)
 
   useEffect(() => {
     document.documentElement.lang = locale
     document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr'
   }, [locale])
 
-  async function refreshCapabilities(projectId: string) {
+  async function refreshCapabilities(projectId: string, generation: number) {
+    if (activeProjectRef.current !== projectId || generation !== projectGeneration.current) return false
+    const sequence = ++capabilitySequence.current
     const [baselineResult, jobsResult, reviewResult, artifactsResult] = await Promise.allSettled([
       api.getBaseline(projectId),
       api.listJobs(projectId),
       api.listReview(projectId),
       api.listArtifacts(projectId),
     ])
+    if (activeProjectRef.current !== projectId || generation !== projectGeneration.current
+        || sequence !== capabilitySequence.current) return false
 
     setBaseline(baselineResult.status === 'fulfilled' ? baselineResult.value : null)
     setJobs(jobsResult.status === 'fulfilled' ? jobsResult.value : [])
@@ -58,9 +65,13 @@ export function App() {
       review: reviewResult.status === 'rejected' ? reviewResult.reason as ApiError : null,
       artifacts: artifactsResult.status === 'rejected' ? artifactsResult.reason as ApiError : null,
     })
+    return true
   }
 
   async function loadProject(projectId: string) {
+    activeProjectRef.current = projectId
+    const generation = ++projectGeneration.current
+    capabilitySequence.current += 1
     setActiveProjectId(projectId)
     setState('loading')
     setError(null)
@@ -68,10 +79,11 @@ export function App() {
 
     try {
       const nextProject = await api.getProject(projectId)
+      if (activeProjectRef.current !== projectId || generation !== projectGeneration.current) return
       setProjectView(nextProject)
-      await refreshCapabilities(projectId)
-      setState('ready')
+      if (await refreshCapabilities(projectId, generation)) setState('ready')
     } catch (caught) {
+      if (activeProjectRef.current !== projectId || generation !== projectGeneration.current) return
       setProjectView(null)
       setBaseline(null)
       setJobs([])
@@ -82,6 +94,18 @@ export function App() {
       setState('error')
     }
   }
+
+  useEffect(() => {
+    if (state !== 'ready' || !activeProjectId
+        || !jobs.some((view) => view.job.status === 'QUEUED' || view.job.status === 'RUNNING')) return
+    const generation = projectGeneration.current
+    let cancelled = false
+    let timer = window.setTimeout(async function poll() {
+      await refreshCapabilities(activeProjectId, generation)
+      if (!cancelled) timer = window.setTimeout(poll, 2500)
+    }, 2500)
+    return () => { cancelled = true; window.clearTimeout(timer) }
+  }, [activeProjectId, jobs, state])
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -102,16 +126,13 @@ export function App() {
   )
 
   const baselineProfessional = baseline?.status === 'APPROVED' && baseline.non_regulatory_demo === false
-  const gateUnknown = Boolean(
-    capabilityErrors.baseline
-    || capabilityErrors.review
-    || !baseline
-    || review.length === 0,
-  )
-  const gateReady = baselineProfessional && !gateUnknown && blockers.length === 0
+  // T-003 has no authoritative, snapshot-bound gate endpoint yet. Check listings
+  // are evidence for a reviewer, never an approval or issue decision.
+  const gateReady = false
 
   const project = projectView?.project
   const revision = projectView?.head_revision
+  const displayedGeneration = projectGeneration.current
 
   return (
     <div className="app-shell">
@@ -197,7 +218,9 @@ export function App() {
                       ? `Review unavailable · ${capabilityErrors.review.code}`
                       : review.length === 0
                         ? 'No required review checks available'
-                        : `${blockers.length} blocking checks`
+                        : blockers.length
+                          ? `${blockers.length} blocking checks`
+                          : 'Authoritative gate evaluation unavailable'
                   }
                   tone={gateReady ? 'good' : 'bad'}
                 />
@@ -207,11 +230,12 @@ export function App() {
                 <article className="panel">
                   <PanelHeader icon={<SquareActivity />} title={t(locale, 'imports')} />
                   <JobList
+                    key={project.project_id}
                     jobs={jobs}
                     error={capabilityErrors.jobs}
                     locale={locale}
                     projectId={project.project_id}
-                    onRefresh={() => void refreshCapabilities(project.project_id)}
+                    onRefresh={() => void refreshCapabilities(project.project_id, displayedGeneration)}
                   />
                 </article>
 
@@ -224,15 +248,17 @@ export function App() {
               <article className="panel upload-panel">
                 <PanelHeader icon={<FileUp />} title={t(locale, 'upload')} />
                 <UploadControl
+                  key={project.project_id}
                   projectId={project.project_id}
                   locale={locale}
-                  onQueued={() => void refreshCapabilities(project.project_id)}
+                  onQueued={() => void refreshCapabilities(project.project_id, displayedGeneration)}
                 />
               </article>
 
               <article className="panel upload-panel">
                 <PanelHeader icon={<Boxes />} title={t(locale, 'outputs')} />
                 <ArtifactList
+                  key={project.project_id}
                   artifacts={artifacts}
                   error={capabilityErrors.artifacts}
                   locale={locale}
@@ -311,6 +337,28 @@ function JobList({ jobs, error, locale, projectId, onRefresh }: {
   projectId: string
   onRefresh: () => void
 }) {
+  const pendingRef = useRef(new Set<string>())
+  const [pending, setPending] = useState<string[]>([])
+  const [actionErrors, setActionErrors] = useState<Record<string, string>>({})
+
+  async function runAction(kind: 'retry' | 'cancel', jobId: string) {
+    if (pendingRef.current.has(jobId)) return
+    pendingRef.current.add(jobId)
+    setPending(Array.from(pendingRef.current))
+    setActionErrors((current) => ({ ...current, [jobId]: '' }))
+    try {
+      if (kind === 'retry') await api.retryJob(projectId, jobId)
+      else await api.cancelJob(projectId, jobId)
+    } catch (caught) {
+      const apiError = caught as ApiError
+      setActionErrors((current) => ({ ...current, [jobId]: `${apiError.code}: ${apiError.message}` }))
+    } finally {
+      pendingRef.current.delete(jobId)
+      setPending(Array.from(pendingRef.current))
+      onRefresh()
+    }
+  }
+
   if (error) return <CapabilityError error={error} />
   if (!jobs.length) return <p className="muted">{t(locale, 'noJobs')}</p>
 
@@ -327,6 +375,7 @@ function JobList({ jobs, error, locale, projectId, onRefresh }: {
               <span>{job.job_id}</span>
               <span>{t(locale, 'attempts')}: {job.attempt}/{view.max_attempts}</span>
               {view.last_error && <span className="job-error">{view.last_error}</span>}
+              {actionErrors[job.job_id] && <span className="job-error" role="alert">{actionErrors[job.job_id]}</span>}
               {(job.status === 'QUEUED' || job.status === 'RUNNING') && (
                 <div className="progress" aria-label={job.status}>
                   <span className="progress-indeterminate" />
@@ -338,10 +387,8 @@ function JobList({ jobs, error, locale, projectId, onRefresh }: {
               <button
                 type="button"
                 className="ghost-button"
-                onClick={async () => {
-                  await api.retryJob(projectId, job.job_id)
-                  onRefresh()
-                }}
+                disabled={pending.includes(job.job_id)}
+                onClick={() => { void runAction('retry', job.job_id) }}
               >
                 {t(locale, 'retryJob')}
               </button>
@@ -350,10 +397,8 @@ function JobList({ jobs, error, locale, projectId, onRefresh }: {
               <button
                 type="button"
                 className="ghost-button"
-                onClick={async () => {
-                  await api.cancelJob(projectId, job.job_id)
-                  onRefresh()
-                }}
+                disabled={pending.includes(job.job_id)}
+                onClick={() => { void runAction('cancel', job.job_id) }}
               >
                 {t(locale, 'cancel')}
               </button>
@@ -441,12 +486,13 @@ function UploadControl({ projectId, locale, onQueued }: {
   return (
     <div className="upload-control">
       <p>{t(locale, 'uploadHint')}</p>
-      <label className="file-button">
+      <label className="file-button" htmlFor="source-file">
         <FileUp />
         <span>{busy ? t(locale, 'loading') : t(locale, 'upload')}</span>
         <input
+          id="source-file"
           type="file"
-          hidden
+          className="file-input"
           disabled={busy}
           onChange={(event) => void onChange(event.target.files?.[0])}
         />
