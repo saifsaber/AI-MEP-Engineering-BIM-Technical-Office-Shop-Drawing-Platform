@@ -27,6 +27,17 @@ def template(version: str, *, semantic=None, visual=None) -> TemplateSpec:
 
 
 class TemplateVersioningTests(unittest.TestCase):
+    def test_caller_mutation_cannot_hide_semantic_change(self):
+        fields = {"units": {"load": "W"}}
+        old = template("1", semantic=fields)
+        original = old.semantic_hash
+        fields["units"]["load"] = "kW"
+        current = template("2", semantic=fields)
+        self.assertEqual(old.semantic_hash, original)
+        self.assertEqual(compare_templates(old, current).kind, "SEMANTIC")
+        with self.assertRaises(TypeError):
+            old.semantic["units"]["load"] = "kW"
+
     def test_visual_change_keeps_same_calculation_run(self):
         old = template("1")
         new = template(

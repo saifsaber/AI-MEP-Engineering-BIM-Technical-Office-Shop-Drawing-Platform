@@ -11,7 +11,7 @@ from mep_contracts.stages import FileFormat
 from services.publishing.draft_package import build_draft_package
 from services.publishing.model import DraftObject, DraftSnapshot
 
-HAVE_WRITERS = all(importlib.util.find_spec(name) for name in ("ezdxf", "xlsxwriter", "reportlab"))
+HAVE_WRITERS = all(importlib.util.find_spec(name) for name in ("ezdxf", "xlsxwriter", "reportlab", "pypdf"))
 
 
 @unittest.skipUnless(HAVE_WRITERS, "pinned draft writer dependencies are not installed")
@@ -88,6 +88,38 @@ class DraftWriterIntegrationTests(unittest.TestCase):
                 {entry["file_format"] for entry in raw_manifest["artifacts"]},
                 {"DXF", "PDF", "XLSX"},
             )
+
+    def test_every_pdf_page_is_draft_and_preserves_full_object_ids(self):
+        from pypdf import PdfReader
+
+        prefix = "obj-" + "x" * 31
+        objects = tuple(DraftObject(f"{prefix}{index:04d}", "LIGHTING", "L", 1, "ea")
+                        for index in range(90))
+        snap = DraftSnapshot("snap-many", "project", "revision", objects)
+        with tempfile.TemporaryDirectory() as tmp:
+            build_draft_package(snap, tmp, "pkg-many")
+            pages = [page.extract_text() for page in PdfReader(Path(tmp) / "draft-summary.pdf").pages]
+        self.assertGreater(len(pages), 1)
+        for page in pages:
+            self.assertIn("DRAFT / NOT FOR ISSUE", page)
+            self.assertIn(snap.snapshot_id, page)
+            self.assertIn(snap.digest(), page)
+        text = "\n".join(pages)
+        for object_id in snap.object_ids:
+            self.assertIn(object_id, text)
+
+    def test_spreadsheet_treats_untrusted_labels_as_text(self):
+        snap = DraftSnapshot("snap-formula", "project", "revision", (
+            DraftObject("object", "=1+1", "+SUM(1,1)", 1, "ea"),
+        ))
+        with tempfile.TemporaryDirectory() as tmp:
+            build_draft_package(snap, tmp, "pkg-formula")
+            with ZipFile(Path(tmp) / "draft-schedule.xlsx") as archive:
+                xml = archive.read("xl/worksheets/sheet1.xml").decode("utf-8")
+                strings = archive.read("xl/sharedStrings.xml").decode("utf-8")
+        self.assertNotIn("<f>", xml)
+        self.assertIn("=1+1", strings)
+        self.assertIn("+SUM(1,1)", strings)
 
 
 if __name__ == "__main__":

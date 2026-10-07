@@ -18,46 +18,39 @@ def write_pdf(snapshot: DraftSnapshot, path: str | Path) -> None:
     c.setTitle("MEP Platform Draft Package")
     c.setSubject(f"DRAFT / NOT FOR ISSUE; snapshot={snapshot.snapshot_id}")
 
-    c.saveState()
-    c.setFillGray(0.88)
-    c.setFont("Helvetica-Bold", 40)
-    c.translate(width / 2, height / 2)
-    c.rotate(35)
-    c.drawCentredString(0, 0, "DRAFT / NOT FOR ISSUE")
-    c.restoreState()
+    def page_header() -> float:
+        c.saveState()
+        c.setFillGray(0.88)
+        c.setFont("Helvetica-Bold", 40)
+        c.translate(width / 2, height / 2)
+        c.rotate(35)
+        c.drawCentredString(0, 0, "DRAFT / NOT FOR ISSUE")
+        c.restoreState()
 
-    y = height - 56
-    c.setFillGray(0)
-    c.setFont("Helvetica-Bold", 16)
-    c.drawString(44, y, "MEP Engineering Platform — Draft Summary")
-    y -= 24
-    c.setFont("Helvetica", 9)
-    c.drawString(44, y, f"Project: {snapshot.project_id}")
-    y -= 14
-    c.drawString(44, y, f"Revision: {snapshot.revision_id}")
-    y -= 14
-    c.drawString(44, y, f"Snapshot: {snapshot.snapshot_id}")
-    y -= 14
-    c.drawString(44, y, f"Snapshot hash: {snapshot.digest()}")
-    y -= 24
+        y = height - 56
+        c.setFillGray(0)
+        c.setFont("Helvetica-Bold", 16)
+        c.drawString(44, y, "MEP Engineering Platform — Draft Summary")
+        y -= 24
+        c.setFont("Helvetica", 9)
+        for line in (f"Project: {snapshot.project_id}", f"Revision: {snapshot.revision_id}",
+                     f"Snapshot: {snapshot.snapshot_id}", f"Snapshot hash: {snapshot.digest()}"):
+            c.drawString(44, y, line)
+            y -= 14
+        y -= 10
+        c.setFont("Helvetica-Bold", 9)
+        c.drawString(44, y, "Object ID")
+        c.drawString(280, y, "Category / Tag / Quantity")
+        c.setFont("Helvetica", 8)
+        return y - 14
 
-    c.setFont("Helvetica-Bold", 9)
-    c.drawString(44, y, "Object ID")
-    c.drawString(210, y, "Category")
-    c.drawString(330, y, "Tag")
-    c.drawRightString(500, y, "Quantity")
-    y -= 14
-
-    c.setFont("Helvetica", 8)
+    y = page_header()
     for item in sorted(snapshot.objects, key=lambda x: x.object_id):
         if y < 56:
             c.showPage()
-            y = height - 56
-            c.setFont("Helvetica", 8)
-        c.drawString(44, y, item.object_id[:30])
-        c.drawString(210, y, item.category[:18])
-        c.drawString(330, y, item.tag[:22])
-        c.drawRightString(500, y, f"{item.quantity:g} {item.unit}")
+            y = page_header()
+        c.drawString(44, y, item.object_id)
+        c.drawString(280, y, f"{item.category[:18]} / {item.tag[:22]} / {item.quantity:g} {item.unit}")
         y -= 12
 
     c.save()
