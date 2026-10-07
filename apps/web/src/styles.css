@@ -118,6 +118,8 @@ main { width: min(1500px, 100%); margin: 0 auto; padding: 28px clamp(18px, 4vw, 
 }
 .file-button:hover { background: #19436f; }
 .file-button svg { width: 18px; }
+.file-input { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 .state-panel { min-height: 250px; margin-top: 18px; display: grid; place-items: center; align-content: center; text-align: center; gap: 9px; padding: 32px; }
 .state-panel > svg { width: 34px; height: 34px; color: #85bfff; }
