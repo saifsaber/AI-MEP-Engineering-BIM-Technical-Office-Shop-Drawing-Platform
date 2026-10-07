@@ -734,6 +734,38 @@
     },
     {
       "if": {
+        "not": {
+          "properties": {
+            "operation": {
+              "const": "PlaceFixture"
+            }
+          },
+          "required": [
+            "operation"
+          ]
+        }
+      },
+      "then": {
+        "allOf": [
+          {
+            "properties": {
+              "family_version_id": {
+                "type": "null"
+              }
+            }
+          },
+          {
+            "properties": {
+              "type_id": {
+                "type": "null"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
         "properties": {
           "operation": {
             "const": "AssignCircuit"

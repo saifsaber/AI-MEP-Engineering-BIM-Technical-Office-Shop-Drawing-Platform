@@ -91,6 +91,47 @@ def test_a_change_to_a_verified_as_built_object_needs_re_verification():
         as_built_light().evolve(valid_from=T1, shop=ShopFacet(tag_ref="tag-9"))
 
 
+def test_as_built_evidence_changes_invalidate_approvals_and_old_verification():
+    installed = as_built_light(stage=ProjectStage.CONSTRUCTION)
+    old_evidence = installed.as_built
+    with pytest.raises(TypeError):
+        old_evidence.evidence_ids.append("unreviewed")
+    with pytest.raises(TypeError):
+        installed.approval_refs.clear()
+    new_evidence = AsBuiltFacet(evidence_ids=["photo-new"], accepted_by="eng-2", verified_at=T1)
+    changed = installed.evolve(valid_from=T1, as_built=new_evidence)
+    assert changed.approval_refs == []
+    stale = installed.evolve(valid_from=T1, shop=ShopFacet(tag_ref="changed"), as_built=old_evidence)
+    assert stale.lifecycle_state is LifecycleState.INSTALLED_PENDING_VERIFICATION
+    assert stale.as_built.accepted_by is None and stale.approval_refs == []
+
+
+def test_as_built_evolve_normalizes_json_dates_and_handles_null_evidence():
+    installed = as_built_light(stage=ProjectStage.CONSTRUCTION)
+    verified = installed.evolve(valid_from=T2, as_built={
+        "evidence_ids": ["photo-new"], "accepted_by": "eng-2", "verified_at": T1.isoformat(),
+    })
+    assert verified.lifecycle_state is LifecycleState.VERIFIED_AS_BUILT
+    pending = installed.evolve(valid_from=T1, as_built=None)
+    assert pending.lifecycle_state is LifecycleState.INSTALLED_PENDING_VERIFICATION
+    assert pending.as_built.evidence_ids == VERIFIED.evidence_ids
+    assert pending.as_built.verified_at is None
+    with pytest.raises(ValueError, match="comparable timezone"):
+        installed.evolve(valid_from=T2, as_built={
+            "evidence_ids": ["photo-new"], "accepted_by": "eng-2",
+            "verified_at": T1.replace(tzinfo=None).isoformat(),
+        })
+
+
+def test_frozen_contract_collections_allow_independent_deep_copies():
+    original = as_built_light()
+    copied = original.model_copy(deep=True)
+    assert copied == original and copied is not original
+    assert copied.as_built is not original.as_built
+    with pytest.raises(TypeError):
+        copied.as_built.evidence_ids.append("unreviewed")
+
+
 def test_stage_and_lifecycle_never_move_backwards():
     with pytest.raises(ValueError, match="stage cannot move back"):
         fixture_light(stage=ProjectStage.SHOP_DRAWING).evolve(valid_from=T1, stage=ProjectStage.CONCEPT)

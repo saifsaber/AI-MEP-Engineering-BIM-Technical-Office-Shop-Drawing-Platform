@@ -23,6 +23,7 @@ from enum import Enum
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, field_validator, model_validator
 
 from ._schema import non_empty, present, rule, rules, when
+from ._immutable import freeze
 from .quantities import Dimension, Quantity, UnitSymbol, dimension_field, require_dimension, units_of
 from .stages import STAGE_ORDER, ProjectStage
 
@@ -52,6 +53,10 @@ class NativeHost(str, Enum):
 
 class _Frozen(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
+
+    @model_validator(mode="after")
+    def _immutable_collections(self):
+        return freeze(self)
 
 
 class DesignFacet(_Frozen):
@@ -174,7 +179,7 @@ _OBJECT_RULES = rules(rule(when("stage", "AS_BUILT"), _AS_BUILT_RULE),
 _EVOLVE_FORBIDDEN = ("object_id", "project_id", "revision", "lineage", "supersedes_revision", "tombstone",
                      "restoration", "category", "provenance", "valid_from")
 # A change to any of these is a semantic change: approvals of the previous revision no longer apply.
-_SEMANTIC = ("stage", "design", "bim", "shop", "relations", "rule_baseline_id")
+_SEMANTIC = ("stage", "design", "bim", "shop", "as_built", "relations", "rule_baseline_id")
 
 
 class EngineeringObject(_Frozen):
@@ -248,10 +253,20 @@ class EngineeringObject(_Frozen):
             if "approval_refs" in new:
                 raise ValueError("approvals belong to a revision: record them in a separate evolve() after the change")
             data["approval_refs"] = []
-            if old_life is LifecycleState.VERIFIED_AS_BUILT and "as_built" not in new:
-                data["lifecycle_state"] = LifecycleState.INSTALLED_PENDING_VERIFICATION
-                if self.as_built is not None:
-                    data["as_built"] = {**self.as_built.model_dump(), "accepted_by": None, "verified_at": None}
+            if old_life is LifecycleState.VERIFIED_AS_BUILT:
+                candidate = (AsBuiltFacet.model_validate(data["as_built"])
+                             if data["as_built"] is not None else None)
+                if candidate is not None and candidate.verified_at is not None and self.as_built.verified_at is not None:
+                    if ((candidate.verified_at.utcoffset() is None)
+                            != (self.as_built.verified_at.utcoffset() is None)):
+                        raise ValueError("As-Built verification timestamps need comparable timezone information")
+                newly_verified = ("as_built" in new and candidate is not None
+                                  and candidate.verified_at is not None
+                                  and candidate.verified_at > self.as_built.verified_at)
+                if not newly_verified:
+                    data["lifecycle_state"] = LifecycleState.INSTALLED_PENDING_VERIFICATION
+                    evidence = candidate or self.as_built
+                    data["as_built"] = {**evidence.model_dump(), "accepted_by": None, "verified_at": None}
         return self._next(data, valid_from)
 
     def tombstoned(self, reason: str, actor_id: str, at: datetime) -> "EngineeringObject":

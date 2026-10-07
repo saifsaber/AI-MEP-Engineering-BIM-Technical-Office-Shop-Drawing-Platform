@@ -15,6 +15,7 @@ from enum import Enum
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from ._schema import non_empty, present, rule, rules, when, when_in
+from ._immutable import freeze
 
 SNAPSHOT_HASH = r"^sha256:[0-9a-f]{64}$"
 
@@ -77,6 +78,7 @@ class Check(BaseModel):
     reason_code: str | None = None
     baseline_set_id: str | None = None
     input_revision: str | None = None
+    input_snapshot_hash: str | None = Field(default=None, pattern=SNAPSHOT_HASH)
     evidence_refs: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
@@ -93,7 +95,7 @@ class Check(BaseModel):
             raise ValueError(f"{self.outcome.value} needs a reason_code")
         if self.required_for_issue and (self.gate is None or not self.object_ids):
             raise ValueError("a check required for issue names its gate and at least one object")
-        return self
+        return freeze(self)
 
     def mark_stale(self) -> "Check":
         """Inputs changed: keep the historical outcome, but it no longer counts for issue."""
@@ -161,6 +163,8 @@ def evaluate_gate(checks: list[Check], *, gate: GateKind, revision_id: str, base
             blockers.append(GateBlocker(check_id=c.check_id, reason="REVISION_MISMATCH"))
         if c.baseline_set_id != baseline_set_id:
             blockers.append(GateBlocker(check_id=c.check_id, reason="BASELINE_MISMATCH"))
+        if c.input_snapshot_hash != input_snapshot_hash:
+            blockers.append(GateBlocker(check_id=c.check_id, reason="INPUT_SNAPSHOT_MISMATCH"))
         if c.freshness is not Freshness.CURRENT:
             blockers.append(GateBlocker(check_id=c.check_id, reason="STALE"))
         if c.verification is not Verification.VERIFIED:

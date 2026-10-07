@@ -112,6 +112,13 @@ def test_impact_counts_are_unique_ids_and_unknown_when_comparison_failed():
     assert set(failed.counts.values()) == {None}  # never shown as "0 affected = safe"
 
 
+def test_change_set_serialized_contract_round_trips_without_computed_counts():
+    original = change_set()
+    payload = original.model_dump_json()
+    assert '"counts"' not in payload
+    assert ChangeSet.model_validate_json(payload) == original
+
+
 def test_change_set_is_bound_to_its_base_revision_and_records_rejections():
     cs = change_set(target_revision_id="r7", rejected=[{"ref": "cmd-12", "reason_code": "HOST_NOT_FOUND"}])
     assert cs.rejected[0].reason_code == "HOST_NOT_FOUND"
@@ -171,6 +178,9 @@ def test_baseline_approval_needs_all_hashes_an_approver_and_a_date():
         BaselineSet(**BASE, hashes=HASHES, status=BaselineStatus.APPROVED, approved_by="eng")
     ok = BaselineSet(**BASE, hashes=HASHES, status=BaselineStatus.APPROVED, approved_by="eng", approved_at=T0)
     assert ok.professional_use_allowed
+    with pytest.raises(TypeError):
+        ok.hashes.clear()
+    assert ok.professional_use_allowed and len(ok.hashes) == len(HASHES)
     with pytest.raises(ValidationError):
         ok.status = BaselineStatus.DRAFT  # approved baselines are immutable
 

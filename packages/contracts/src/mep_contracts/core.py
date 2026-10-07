@@ -39,7 +39,9 @@ class Revision(_Frozen):
     """Approved and issued revisions are bound to a snapshot and to their approvals (MASTER invariant 11)."""
     model_config = ConfigDict(frozen=True, extra="forbid", json_schema_extra=rules(
         rule(when_in("status", ["APPROVED", "ISSUED"]), {"allOf": [present("snapshot_hash"),
-                                                                 non_empty("approval_refs")]})))
+                                                                 non_empty("approval_refs")]}),
+        rule({"properties": {"number": {"minimum": 2}}, "required": ["number"]},
+             non_empty("parent_revision_id"))))
 
     revision_id: str = Field(min_length=1)
     project_id: str = Field(min_length=1)

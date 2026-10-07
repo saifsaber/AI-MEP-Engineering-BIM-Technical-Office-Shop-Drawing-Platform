@@ -59,6 +59,32 @@
           }
         ]
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "number": {
+            "minimum": 2
+          }
+        },
+        "required": [
+          "number"
+        ]
+      },
+      "then": {
+        "properties": {
+          "parent_revision_id": {
+            "minItems": 1,
+            "minLength": 1,
+            "not": {
+              "type": "null"
+            }
+          }
+        },
+        "required": [
+          "parent_revision_id"
+        ]
+      }
     }
   ],
   "description": "Approved and issued revisions are bound to a snapshot and to their approvals (MASTER invariant 11).",

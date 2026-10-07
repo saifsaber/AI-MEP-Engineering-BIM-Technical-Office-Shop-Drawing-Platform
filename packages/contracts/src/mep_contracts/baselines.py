@@ -8,6 +8,7 @@ from enum import Enum
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from ._schema import present, rule, rules, when
+from ._immutable import freeze
 
 SHA256_PATTERN = r"^sha256:[0-9a-f]{64}$"
 COMPONENTS = ("code_snapshot", "authority_profile", "template_set", "bim_standard", "workflow_version")
@@ -33,7 +34,8 @@ class BaselineSet(BaseModel):
     bim_standard_id: str
     workflow_version: str
     hashes: dict[str, str] = Field(default_factory=dict, json_schema_extra={
-        "propertyNames": {"enum": list(COMPONENTS)}, "additionalProperties": {"pattern": SHA256_PATTERN}})
+        "propertyNames": {"enum": list(COMPONENTS)},
+        "additionalProperties": {"type": "string", "pattern": SHA256_PATTERN}})
     status: BaselineStatus = BaselineStatus.DRAFT
     approved_by: str | None = None
     approved_at: datetime | None = None
@@ -53,7 +55,7 @@ class BaselineSet(BaseModel):
             missing = [c for c in COMPONENTS if c not in self.hashes]
             if missing:
                 raise ValueError(f"an APPROVED baseline needs hashes for {missing}")
-        return self
+        return freeze(self)
 
     @property
     def professional_use_allowed(self) -> bool:

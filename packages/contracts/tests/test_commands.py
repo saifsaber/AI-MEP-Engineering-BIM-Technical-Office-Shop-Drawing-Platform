@@ -82,6 +82,15 @@ def test_assign_circuit_checks_the_existing_element_and_fails_closed():
     assert codes(validate_command(set_params, context())) == {"CIRCUIT_INCOMPATIBLE"}
 
 
+def test_existing_element_cannot_use_unrelated_family_connector():
+    family = FamilyInfo(family_version_id="fam-high", type_ids=["T-high"],
+                        connector_voltage=V400, connector_phases=3, approved=True)
+    with pytest.raises(ValidationError):
+        assign(circuit_id="PP-01", family_version_id="fam-high")
+    assert codes(validate_command(assign(circuit_id="PP-01"),
+                                  context(families={"fam-high": family}))) == {"CIRCUIT_INCOMPATIBLE"}
+
+
 def test_phases_alone_make_a_circuit_incompatible():
     assert codes(validate_command(assign(circuit_id="LP-3P"), context())) == {"CIRCUIT_INCOMPATIBLE"}
     assert codes(validate_command(place(circuit_id="LP-3P"), context())) == {"CIRCUIT_INCOMPATIBLE"}
