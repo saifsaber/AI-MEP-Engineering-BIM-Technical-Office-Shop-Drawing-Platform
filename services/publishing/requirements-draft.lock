@@ -6,3 +6,5 @@
 ezdxf==1.4.4
 XlsxWriter==3.2.9
 reportlab==5.0.1
+# Test-only PDF reopen/page-text oracle (BSD-3-Clause; PyPI 0 advisories on 2026-10-07).
+pypdf==6.19.0

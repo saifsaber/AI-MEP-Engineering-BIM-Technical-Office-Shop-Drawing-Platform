@@ -28,11 +28,11 @@ def write_xlsx(snapshot: DraftSnapshot, path: str | Path) -> None:
 
         sheet.merge_range("A1:E1", "DRAFT / NOT FOR ISSUE", draft)
         sheet.write("A2", "Snapshot ID", meta)
-        sheet.write("B2", snapshot.snapshot_id)
+        sheet.write_string("B2", snapshot.snapshot_id)
         sheet.write("A3", "Snapshot Hash", meta)
-        sheet.write("B3", snapshot.digest())
+        sheet.write_string("B3", snapshot.digest())
         sheet.write("A4", "Project / Revision", meta)
-        sheet.write("B4", f"{snapshot.project_id} / {snapshot.revision_id}")
+        sheet.write_string("B4", f"{snapshot.project_id} / {snapshot.revision_id}")
 
         headers = ["Object ID", "Category", "Tag", "Quantity", "Unit"]
         for col, value in enumerate(headers):
@@ -40,7 +40,10 @@ def write_xlsx(snapshot: DraftSnapshot, path: str | Path) -> None:
 
         for row_index, row in enumerate(schedule_rows(snapshot), start=6):
             for col_index, value in enumerate(row):
-                sheet.write(row_index, col_index, value)
+                if isinstance(value, str):
+                    sheet.write_string(row_index, col_index, value)
+                else:
+                    sheet.write_number(row_index, col_index, value)
 
         sheet.freeze_panes(6, 0)
         sheet.autofilter(5, 0, 5 + len(snapshot.objects), 4)

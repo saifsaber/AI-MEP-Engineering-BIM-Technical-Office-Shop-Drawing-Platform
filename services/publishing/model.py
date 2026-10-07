@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from hashlib import sha256
 import json
+from math import isfinite
 from pathlib import Path
 
 from mep_contracts.core import Artifact
@@ -33,6 +34,18 @@ class DraftObject:
     x_m: float | None = None
     y_m: float | None = None
 
+    def __post_init__(self) -> None:
+        for name in ("object_id", "category", "tag", "unit"):
+            if not isinstance(getattr(self, name), str):
+                raise PublishingBlocked(f"draft object {name} must be text")
+        for name in ("quantity", "x_m", "y_m"):
+            value = getattr(self, name)
+            if value is None and name != "quantity":
+                continue
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not isfinite(value):
+                raise PublishingBlocked(f"draft object {name} must be a finite number")
+            object.__setattr__(self, name, float(value))
+
 
 @dataclass(frozen=True)
 class DraftSnapshot:
@@ -42,8 +55,19 @@ class DraftSnapshot:
     objects: tuple[DraftObject, ...]
 
     def __post_init__(self) -> None:
-        if not self.snapshot_id or not self.project_id or not self.revision_id:
-            raise PublishingBlocked("snapshot/project/revision identifiers are required")
+        # Dataclass annotations do not coerce runtime inputs. Detach from a caller's
+        # list before calculating any identity or artifact hashes.
+        for name in ("snapshot_id", "project_id", "revision_id"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise PublishingBlocked("snapshot/project/revision identifiers must be nonempty text")
+        try:
+            objects = tuple(self.objects)
+        except TypeError as exc:
+            raise PublishingBlocked("snapshot objects must be a sequence") from exc
+        if any(not isinstance(item, DraftObject) for item in objects):
+            raise PublishingBlocked("snapshot objects must be DraftObject values")
+        object.__setattr__(self, "objects", objects)
         ids = [item.object_id for item in self.objects]
         if any(not value for value in ids):
             raise PublishingBlocked("every draft object needs an object_id")

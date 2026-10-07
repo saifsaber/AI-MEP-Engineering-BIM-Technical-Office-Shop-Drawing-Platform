@@ -60,6 +60,23 @@ def artifact(
 
 
 class DraftManifestTests(unittest.TestCase):
+    def test_snapshot_rejects_mutable_fields_and_nonfinite_numbers(self):
+        with self.assertRaisesRegex(PublishingBlocked, "category must be text"):
+            DraftObject("one", ["A"], "1", 1, "ea")
+        for quantity in (float("nan"), float("inf"), True):
+            with self.assertRaisesRegex(PublishingBlocked, "finite number"):
+                DraftObject("one", "A", "1", quantity, "ea")
+        with self.assertRaisesRegex(PublishingBlocked, "nonempty text"):
+            DraftSnapshot(["snap"], "project", "rev", ())
+
+    def test_snapshot_detaches_mutable_input_and_keeps_hash(self):
+        values = [DraftObject("one", "A", "1", 1, "ea")]
+        snap = DraftSnapshot("snap", "project", "rev", values)
+        before = snap.digest()
+        values.append(DraftObject("one", "B", "2", 2, "ea"))
+        self.assertEqual(snap.object_ids, ("one",))
+        self.assertEqual(snap.digest(), before)
+
     def test_snapshot_hash_is_order_independent_but_identity_sensitive(self):
         a = snapshot()
         b = DraftSnapshot(a.snapshot_id, a.project_id, a.revision_id, tuple(reversed(a.objects)))

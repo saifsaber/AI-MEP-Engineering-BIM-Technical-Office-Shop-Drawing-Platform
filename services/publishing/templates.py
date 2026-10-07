@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from hashlib import sha256
 import json
+from types import MappingProxyType
 from typing import Any
 
 
@@ -11,8 +12,29 @@ class TemplateError(ValueError):
     pass
 
 
+def _snapshot(value: dict[str, Any]) -> dict[str, Any]:
+    # A JSON round-trip both checks template data and copies nested caller data.
+    return json.loads(json.dumps(value, sort_keys=True, allow_nan=False))
+
+
+def _freeze(value: Any) -> Any:
+    if isinstance(value, dict):
+        return MappingProxyType({key: _freeze(item) for key, item in value.items()})
+    if isinstance(value, list):
+        return tuple(_freeze(item) for item in value)
+    return value
+
+
+def _thaw(value: Any) -> Any:
+    if isinstance(value, MappingProxyType):
+        return {key: _thaw(item) for key, item in value.items()}
+    if isinstance(value, tuple):
+        return [_thaw(item) for item in value]
+    return value
+
+
 def _hash(value: dict[str, Any]) -> str:
-    raw = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+    raw = json.dumps(_thaw(value), sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
     return "sha256:" + sha256(raw).hexdigest()
 
 
@@ -26,6 +48,11 @@ class TemplateSpec:
     def __post_init__(self) -> None:
         if not self.template_id or not self.version:
             raise TemplateError("template_id and version are required")
+        try:
+            object.__setattr__(self, "semantic", _freeze(_snapshot(self.semantic)))
+            object.__setattr__(self, "visual", _freeze(_snapshot(self.visual)))
+        except (TypeError, ValueError) as exc:
+            raise TemplateError("template data must be finite JSON values") from exc
 
     @property
     def semantic_hash(self) -> str:
